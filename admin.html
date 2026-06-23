@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ניהול מלאי | Xpressphone</title>
+  <title>ניהול האתר | Xpressphone</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root{--bg:#05070f;--surface:#0e1526;--surf2:#131d30;--border:rgba(255,255,255,.07);--border2:rgba(0,212,255,.2);--accent:#00d4ff;--text:#eef2ff;--muted:#6b7fa8;--muted2:#9aadcc;--green:#22c55e;--red:#ff6b6b;--yellow:#facc15}
@@ -79,8 +79,27 @@
 
     .export-btn{margin-top:16px;padding:11px 20px;border-radius:10px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;transition:background .2s}
     .export-btn:hover{background:rgba(0,212,255,.15)}
+    .about-manager{background:var(--surface);border:1px solid rgba(167,139,250,.3);border-radius:20px;padding:28px;margin-top:28px}
+    .about-manager h2{font-size:17px;font-weight:800;margin-bottom:8px}
+    .manager-note{color:var(--muted2);font-size:13px;line-height:1.7;margin-bottom:20px}
+    .about-list{display:grid;gap:12px;margin-top:18px}
+    .about-item{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025)}
+    .about-thumb{width:72px;height:72px;border-radius:10px;object-fit:cover;background:#090d1a;flex-shrink:0}
+    .about-info{flex:1;min-width:0}
+    .about-info strong,.about-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .about-info strong{font-size:14px;margin-bottom:4px}
+    .about-info span{font-size:12px;color:var(--muted)}
+    .about-controls{display:flex;gap:6px}
+    .icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);color:var(--text);cursor:pointer;font-size:16px}
+    .icon-btn.danger{color:var(--red);border-color:rgba(255,107,107,.25)}
+    .download-about{width:100%;margin-top:18px;padding:14px;border-radius:12px;background:#a78bfa;border:none;color:#070912;font-weight:900;font-size:15px;cursor:pointer}
+    .download-about:disabled{opacity:.55;cursor:wait}
+    .about-status{display:none;margin-top:12px;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.5}
+    .about-status.show{display:block}
+    .about-status.ok{background:rgba(34,197,94,.1);color:#86efac;border:1px solid rgba(34,197,94,.25)}
+    .about-status.err{background:rgba(255,107,107,.1);color:#fca5a5;border:1px solid rgba(255,107,107,.25)}
 
-    @media(max-width:560px){.form-row{grid-template-columns:1fr}}
+    @media(max-width:560px){.form-row{grid-template-columns:1fr}.about-item{align-items:flex-start}.about-controls{flex-direction:column}}
   </style>
 </head>
 <body>
@@ -126,7 +145,7 @@
 <!-- APP -->
 <div id="app">
   <div class="app-header">
-    <h1>🛠️ ניהול מלאי — Xpressphone</h1>
+    <h1>🛠️ ניהול האתר — Xpressphone</h1>
     <a href="shop.html" target="_blank">← צפה בחנות</a>
   </div>
 
@@ -217,6 +236,53 @@
     <button class="export-btn" onclick="exportToShop()">🔄 עדכן תצוגה במכשיר הזה</button>
     <button class="export-btn" onclick="downloadShopData()">⬇️ הורד קובץ לחנות Netlify</button>
   </div>
+
+  <div class="about-manager">
+    <h2>🖼️ הוספת תמונות לדף אודות</h2>
+    <p class="manager-note">הוסף תמונות, סדר אותן והורד קובץ <strong>about.html</strong> מוכן. לאחר מכן מעלים את הקובץ ל-GitHub ועושים Commit.</p>
+
+    <div class="form-row">
+      <div class="field">
+        <label>כותרת לתמונה</label>
+        <input type="text" id="about-title" placeholder="לדוגמה: המעבדה שלנו">
+      </div>
+      <div class="field">
+        <label>תיאור קצר</label>
+        <input type="text" id="about-description" placeholder="לדוגמה: ציוד מקצועי ותיקונים ברמת רכיב">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>תג קטן (אופציונלי)</label>
+        <input type="text" id="about-badge" placeholder="לדוגמה: Xpressphone INC">
+      </div>
+      <div class="field">
+        <label>צבע הכותרת</label>
+        <input type="color" id="about-color" value="#00d4ff" style="height:46px;padding:5px">
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="field">
+        <label>בחירת תמונה</label>
+        <div class="image-picker">
+          <div class="image-preview" id="about-image-preview">📷</div>
+          <div class="image-actions">
+            <input type="file" id="about-image" accept="image/*" onchange="handleAboutImage(event)">
+            <small>התמונה תוקטן ותוטמע ישירות בתוך about.html, ללא תיקיית תמונות נוספת.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="add-btn" onclick="addAboutImage()">✅ הוסף לגלריית אודות</button>
+    <div class="about-list" id="about-list"></div>
+
+    <button class="download-about" id="download-about-btn" onclick="downloadAboutHtml()">⬇️ הורד about.html מוכן ל-GitHub</button>
+    <input type="file" id="about-source-file" accept=".html,text/html" hidden onchange="useSelectedAboutFile(event)">
+    <div class="about-status" id="about-status"></div>
+  </div>
 </div>
 
 <script>
@@ -226,9 +292,11 @@ const EMOJI = {used:'📱', phone:'📱', tablet:'📟', part:'🔧', accessory:
 const LABOR = 289;
 
 let items = JSON.parse(localStorage.getItem('xp_inventory') || '[]');
+let aboutImages = JSON.parse(localStorage.getItem('xp_about_images') || '[]');
 
 let pinEntry = '';
 let selectedImage = '';
+let selectedAboutImage = '';
 
 function addDigit(d) {
   if (pinEntry.length >= 4) return;
@@ -256,6 +324,7 @@ function doLogin() {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
     renderList();
+    renderAboutList();
   } else {
     for (let i=0;i<4;i++) document.getElementById('d'+i).classList.add('error');
     document.getElementById('login-err').style.display = 'block';
@@ -403,6 +472,193 @@ function downloadShopData() {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+function handleAboutImage(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    alert('נא לבחור קובץ תמונה');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function() {
+    const img = new Image();
+    img.onload = function() {
+      const maxSide = 1600;
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      selectedAboutImage = canvas.toDataURL('image/jpeg', .86);
+      document.getElementById('about-image-preview').innerHTML = `<img src="${selectedAboutImage}" alt="תצוגה מקדימה">`;
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function addAboutImage() {
+  const title = document.getElementById('about-title').value.trim();
+  if (!title) { alert('נא להזין כותרת לתמונה'); return; }
+  if (!selectedAboutImage) { alert('נא לבחור תמונה'); return; }
+
+  aboutImages.push({
+    id: Date.now(),
+    title,
+    description: document.getElementById('about-description').value.trim(),
+    badge: document.getElementById('about-badge').value.trim(),
+    color: document.getElementById('about-color').value || '#00d4ff',
+    image: selectedAboutImage
+  });
+  saveAboutImages();
+  renderAboutList();
+  clearAboutForm();
+}
+
+function clearAboutForm() {
+  ['about-title','about-description','about-badge'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('about-image').value = '';
+  document.getElementById('about-color').value = '#00d4ff';
+  document.getElementById('about-image-preview').innerHTML = '📷';
+  selectedAboutImage = '';
+}
+
+function saveAboutImages() {
+  try {
+    localStorage.setItem('xp_about_images', JSON.stringify(aboutImages));
+  } catch (error) {
+    alert('אין מספיק מקום בדפדפן לשמירת התמונות. הורד את about.html ואז מחק תמונות ישנות מהרשימה.');
+  }
+}
+
+function renderAboutList() {
+  const el = document.getElementById('about-list');
+  if (!aboutImages.length) {
+    el.innerHTML = '<div class="inv-empty">עדיין לא נוספו תמונות חדשות לאודות</div>';
+    return;
+  }
+  el.innerHTML = aboutImages.map((item, index) => `
+    <div class="about-item">
+      <img class="about-thumb" src="${item.image}" alt="">
+      <div class="about-info">
+        <strong style="color:${safeColor(item.color)}">${escapeHtml(item.title)}</strong>
+        <span>${escapeHtml(item.description || 'ללא תיאור')}</span>
+      </div>
+      <div class="about-controls">
+        <button class="icon-btn" onclick="moveAboutImage(${index},-1)" title="העבר למעלה">↑</button>
+        <button class="icon-btn" onclick="moveAboutImage(${index},1)" title="העבר למטה">↓</button>
+        <button class="icon-btn danger" onclick="deleteAboutImage(${item.id})" title="מחק">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function moveAboutImage(index, direction) {
+  const next = index + direction;
+  if (next < 0 || next >= aboutImages.length) return;
+  [aboutImages[index], aboutImages[next]] = [aboutImages[next], aboutImages[index]];
+  saveAboutImages();
+  renderAboutList();
+}
+
+function deleteAboutImage(id) {
+  if (!confirm('למחוק את התמונה מרשימת אודות?')) return;
+  aboutImages = aboutImages.filter(item => item.id !== id);
+  saveAboutImages();
+  renderAboutList();
+}
+
+function escapeHtml(value) {
+  return String(value || '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;'
+  })[char]);
+}
+
+function safeColor(value) {
+  return /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#00d4ff';
+}
+
+function buildAboutSlides() {
+  return aboutImages.map(item => {
+    const color = safeColor(item.color);
+    return `
+      <div class="cert-slide" style="min-width:100%;padding:24px 20px 28px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:16px">
+        <div style="text-align:center">
+          <div style="font-size:17px;font-weight:900;color:${color};margin-bottom:4px">${escapeHtml(item.title)}</div>
+          ${item.description ? `<div style="font-size:13px;color:#9aadcc;margin-bottom:8px">${escapeHtml(item.description)}</div>` : ''}
+          ${item.badge ? `<div style="display:inline-block;background:${color};color:#000;font-weight:900;font-size:11px;padding:4px 12px;border-radius:999px">${escapeHtml(item.badge)}</div>` : ''}
+        </div>
+        <div style="width:100%;max-width:720px;border-radius:14px;overflow:hidden;border:2px solid ${color}44;box-shadow:0 8px 32px rgba(0,0,0,.4)">
+          <img src="${item.image}" alt="${escapeHtml(item.title)}" style="width:100%;height:auto;display:block;object-fit:contain;max-height:520px;background:#0e1526" loading="lazy">
+        </div>
+      </div>`;
+  }).join('\n');
+}
+
+async function downloadAboutHtml() {
+  const button = document.getElementById('download-about-btn');
+  button.disabled = true;
+  button.textContent = 'מכין את הקובץ...';
+  showAboutStatus('', '');
+  try {
+    const response = await fetch('about.html?admin_export=' + Date.now(), {cache:'no-store'});
+    if (!response.ok) throw new Error('לא ניתן לקרוא את about.html');
+    exportAboutSource(await response.text());
+  } catch (error) {
+    resetAboutButton();
+    showAboutStatus('לא הצלחתי לקרוא אוטומטית את about.html. בחר אותו מהמחשב, וההורדה תמשיך מיד.', 'err');
+    document.getElementById('about-source-file').click();
+  }
+}
+
+function useSelectedAboutFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => exportAboutSource(reader.result);
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function exportAboutSource(source) {
+  const start = '<!-- XP_ABOUT_GALLERY_START -->';
+  const end = '<!-- XP_ABOUT_GALLERY_END -->';
+  const startIndex = source.indexOf(start);
+  const endIndex = source.indexOf(end);
+  if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) {
+    resetAboutButton();
+    showAboutStatus('בקובץ about.html חסר אזור הניהול. העלה קודם את קובץ about.html החדש שקיבלת יחד עם admin.html.', 'err');
+    return;
+  }
+
+  const managedBlock = `${start}\n${buildAboutSlides()}\n      ${end}`;
+  const html = source.slice(0, startIndex) + managedBlock + source.slice(endIndex + end.length);
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'about.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  resetAboutButton();
+  showAboutStatus('הקובץ about.html הורד בהצלחה. כעת העלה אותו ל-GitHub ובצע Commit.', 'ok');
+}
+
+function resetAboutButton() {
+  const button = document.getElementById('download-about-btn');
+  button.disabled = false;
+  button.textContent = '⬇️ הורד about.html מוכן ל-GitHub';
+}
+
+function showAboutStatus(message, type) {
+  const el = document.getElementById('about-status');
+  el.textContent = message;
+  el.className = `about-status${message ? ' show ' + type : ''}`;
 }
 </script>
 </body>
