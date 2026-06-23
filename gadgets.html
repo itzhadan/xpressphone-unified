@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חנות | Xpressphone INC</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070f;--bg2:#090d1a;--surf:#0e1526;--surf2:#131d30;--border:rgba(255,255,255,.07);--border2:rgba(0,212,255,.2);--accent:#00d4ff;--text:#eef2ff;--muted:#6b7fa8;--muted2:#9aadcc;--green:#22c55e;--yellow:#facc15;--wa:#25d366}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:100;background:rgba(5,7,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.hdr-in{max-width:1200px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo-link{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.logo-img{width:34px;height:34px;border-radius:8px;object-fit:contain;background:#fff;padding:3px}
+.logo-txt{font-size:14px;font-weight:800;color:#eef2ff;white-space:nowrap}
+.mainnav{display:flex;gap:6px;align-items:center}
+.nav-a{padding:6px 13px;border-radius:999px;font-size:13px;font-weight:600;color:#6b7fa8;border:1px solid transparent;transition:all .18s;white-space:nowrap}
+.nav-a:hover{color:#eef2ff;background:rgba(255,255,255,.07)}
+.nav-active{color:var(--nc)!important;background:rgba(255,255,255,.06);border-color:var(--nc)!important}
+@media(max-width:700px){.nav-a{padding:5px 9px;font-size:11px}.logo-txt{font-size:12px}}
+
+/* HERO */
+.hero{background:var(--bg2);padding:36px 20px 28px;text-align:center;border-bottom:1px solid var(--border)}
+.hero h1{font-size:clamp(24px,4vw,40px);font-weight:900;letter-spacing:-1.5px;margin-bottom:8px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{color:var(--muted2);font-size:14px}
+
+/* GRID */
+.sec{max-width:1200px;margin:0 auto;padding:28px 20px 80px}
+.sec-title{font-size:16px;font-weight:800;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin:28px 0 14px;padding:8px 14px;background:var(--surf2);border-radius:10px;display:inline-flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+
+/* CARD */
+.card{background:var(--surf);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .2s,transform .2s;display:flex;flex-direction:column}
+.card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.card-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--surf2);position:relative}
+.badge-new{position:absolute;top:8px;right:8px;background:var(--green);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
+.badge-used{position:absolute;top:8px;right:8px;background:#f59e0b;color:#000;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
+.card-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:6px}
+.warranty{font-size:11px;color:var(--accent);font-weight:700}
+.card-name{font-size:14px;font-weight:800;line-height:1.3}
+.card-sub{font-size:12px;color:var(--muted)}
+.card-foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-price{font-size:18px;font-weight:900;color:var(--accent)}
+.card-price span{font-size:11px;color:var(--muted);font-weight:400;display:block}
+.btn-add{width:34px;height:34px;border-radius:9px;border:1px solid rgba(0,212,255,.3);background:rgba(0,212,255,.1);color:#00d4ff;display:inline-flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;transition:all .18s;flex-shrink:0}
+.btn-add:hover{filter:brightness(1.1);transform:scale(1.04)}
+
+/* CART UI lives only in shop.html */
+
+.warranty-used{font-size:11px;color:#f59e0b;font-weight:700}
+.badge-used-cat{position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
+.used-notice{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#f59e0b;line-height:1.5}
+
+/* FOOTER */
+.footer{text-align:center;color:var(--muted);padding:28px 20px;font-size:13px;border-top:1px solid var(--border)}
+.footer a{color:var(--accent)}
+
+/* Unified nav safety */
+.hdr-in{min-width:0}
+.mainnav{overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mainnav::-webkit-scrollbar{display:none}
+</style>
+<link rel="stylesheet" href="cart-shared.css">
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a href="index.html" class="logo-link">
+      <img src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//2gAMAwEAAgADAAAAIfPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOPPNPPPPPPPPPPPPPPPPPPPPMPPPPPPPPPPPPPPPPPPPPPPDJIDHPPPPPPPPPPPPPPPPPPPIPPPPPPPPPPPPPPPPPPPPPPLLHBOAANMLOIBHNHMGBNLAMMHIFNOBCNIGMEDNPPPPPPPPPPFEGKGDIHPDHDICNOHLHMHJKCHFNLOIBHKEGBHPPPPPPPPPOCPGIGAAFFLOHGDEOJJMLEFCAKKNJIMKPIIGJPPPPPPPPPLDHLPCPGJLPPGIPGMPPAHLOJDDLPHDBDPLDHMLHPPPPPPPPPPPPPOGPPPPPPPPPPPPPPMPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMMPMPNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKBCCAAPLHPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKEPFANNAFPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKGEALLDEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP/2gAMAwEAAgADAAAAEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOPFOBIPPPPPPPPPPPPPPPPPPLAPPPPPPPPPPPPPPPPPPPPPPFAKPPMPNPNNMPMPNNPPMMNMKHONMNOPNNOPPNPPPPPPPPPPHONGFJKILLNANINCIBHKEAOAMANDKGIDFKICGMPPPPPPPPPPNKJPNNLAIINHILBMANCCBICGKLCHPLKKKPKMKPPPPPPPPPBKNHHIPJBKLFJNOCBBDBEJJBPPALFDFFKJMNDCPPPPPPPPOMBPANJOLGJLLKFDLNAMBFOMKEPEELCOIPELOABPPPPPPPPPPPPPANPPPPPPPPPPPPPPANPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLHPPPPPPPPPPPPPPDPPPPPPPPPPPPPNONPMOONPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPJMBKPDLNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPEFPHFEEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPGIJGMHKFPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP/xAAUEQEAAAAAAAAAAAAAAAAAAACw/9oACAECAQE/ABXf/8QAFBEBAAAAAAAAAAAAAAAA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" class="logo-img" alt="Xpressphone INC">
+      <span class="logo-txt">Xpressphone INC</span>
+    </a>
+    <nav class="mainnav">
+      <a href="index.html" class="nav-a" style="--nc:#00d4ff">בית</a>
+      <a href="fix.html" class="nav-a" style="--nc:#00d4ff">Fix</a>
+      <a href="school.html" class="nav-a" style="--nc:#00d4ff">School</a>
+      <a href="stories.html" class="nav-a" style="--nc:#00d4ff">מאגר טכנולוגי</a>
+      <a href="prices.html" class="nav-a" style="--nc:#00d4ff">מחירון</a>
+      <a href="shop.html" class="nav-a" style="--nc:#00d4ff">🛒 חנות</a>
+      <a href="gadgets.html" class="nav-a nav-active" style="--nc:#00d4ff">גאדג׳טים</a>
+      <a href="bot.html" class="nav-a" style="--nc:#00d4ff">בוט</a>
+      <a href="about.html" class="nav-a" style="--nc:#00d4ff">אודות</a>
+    </nav>
+  </div>
+</header>
+<style>
+.gadget-hero{background:linear-gradient(135deg,#0a0f1e 0%,#1a1040 100%);padding:48px 20px;text-align:center}
+.gadget-hero h1{font-size:clamp(28px,5vw,48px);font-weight:900;letter-spacing:-1.5px;margin-bottom:12px}
+.gadget-hero h1 em{font-style:normal;background:linear-gradient(90deg,#a78bfa,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.gadget-hero p{color:#6b7fa8;font-size:15px}
+.cat-tabs{max-width:1200px;margin:20px auto;padding:0 20px;display:flex;gap:6px;flex-wrap:wrap}
+.cat-tab{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .18s;white-space:nowrap}
+.cat-tab:hover,.cat-tab.active{border-color:#a78bfa;color:#a78bfa;background:rgba(167,139,250,.07)}
+.delivery-banner{max-width:1200px;margin:0 auto 20px;padding:0 20px}
+.delivery-box{background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px}
+.delivery-box strong{color:#a78bfa;font-size:15px}
+.delivery-box p{color:#9aadcc;font-size:13px;margin:0}
+.gadget-section{max-width:1200px;margin:0 auto 32px;padding:0 20px}
+.sec{max-width:1200px;margin:0 auto;padding:0 20px}
+</style>
+
+<div class="gadget-hero">
+  <div class="hero-in">
+    <h1>🎮 <em>גאדג'טים</em> לסלולר</h1>
+    <p>מטענים · כבלים · מגני מסך · כיסויים · PowerBank · אוזניות ועוד</p>
+  </div>
+</div>
+
+<div class="delivery-banner">
+  <div class="delivery-box">
+    <span style="font-size:28px">🚚</span>
+    <div>
+      <strong>משלוח זמין!</strong>
+      <p>אפשרות לאיסוף עצמי או משלוח עד הבית · הוספה ותשלום מתבצעים בחנות</p>
+    </div>
+  </div>
+</div>
+
+<div class="cat-tabs">
+  <button class="cat-tab active" onclick="filterCat('all',this)">🔍 הכל</button>
+  <button class="cat-tab" onclick="filterCat('מטענים-וכבלים',this)">⚡ מטענים וכבלים</button>
+<button class="cat-tab" onclick="filterCat('כבלים',this)">🔌 כבלים</button>
+<button class="cat-tab" onclick="filterCat('מגני-מסך',this)">🛡️ מגני מסך</button>
+<button class="cat-tab" onclick="filterCat('כיסויים-לפלאפון',this)">📱 כיסויים לפלאפון</button>
+<button class="cat-tab" onclick="filterCat('אוזניות',this)">🎧 אוזניות</button>
+<button class="cat-tab" onclick="filterCat('מעמדים-לרכב-ושולחן',this)">🚗 מעמדים לרכב ושולחן</button>
+<button class="cat-tab" onclick="filterCat('פאוור-בנק',this)">🔋 פאוור בנק</button>
+<button class="cat-tab" onclick="filterCat('רשת-ואינטרנט',this)">🌐 רשת ואינטרנט</button>
+<button class="cat-tab" onclick="filterCat('רמקולים',this)">🔊 רמקולים</button>
+<button class="cat-tab" onclick="filterCat('טאבלטים',this)">📟 טאבלטים</button>
+<button class="cat-tab" onclick="filterCat('סלפי-ותאורה',this)">📸 סלפי ותאורה</button>
+<button class="cat-tab" onclick="filterCat('מוצרים-נוספים',this)">🎮 מוצרים נוספים</button>
+
+</div>
+
+<div id="gadgets-container">
+<div class="gadget-section" id="cat-מטענים-וכבלים" data-cat="מטענים-וכבלים">
+<div class="sec-title">⚡ מטענים וכבלים</div>
+<div class="grid"><div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">מטען 15.5W Type C</div>
+    <div class="card-foot">
+      <div class="card-price">₪60<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מטען 15.5W Type C',60)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">מטען 20W iPhone/Type C</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מטען 20W iPhone/Type C',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">מטען 25W iPhone/Type C</div>
+    <div class="card-foot">
+      <div class="card-price">₪140<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מטען 25W iPhone/Type C',140)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">ראש טעינה 15.5W</div>
+    <div class="card-foot">
+      <div class="card-price">₪56<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('ראש טעינה 15.5W',56)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">ראש טעינה 18W</div>
+    <div class="card-foot">
+      <div class="card-price">₪56<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('ראש טעינה 18W',56)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">ראש טעינה 20W</div>
+    <div class="card-foot">
+      <div class="card-price">₪80<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('ראש טעינה 20W',80)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">ראש טעינה 65W</div>
+    <div class="card-foot">
+      <div class="card-price">₪240<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('ראש טעינה 65W',240)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">מטען רכב 15W iPhone/Type C</div>
+    <div class="card-foot">
+      <div class="card-price">₪60<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מטען רכב 15W iPhone/Type C',60)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">מטען רכב Micro USB 2.1A</div>
+    <div class="card-foot">
+      <div class="card-price">₪48<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מטען רכב Micro USB 2.1A',48)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">מטען רכב 60W Type C+Lightning</div>
+    <div class="card-foot">
+      <div class="card-price">₪140<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מטען רכב 60W Type C+Lightning',140)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">מטען 25W מקורי Samsung (ראש+כבל)</div>
+    <div class="card-foot">
+      <div class="card-price">₪220<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מטען 25W מקורי Samsung (ראש+כבל)',220)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">ראש טעינה 25W מקורי Samsung</div>
+    <div class="card-foot">
+      <div class="card-price">₪140<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('ראש טעינה 25W מקורי Samsung',140)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">מטען 45W מהיר Samsung</div>
+    <div class="card-foot">
+      <div class="card-price">₪300<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מטען 45W מהיר Samsung',300)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">ראש טעינה 65W טריו Samsung</div>
+    <div class="card-foot">
+      <div class="card-price">₪480<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('ראש טעינה 65W טריו Samsung',480)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">מטען רכב 45W Samsung</div>
+    <div class="card-foot">
+      <div class="card-price">₪220<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מטען רכב 45W Samsung',220)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מטענים-וכבלים">
+  <div class="card-img">⚡</div>
+  <div class="card-body">
+    <div class="card-name">MagSafe 15W לכל מכשירי Apple</div>
+    <div class="card-foot">
+      <div class="card-price">₪240<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('MagSafe 15W לכל מכשירי Apple',240)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-כבלים" data-cat="כבלים">
+<div class="sec-title">🔌 כבלים</div>
+<div class="grid"><div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל USB to iPhone 1.2M 2.1A</div>
+    <div class="card-foot">
+      <div class="card-price">₪24<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל USB to iPhone 1.2M 2.1A',24)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל Type C to iPhone 1.2M 2.1A</div>
+    <div class="card-foot">
+      <div class="card-price">₪40<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל Type C to iPhone 1.2M 2.1A',40)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל USB to Type C 1.2M 2.1A</div>
+    <div class="card-foot">
+      <div class="card-price">₪24<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל USB to Type C 1.2M 2.1A',24)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל Type C to Type C 1.2M 2.1A</div>
+    <div class="card-foot">
+      <div class="card-price">₪40<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל Type C to Type C 1.2M 2.1A',40)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל USB to Micro 1.2M 2.1A</div>
+    <div class="card-foot">
+      <div class="card-price">₪20<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל USB to Micro 1.2M 2.1A',20)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל 2M iPhone/Type C/Micro</div>
+    <div class="card-foot">
+      <div class="card-price">₪40<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל 2M iPhone/Type C/Micro',40)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל 3M Micro/Type C/Lightning</div>
+    <div class="card-foot">
+      <div class="card-price">₪48<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל 3M Micro/Type C/Lightning',48)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל Type C מקורי Samsung</div>
+    <div class="card-foot">
+      <div class="card-price">₪72<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל Type C מקורי Samsung',72)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל 3 ב-1 Type C+Micro+Lightning</div>
+    <div class="card-foot">
+      <div class="card-price">₪60<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל 3 ב-1 Type C+Micro+Lightning',60)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל HDMI 1.8M</div>
+    <div class="card-foot">
+      <div class="card-price">₪56<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל HDMI 1.8M',56)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל HDMI 3M</div>
+    <div class="card-foot">
+      <div class="card-price">₪72<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל HDMI 3M',72)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל HDMI 5M</div>
+    <div class="card-foot">
+      <div class="card-price">₪92<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל HDMI 5M',92)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל 100W Type C to Type C 1.8M</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל 100W Type C to Type C 1.8M',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כבלים">
+  <div class="card-img">🔌</div>
+  <div class="card-body">
+    <div class="card-name">כבל 240W Type C to Type C 1.8M</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כבל 240W Type C to Type C 1.8M',100)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-מגני-מסך" data-cat="מגני-מסך">
+<div class="sec-title">🛡️ מגני מסך</div>
+<div class="grid"><div class="card gadget-card" data-cat="מגני-מסך">
+  <div class="card-img">🛡️</div>
+  <div class="card-body">
+    <div class="card-name">מגן מסך זכוכית רגיל</div>
+    <div class="card-foot">
+      <div class="card-price">₪12<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגן מסך זכוכית רגיל',12)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מגני-מסך">
+  <div class="card-img">🛡️</div>
+  <div class="card-body">
+    <div class="card-name">מגן מסך זכוכית Full Cover</div>
+    <div class="card-foot">
+      <div class="card-price">₪48<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגן מסך זכוכית Full Cover',48)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מגני-מסך">
+  <div class="card-img">🛡️</div>
+  <div class="card-body">
+    <div class="card-name">מגן מסך זכוכית Private</div>
+    <div class="card-foot">
+      <div class="card-price">₪60<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגן מסך זכוכית Private',60)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מגני-מסך">
+  <div class="card-img">🛡️</div>
+  <div class="card-body">
+    <div class="card-name">מגן מסך לאייפד/טאבלט</div>
+    <div class="card-foot">
+      <div class="card-price">₪80<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגן מסך לאייפד/טאבלט',80)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מגני-מסך">
+  <div class="card-img">🛡️</div>
+  <div class="card-body">
+    <div class="card-name">מגן מסך למצלמת iPhone</div>
+    <div class="card-foot">
+      <div class="card-price">₪40<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגן מסך למצלמת iPhone',40)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מגני-מסך">
+  <div class="card-img">🛡️</div>
+  <div class="card-body">
+    <div class="card-name">מגן מסך סיליקון PET 2</div>
+    <div class="card-foot">
+      <div class="card-price">₪40<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגן מסך סיליקון PET 2',40)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מגני-מסך">
+  <div class="card-img">🛡️</div>
+  <div class="card-body">
+    <div class="card-name">מגן מצלמה ועדשות לאייפון</div>
+    <div class="card-foot">
+      <div class="card-price">₪60<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגן מצלמה ועדשות לאייפון',60)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מגני-מסך">
+  <div class="card-img">🛡️</div>
+  <div class="card-body">
+    <div class="card-name">מגן זכוכית למצלמה אחורית Samsung</div>
+    <div class="card-foot">
+      <div class="card-price">₪40<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגן זכוכית למצלמה אחורית Samsung',40)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מגני-מסך">
+  <div class="card-img">🛡️</div>
+  <div class="card-body">
+    <div class="card-name">מגן מסך זכוכית Apple Watch</div>
+    <div class="card-foot">
+      <div class="card-price">₪80<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגן מסך זכוכית Apple Watch',80)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-כיסויים-לפלאפון" data-cat="כיסויים-לפלאפון">
+<div class="sec-title">📱 כיסויים לפלאפון</div>
+<div class="grid"><div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי MagSafe שקוף לאייפון</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי MagSafe שקוף לאייפון',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי MagSafe שקוף + מגן מצלמה</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי MagSafe שקוף + מגן מצלמה',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי MagSafe נצנץ עם רגלית</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי MagSafe נצנץ עם רגלית',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי RGB MagSafe</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי RGB MagSafe',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי קומבו נצנץ קשיח C2</div>
+    <div class="card-foot">
+      <div class="card-price">₪64<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי קומבו נצנץ קשיח C2',64)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי קומבו שקוף קשיח C3</div>
+    <div class="card-foot">
+      <div class="card-price">₪64<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי קומבו שקוף קשיח C3',64)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי שחור חזק</div>
+    <div class="card-foot">
+      <div class="card-price">₪60<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי שחור חזק',60)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי שחור חזק MagSafe</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי שחור חזק MagSafe',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי קומבו קשיח</div>
+    <div class="card-foot">
+      <div class="card-price">₪48<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי קומבו קשיח',48)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי קומבו מסיב C1</div>
+    <div class="card-foot">
+      <div class="card-price">₪52<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי קומבו מסיב C1',52)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי שקוף גורילה קשיח</div>
+    <div class="card-foot">
+      <div class="card-price">₪40<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי שקוף גורילה קשיח',40)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי סיליקון TPU נצנץ</div>
+    <div class="card-foot">
+      <div class="card-price">₪52<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי סיליקון TPU נצנץ',52)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי קריסטל לאייפון</div>
+    <div class="card-foot">
+      <div class="card-price">₪60<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי קריסטל לאייפון',60)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי ספר איכותי N1</div>
+    <div class="card-foot">
+      <div class="card-price">₪52<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי ספר איכותי N1',52)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי ספר אוניברסלי N2</div>
+    <div class="card-foot">
+      <div class="card-price">₪52<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי ספר אוניברסלי N2',52)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי לאייפד/טאבלט UV</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי לאייפד/טאבלט UV',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי Smart לאייפד</div>
+    <div class="card-foot">
+      <div class="card-price">₪200<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי Smart לאייפד',200)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="כיסויים-לפלאפון">
+  <div class="card-img">📱</div>
+  <div class="card-body">
+    <div class="card-name">כיסוי קומבו קשיח לאייפד</div>
+    <div class="card-foot">
+      <div class="card-price">₪200<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כיסוי קומבו קשיח לאייפד',200)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-אוזניות" data-cat="אוזניות">
+<div class="sec-title">🎧 אוזניות</div>
+<div class="grid"><div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות AUX איכותיות עם שליטה</div>
+    <div class="card-foot">
+      <div class="card-price">₪60<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות AUX איכותיות עם שליטה',60)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות Type C איכותיות</div>
+    <div class="card-foot">
+      <div class="card-price">₪60<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות Type C איכותיות',60)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות Xiaomi Piston Type C</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות Xiaomi Piston Type C',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות Samsung AGK Type C</div>
+    <div class="card-foot">
+      <div class="card-price">₪120<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות Samsung AGK Type C',120)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות כפתור Samsung Z1</div>
+    <div class="card-foot">
+      <div class="card-price">₪48<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות כפתור Samsung Z1',48)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות אלחוטיות Air One</div>
+    <div class="card-foot">
+      <div class="card-price">₪200<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות אלחוטיות Air One',200)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות אלחוטיות ANC</div>
+    <div class="card-foot">
+      <div class="card-price">₪320<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות אלחוטיות ANC',320)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות ASPOR סטייל AirPods</div>
+    <div class="card-foot">
+      <div class="card-price">₪360<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות ASPOR סטייל AirPods',360)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות ASPOR A620 ANC</div>
+    <div class="card-foot">
+      <div class="card-price">₪400<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות ASPOR A620 ANC',400)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות עצם בלוטוס Aspor</div>
+    <div class="card-foot">
+      <div class="card-price">₪360<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות עצם בלוטוס Aspor',360)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות קשת ANC H005</div>
+    <div class="card-foot">
+      <div class="card-price">₪400<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות קשת ANC H005',400)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות גיימינג K8 RGB</div>
+    <div class="card-foot">
+      <div class="card-price">₪400<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות גיימינג K8 RGB',400)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="אוזניות">
+  <div class="card-img">🎧</div>
+  <div class="card-body">
+    <div class="card-name">אוזניות גיימינג X25 RGB</div>
+    <div class="card-foot">
+      <div class="card-price">₪360<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('אוזניות גיימינג X25 RGB',360)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-מעמדים-לרכב-ושולחן" data-cat="מעמדים-לרכב-ושולחן">
+<div class="sec-title">🚗 מעמדים לרכב ושולחן</div>
+<div class="grid"><div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד מגנט לדשבורד H0</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד מגנט לדשבורד H0',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד מגנט למזגן H1</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד מגנט למזגן H1',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד מגנט מסתובב 360 H2</div>
+    <div class="card-foot">
+      <div class="card-price">₪120<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד מגנט מסתובב 360 H2',120)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד אנקונדה לדשבורד H5</div>
+    <div class="card-foot">
+      <div class="card-price">₪120<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד אנקונדה לדשבורד H5',120)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד מגנט לדשבורד H8</div>
+    <div class="card-foot">
+      <div class="card-price">₪120<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד מגנט לדשבורד H8',120)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד מגנט תושבת כוס</div>
+    <div class="card-foot">
+      <div class="card-price">₪140<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד מגנט תושבת כוס',140)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד טעינה אלחוטי לדשבורד</div>
+    <div class="card-foot">
+      <div class="card-price">₪280<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד טעינה אלחוטי לדשבורד',280)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד MagSafe לדשבורד</div>
+    <div class="card-foot">
+      <div class="card-price">₪200<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד MagSafe לדשבורד',200)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד גמיש לפלאפון</div>
+    <div class="card-foot">
+      <div class="card-price">₪80<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד גמיש לפלאפון',80)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד לאייפד/טאבלט</div>
+    <div class="card-foot">
+      <div class="card-price">₪80<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד לאייפד/טאבלט',80)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מעמדים-לרכב-ושולחן">
+  <div class="card-img">🚗</div>
+  <div class="card-body">
+    <div class="card-name">מעמד לאופניים ממתכת</div>
+    <div class="card-foot">
+      <div class="card-price">₪120<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מעמד לאופניים ממתכת',120)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-פאוור-בנק" data-cat="פאוור-בנק">
+<div class="sec-title">🔋 פאוור בנק</div>
+<div class="grid"><div class="card gadget-card" data-cat="פאוור-בנק">
+  <div class="card-img">🔋</div>
+  <div class="card-body">
+    <div class="card-name">פאוור בנק MagSafe 10000mAh</div>
+    <div class="card-foot">
+      <div class="card-price">₪400<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('פאוור בנק MagSafe 10000mAh',400)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="פאוור-בנק">
+  <div class="card-img">🔋</div>
+  <div class="card-body">
+    <div class="card-name">פאוור בנק 10000mAh</div>
+    <div class="card-foot">
+      <div class="card-price">₪260<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('פאוור בנק 10000mAh',260)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="פאוור-בנק">
+  <div class="card-img">🔋</div>
+  <div class="card-body">
+    <div class="card-name">פאוור בנק 10000mAh עם LED</div>
+    <div class="card-foot">
+      <div class="card-price">₪320<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('פאוור בנק 10000mAh עם LED',320)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="פאוור-בנק">
+  <div class="card-img">🔋</div>
+  <div class="card-body">
+    <div class="card-name">פאוור בנק 20000mAh</div>
+    <div class="card-foot">
+      <div class="card-price">₪360<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('פאוור בנק 20000mAh',360)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="פאוור-בנק">
+  <div class="card-img">🔋</div>
+  <div class="card-body">
+    <div class="card-name">פאוור בנק 30000mAh</div>
+    <div class="card-foot">
+      <div class="card-price">₪520<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('פאוור בנק 30000mAh',520)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-רשת-ואינטרנט" data-cat="רשת-ואינטרנט">
+<div class="sec-title">🌐 רשת ואינטרנט</div>
+<div class="grid"><div class="card gadget-card" data-cat="רשת-ואינטרנט">
+  <div class="card-img">🌐</div>
+  <div class="card-body">
+    <div class="card-name">מגדיל טווח WiFi עד 1200MB</div>
+    <div class="card-foot">
+      <div class="card-price">₪440<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מגדיל טווח WiFi עד 1200MB',440)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רשת-ואינטרנט">
+  <div class="card-img">🌐</div>
+  <div class="card-body">
+    <div class="card-name">ראוטר 4G Nano-SIM</div>
+    <div class="card-foot">
+      <div class="card-price">₪800<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('ראוטר 4G Nano-SIM',800)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רשת-ואינטרנט">
+  <div class="card-img">🌐</div>
+  <div class="card-body">
+    <div class="card-name">נתב נייד 4G עם סוללה</div>
+    <div class="card-foot">
+      <div class="card-price">₪640<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('נתב נייד 4G עם סוללה',640)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רשת-ואינטרנט">
+  <div class="card-img">🌐</div>
+  <div class="card-body">
+    <div class="card-name">סטיק מודם סלולרי</div>
+    <div class="card-foot">
+      <div class="card-price">₪480<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('סטיק מודם סלולרי',480)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רשת-ואינטרנט">
+  <div class="card-img">🌐</div>
+  <div class="card-body">
+    <div class="card-name">רכזת USB 3.0 4 פורטים</div>
+    <div class="card-foot">
+      <div class="card-price">₪160<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רכזת USB 3.0 4 פורטים',160)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רשת-ואינטרנט">
+  <div class="card-img">🌐</div>
+  <div class="card-body">
+    <div class="card-name">רכזת USB 3.0 7 פורטים</div>
+    <div class="card-foot">
+      <div class="card-price">₪200<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רכזת USB 3.0 7 פורטים',200)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רשת-ואינטרנט">
+  <div class="card-img">🌐</div>
+  <div class="card-body">
+    <div class="card-name">רכזת Type C to HDTV 6 ב-1</div>
+    <div class="card-foot">
+      <div class="card-price">₪280<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רכזת Type C to HDTV 6 ב-1',280)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-רמקולים" data-cat="רמקולים">
+<div class="sec-title">🔊 רמקולים</div>
+<div class="grid"><div class="card gadget-card" data-cat="רמקולים">
+  <div class="card-img">🔊</div>
+  <div class="card-body">
+    <div class="card-name">רמקול בלוטוס קומפקטי GD-128</div>
+    <div class="card-foot">
+      <div class="card-price">₪400<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רמקול בלוטוס קומפקטי GD-128',400)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רמקולים">
+  <div class="card-img">🔊</div>
+  <div class="card-body">
+    <div class="card-name">רמקול בלוטוס GD-132 עם LED</div>
+    <div class="card-foot">
+      <div class="card-price">₪400<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רמקול בלוטוס GD-132 עם LED',400)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רמקולים">
+  <div class="card-img">🔊</div>
+  <div class="card-body">
+    <div class="card-name">רמקול בלוטוס GD-123 עם LED</div>
+    <div class="card-foot">
+      <div class="card-price">₪320<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רמקול בלוטוס GD-123 עם LED',320)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רמקולים">
+  <div class="card-img">🔊</div>
+  <div class="card-body">
+    <div class="card-name">רמקול בידורית 8" RGB + מיקרופון</div>
+    <div class="card-foot">
+      <div class="card-price">₪800<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רמקול בידורית 8" RGB + מיקרופון',800)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רמקולים">
+  <div class="card-img">🔊</div>
+  <div class="card-body">
+    <div class="card-name">רמקול קריוקי 8" + 2 מיקרופונים</div>
+    <div class="card-foot">
+      <div class="card-price">₪1800<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רמקול קריוקי 8" + 2 מיקרופונים',1800)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רמקולים">
+  <div class="card-img">🔊</div>
+  <div class="card-body">
+    <div class="card-name">רמקול בידורית 10" RGB + מיקרופון</div>
+    <div class="card-foot">
+      <div class="card-price">₪2800<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רמקול בידורית 10" RGB + מיקרופון',2800)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="רמקולים">
+  <div class="card-img">🔊</div>
+  <div class="card-body">
+    <div class="card-name">רמקול בידורית 12" RGB + שלט</div>
+    <div class="card-foot">
+      <div class="card-price">₪2000<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('רמקול בידורית 12" RGB + שלט',2000)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-טאבלטים" data-cat="טאבלטים">
+<div class="sec-title">📟 טאבלטים</div>
+<div class="grid"><div class="card gadget-card" data-cat="טאבלטים">
+  <div class="card-img">📟</div>
+  <div class="card-body">
+    <div class="card-name">טאבלט לילדים 8" 4GB/64GB</div>
+    <div class="card-foot">
+      <div class="card-price">₪1800<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('טאבלט לילדים 8" 4GB/64GB',1800)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="טאבלטים">
+  <div class="card-img">📟</div>
+  <div class="card-body">
+    <div class="card-name">טאבלט לילדים 10" 4GB/64GB</div>
+    <div class="card-foot">
+      <div class="card-price">₪2200<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('טאבלט לילדים 10" 4GB/64GB',2200)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="טאבלטים">
+  <div class="card-img">📟</div>
+  <div class="card-body">
+    <div class="card-name">טאבלט + מקלדת בלוטוס 10.1" 4G</div>
+    <div class="card-foot">
+      <div class="card-price">₪2320<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('טאבלט + מקלדת בלוטוס 10.1" 4G',2320)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="טאבלטים">
+  <div class="card-img">📟</div>
+  <div class="card-body">
+    <div class="card-name">טאבלט + מקלדת 10.51" 6GB/128GB</div>
+    <div class="card-foot">
+      <div class="card-price">₪2880<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('טאבלט + מקלדת 10.51" 6GB/128GB',2880)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="טאבלטים">
+  <div class="card-img">📟</div>
+  <div class="card-body">
+    <div class="card-name">טאבלט + מקלדת 10.95" 6GB/128GB</div>
+    <div class="card-foot">
+      <div class="card-price">₪3000<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('טאבלט + מקלדת 10.95" 6GB/128GB',3000)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="טאבלטים">
+  <div class="card-img">📟</div>
+  <div class="card-body">
+    <div class="card-name">טאבלט + מקלדת 11.97" 8GB/128GB</div>
+    <div class="card-foot">
+      <div class="card-price">₪3400<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('טאבלט + מקלדת 11.97" 8GB/128GB',3400)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-סלפי-ותאורה" data-cat="סלפי-ותאורה">
+<div class="sec-title">📸 סלפי ותאורה</div>
+<div class="grid"><div class="card gadget-card" data-cat="סלפי-ותאורה">
+  <div class="card-img">📸</div>
+  <div class="card-body">
+    <div class="card-name">מקל סלפי + חצובה + שלט בלוטוס</div>
+    <div class="card-foot">
+      <div class="card-price">₪240<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מקל סלפי + חצובה + שלט בלוטוס',240)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="סלפי-ותאורה">
+  <div class="card-img">📸</div>
+  <div class="card-body">
+    <div class="card-name">חצובה עם שלט בלוטוס עד 1.30M</div>
+    <div class="card-foot">
+      <div class="card-price">₪280<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('חצובה עם שלט בלוטוס עד 1.30M',280)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="סלפי-ותאורה">
+  <div class="card-img">📸</div>
+  <div class="card-body">
+    <div class="card-name">חצובה עם שלט בלוטוס עד 1.80M</div>
+    <div class="card-foot">
+      <div class="card-price">₪280<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('חצובה עם שלט בלוטוס עד 1.80M',280)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="סלפי-ותאורה">
+  <div class="card-img">📸</div>
+  <div class="card-body">
+    <div class="card-name">תאורת רינג ידנית</div>
+    <div class="card-foot">
+      <div class="card-price">₪320<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('תאורת רינג ידנית',320)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="סלפי-ותאורה">
+  <div class="card-img">📸</div>
+  <div class="card-body">
+    <div class="card-name">תאורת MagSafe לגב האייפון</div>
+    <div class="card-foot">
+      <div class="card-price">₪400<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('תאורת MagSafe לגב האייפון',400)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="סלפי-ותאורה">
+  <div class="card-img">📸</div>
+  <div class="card-body">
+    <div class="card-name">מיקרופון דש Type C + Lightning</div>
+    <div class="card-foot">
+      <div class="card-price">₪360<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מיקרופון דש Type C + Lightning',360)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="סלפי-ותאורה">
+  <div class="card-img">📸</div>
+  <div class="card-body">
+    <div class="card-name">שלט בלוטוס למצלמות</div>
+    <div class="card-foot">
+      <div class="card-price">₪40<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('שלט בלוטוס למצלמות',40)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<div class="gadget-section" id="cat-מוצרים-נוספים" data-cat="מוצרים-נוספים">
+<div class="sec-title">🎮 מוצרים נוספים</div>
+<div class="grid"><div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">שעון חכם KUMI KU7</div>
+    <div class="card-foot">
+      <div class="card-price">₪1000<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('שעון חכם KUMI KU7',1000)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">כרטיס זיכרון 32GB SanDisk</div>
+    <div class="card-foot">
+      <div class="card-price">₪156<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כרטיס זיכרון 32GB SanDisk',156)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">כרטיס זיכרון 64GB SanDisk</div>
+    <div class="card-foot">
+      <div class="card-price">₪180<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כרטיס זיכרון 64GB SanDisk',180)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">כרטיס זיכרון 128GB SanDisk</div>
+    <div class="card-foot">
+      <div class="card-price">₪260<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('כרטיס זיכרון 128GB SanDisk',260)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">דיסק On Key 16GB SanDisk</div>
+    <div class="card-foot">
+      <div class="card-price">₪116<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('דיסק On Key 16GB SanDisk',116)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">מצלמת אבטחה אלחוטית 1080P</div>
+    <div class="card-foot">
+      <div class="card-price">₪540<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מצלמת אבטחה אלחוטית 1080P',540)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">עט Apple iPad דור 2</div>
+    <div class="card-foot">
+      <div class="card-price">₪800<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('עט Apple iPad דור 2',800)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">CarPlay לרכב</div>
+    <div class="card-foot">
+      <div class="card-price">₪600<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('CarPlay לרכב',600)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">מתאם Type C to AUX</div>
+    <div class="card-foot">
+      <div class="card-price">₪100<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('מתאם Type C to AUX',100)">🛒</button>
+    </div>
+  </div>
+</div>
+<div class="card gadget-card" data-cat="מוצרים-נוספים">
+  <div class="card-img">🎮</div>
+  <div class="card-body">
+    <div class="card-name">משדר FM לרכב עם USB+Type C</div>
+    <div class="card-foot">
+      <div class="card-price">₪200<span>כולל הכל</span></div>
+      <button class="btn-add" title="הוסף פריט" aria-label="הוסף פריט" onclick="addGadgetItem('משדר FM לרכב עם USB+Type C',200)">🛒</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+</div>
+
+<script>
+function filterCat(cat, btn) {
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.gadget-section').forEach(s => {
+    s.style.display = (cat === 'all' || s.dataset.cat === cat) ? 'block' : 'none';
+  });
+}
+
+// addGadgetItem מוגדר ב-cart-shared.js
+</script>
+<script src="cart-shared.js"></script>
+
+<footer class="footer">
+  © 2025 Xpressphone INC · <a href="tel:0547474646">054-747-4646</a>
+  <br><a href="admin.html" style="color:rgba(255,255,255,.2);font-size:12px;margin-top:8px;display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.12);border-radius:8px">⚙ ניהול מלאי</a>
+</footer>
+</body>
+</html>

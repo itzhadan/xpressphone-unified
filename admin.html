@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ניהול מלאי | Xpressphone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#05070f;--surface:#0e1526;--surf2:#131d30;--border:rgba(255,255,255,.07);--border2:rgba(0,212,255,.2);--accent:#00d4ff;--text:#eef2ff;--muted:#6b7fa8;--muted2:#9aadcc;--green:#22c55e;--red:#ff6b6b;--yellow:#facc15}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',system-ui,Arial;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px}
+    a{text-decoration:none;color:inherit}
+
+
+    #login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:999}
+    .login-glow{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(0,212,255,.12) 0%,transparent 65%);pointer-events:none}
+    .login-card{position:relative;z-index:1;background:var(--surface);border:1px solid var(--border2);border-radius:28px;padding:44px 36px;width:100%;max-width:360px;text-align:center;box-shadow:0 32px 80px rgba(0,0,0,.5)}
+    .login-logo{margin-bottom:20px}
+    .login-logo-ring{width:80px;height:80px;border-radius:24px;background:linear-gradient(135deg,rgba(0,212,255,.15),rgba(167,139,250,.1));border:1px solid rgba(0,212,255,.3);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto;box-shadow:0 0 40px rgba(0,212,255,.15)}
+    .login-brand{font-size:20px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px}
+    .login-subtitle{font-size:12px;color:var(--muted);margin-bottom:32px;letter-spacing:.3px}
+    .pin-dots{display:flex;gap:16px;justify-content:center;margin-bottom:28px}
+    .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border2);background:transparent;transition:all .15s}
+    .dot.filled{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(0,212,255,.5)}
+    .dot.error{background:var(--red);border-color:var(--red);animation:shake .3s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+    .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .num-btn{padding:18px;border-radius:14px;background:var(--surf2);border:1px solid var(--border);color:var(--text);font-size:20px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+    .num-btn:hover{background:rgba(0,212,255,.08);border-color:var(--border2);transform:scale(1.04)}
+    .num-btn:active{transform:scale(.96)}
+    .clear-btn{color:var(--muted);font-size:18px}
+    .enter-btn{background:var(--accent);color:#000;border-color:var(--accent);font-size:18px}
+    .enter-btn:hover{background:rgba(0,212,255,.85)}
+    .login-err{color:var(--red);font-size:13px;font-weight:600;display:none;margin-top:4px}
+
+
+    #app{display:none;max-width:760px;margin:0 auto}
+    .app-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+    .app-header h1{font-size:22px;font-weight:900;letter-spacing:-.5px}
+    .app-header a{font-size:13px;color:var(--accent)}
+
+    .add-form{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:28px;margin-bottom:28px}
+    .add-form h2{font-size:17px;font-weight:800;margin-bottom:20px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    .form-row.single{grid-template-columns:1fr}
+    .field label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+    .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s}
+    .field input:focus,.field select,.field textarea:focus{border-color:var(--accent)}
+    .field select option{background:#0e1526;color:#eef2ff}
+    .field textarea{min-height:70px;resize:vertical}
+    .image-picker{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px dashed rgba(0,212,255,.25);border-radius:14px;padding:12px}
+    .image-preview{width:82px;height:82px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:24px;flex-shrink:0}
+    .image-preview img{width:100%;height:100%;object-fit:cover;display:block}
+    .image-actions{flex:1;min-width:0}
+    .image-actions input{padding:10px;background:rgba(255,255,255,.04)}
+    .image-actions small{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.4}
+    .price-calc{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--muted);margin-top:4px}
+    .price-calc strong{color:var(--accent);font-size:16px}
+    .add-btn{width:100%;padding:14px;border-radius:12px;background:var(--green);border:none;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:16px;transition:filter .2s,transform .15s}
+    .add-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+    .inventory{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px}
+    .inventory h2{font-size:17px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .inv-count{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);color:var(--accent);font-size:12px;padding:2px 8px;border-radius:999px}
+    .inv-empty{text-align:center;color:var(--muted);padding:32px;font-size:14px}
+    .inv-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+    .inv-item:last-child{border-bottom:none}
+    .inv-emoji{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+    .inv-info{flex:1;min-width:0}
+    .inv-info strong{display:block;font-size:14px;font-weight:700;margin-bottom:2px}
+    .inv-info span{font-size:12px;color:var(--muted)}
+    .inv-price{font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap}
+    .inv-delete{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.2);color:var(--red);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s;white-space:nowrap}
+    .inv-delete:hover{background:rgba(255,107,107,.2)}
+    .inv-status{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;display:inline-block;margin-top:4px}
+    .s-available{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+    .s-sold{background:rgba(255,107,107,.1);color:var(--red);border:1px solid rgba(255,107,107,.2)}
+    .s-reserved{background:rgba(250,204,21,.1);color:var(--yellow);border:1px solid rgba(250,204,21,.2)}
+
+    .export-btn{margin-top:16px;padding:11px 20px;border-radius:10px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;transition:background .2s}
+    .export-btn:hover{background:rgba(0,212,255,.15)}
+
+    @media(max-width:560px){.form-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-glow"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-ring">
+        <span>🔐</span>
+      </div>
+    </div>
+    <div class="login-brand">Xpressphone INC</div>
+    <div class="login-subtitle">ניהול מערכת · כניסה מורשים בלבד</div>
+
+    <div class="pin-dots" id="pin-dots">
+      <div class="dot" id="d0"></div>
+      <div class="dot" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+    </div>
+
+    <div class="numpad">
+      <button class="num-btn" onclick="addDigit(1)">1</button>
+      <button class="num-btn" onclick="addDigit(2)">2</button>
+      <button class="num-btn" onclick="addDigit(3)">3</button>
+      <button class="num-btn" onclick="addDigit(4)">4</button>
+      <button class="num-btn" onclick="addDigit(5)">5</button>
+      <button class="num-btn" onclick="addDigit(6)">6</button>
+      <button class="num-btn" onclick="addDigit(7)">7</button>
+      <button class="num-btn" onclick="addDigit(8)">8</button>
+      <button class="num-btn" onclick="addDigit(9)">9</button>
+      <button class="num-btn clear-btn" onclick="clearPin()">⌫</button>
+      <button class="num-btn" onclick="addDigit(0)">0</button>
+      <button class="num-btn enter-btn" onclick="doLogin()">✓</button>
+    </div>
+
+    <div class="login-err" id="login-err">קוד שגוי — נסה שוב</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="app-header">
+    <h1>🛠️ ניהול מלאי — Xpressphone</h1>
+    <a href="shop.html" target="_blank">← צפה בחנות</a>
+  </div>
+
+  <!-- ADD FORM -->
+  <div class="add-form">
+    <h2>➕ הוסף פריט חדש</h2>
+
+    <div class="form-row">
+      <div class="field">
+        <label>סוג פריט</label>
+        <select id="f-type" onchange="updateEmoji()">
+          <option value="used">📱 יד 2 — מכשיר למכירה</option>
+          <option value="phone">📱 טלפון יד שניה</option>
+          <option value="tablet">📟 טאבלט יד שניה</option>
+          <option value="part">🔧 חלק חילוף</option>
+          <option value="accessory">🎧 אביזר</option>
+          <option value="service">⚙️ שירות תיקון</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>שם המוצר</label>
+        <input type="text" id="f-name" placeholder="לדוגמה: iPhone 13 128GB שחור">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>מחיר חלק / עלות (₪)</label>
+        <input type="number" id="f-cost" placeholder="0" oninput="calcPrice()">
+      </div>
+      <div class="field">
+        <label>מחיר ללקוח (₪)</label>
+        <input type="number" id="f-price" placeholder="מחושב אוטומטית" oninput="manualPrice()">
+        <div class="price-calc" id="price-preview">הזן עלות — המחיר יחושב אוטומטית</div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>מצב המוצר</label>
+        <select id="f-condition">
+          <option value="מעולה">✨ מעולה</option>
+          <option value="טוב מאוד">👍 טוב מאוד</option>
+          <option value="טוב">👌 טוב</option>
+          <option value="חדש">🆕 חדש</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>סטטוס</label>
+        <select id="f-status">
+          <option value="available">✅ זמין</option>
+          <option value="reserved">⏳ שמור</option>
+          <option value="sold">❌ נמכר</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="field">
+        <label>תמונה מהמכשיר / גלריה</label>
+        <div class="image-picker">
+          <div class="image-preview" id="image-preview">📷</div>
+          <div class="image-actions">
+            <input type="file" id="f-image" accept="image/*" capture="environment" onchange="handleImage(event)">
+            <small>אפשר לצלם מהסמארטפון או לבחור תמונה מהגלריה. מומלץ תמונה ברורה של המכשיר.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="field">
+        <label>הערות (אופציונלי)</label>
+        <textarea id="f-notes" placeholder="לדוגמה: סוללה 91%, ללא שריטות, עם קופסה מקורית"></textarea>
+      </div>
+    </div>
+
+    <button class="add-btn" onclick="addItem()">✅ הוסף לחנות עכשיו</button>
+  </div>
+
+  <!-- INVENTORY LIST -->
+  <div class="inventory">
+    <h2>
+      📦 מלאי קיים
+      <span class="inv-count" id="inv-count">0 פריטים</span>
+    </h2>
+    <div id="inv-list"><div class="inv-empty">עדיין אין פריטים — הוסף את הראשון למעלה 👆</div></div>
+    <button class="export-btn" onclick="exportToShop()">🔄 עדכן תצוגה במכשיר הזה</button>
+    <button class="export-btn" onclick="downloadShopData()">⬇️ הורד קובץ לחנות Netlify</button>
+  </div>
+</div>
+
+<script>
+const PIN = "8899"; // שנה את זה לקוד שלך!
+
+const EMOJI = {used:'📱', phone:'📱', tablet:'📟', part:'🔧', accessory:'🎧', service:'⚙️'};
+const LABOR = 289;
+
+let items = JSON.parse(localStorage.getItem('xp_inventory') || '[]');
+
+let pinEntry = '';
+let selectedImage = '';
+
+function addDigit(d) {
+  if (pinEntry.length >= 4) return;
+  pinEntry += d;
+  updateDots();
+  if (pinEntry.length === 4) setTimeout(doLogin, 200);
+}
+
+function clearPin() {
+  pinEntry = pinEntry.slice(0,-1);
+  updateDots();
+  document.getElementById('login-err').style.display = 'none';
+}
+
+function updateDots() {
+  for (let i=0;i<4;i++) {
+    const d = document.getElementById('d'+i);
+    d.classList.toggle('filled', i < pinEntry.length);
+    d.classList.remove('error');
+  }
+}
+
+function doLogin() {
+  if (pinEntry === PIN) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    renderList();
+  } else {
+    for (let i=0;i<4;i++) document.getElementById('d'+i).classList.add('error');
+    document.getElementById('login-err').style.display = 'block';
+    setTimeout(() => { pinEntry = ''; updateDots(); }, 600);
+  }
+}
+
+function updateEmoji() { calcPrice(); }
+
+function handleImage(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    alert('נא לבחור קובץ תמונה');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function() {
+    selectedImage = reader.result;
+    document.getElementById('image-preview').innerHTML = `<img src="${selectedImage}" alt="תצוגה מקדימה">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function calcPrice() {
+  const cost = parseFloat(document.getElementById('f-cost').value) || 0;
+  const type = document.getElementById('f-type').value;
+  let price, note;
+  if (type === 'used' || type === 'phone' || type === 'tablet') {
+    price = cost; // יד שניה — מחיר ישיר
+    note = `מחיר מכירה: <strong>₪${price}</strong>`;
+  } else if (type === 'service' || type === 'part') {
+    price = cost + LABOR;
+    note = `עלות חלק ₪${cost} + עבודה ₪${LABOR} = <strong>₪${price}</strong>`;
+  } else {
+    price = cost;
+    note = `מחיר: <strong>₪${price}</strong>`;
+  }
+  document.getElementById('f-price').value = price || '';
+  document.getElementById('price-preview').innerHTML = cost ? note : 'הזן עלות — המחיר יחושב אוטומטית';
+}
+
+function manualPrice() {
+  document.getElementById('price-preview').innerHTML = `מחיר ידני: <strong>₪${document.getElementById('f-price').value}</strong>`;
+}
+
+function addItem() {
+  const name  = document.getElementById('f-name').value.trim();
+  const price = parseFloat(document.getElementById('f-price').value);
+  const type  = document.getElementById('f-type').value;
+  if (!name) { alert('נא להזין שם מוצר'); return; }
+  if (!price || price <= 0) { alert('נא להזין מחיר תקין'); return; }
+
+  const item = {
+    id: Date.now(),
+    type,
+    category: type === 'used' || type === 'phone' || type === 'tablet' ? 'used' : 'shop',
+    emoji: EMOJI[type],
+    name,
+    image: selectedImage,
+    cost: parseFloat(document.getElementById('f-cost').value) || 0,
+    price,
+    condition: document.getElementById('f-condition').value,
+    status: document.getElementById('f-status').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    added: new Date().toLocaleDateString('he-IL')
+  };
+
+  items.unshift(item);
+  save();
+  renderList();
+  clearForm();
+  alert(`✅ "${name}" נוסף לחנות!`);
+}
+
+function deleteItem(id) {
+  if (!confirm('למחוק פריט זה?')) return;
+  items = items.filter(i => i.id !== id);
+  save();
+  renderList();
+}
+
+function toggleStatus(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  const cycle = {available:'reserved', reserved:'sold', sold:'available'};
+  item.status = cycle[item.status];
+  save();
+  renderList();
+}
+
+function save() {
+  localStorage.setItem('xp_inventory', JSON.stringify(items));
+  localStorage.setItem('xp_shop_data', JSON.stringify(items));
+}
+
+function clearForm() {
+  ['f-name','f-cost','f-price','f-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-image').value = '';
+  selectedImage = '';
+  document.getElementById('image-preview').innerHTML = '📷';
+  document.getElementById('price-preview').innerHTML = 'הזן עלות — המחיר יחושב אוטומטית';
+}
+
+const STATUS_LABEL = {available:'זמין', reserved:'שמור', sold:'נמכר'};
+const STATUS_CLASS  = {available:'s-available', reserved:'s-reserved', sold:'s-sold'};
+
+function renderList() {
+  const el = document.getElementById('inv-list');
+  document.getElementById('inv-count').textContent = `${items.length} פריטים`;
+  if (!items.length) {
+    el.innerHTML = '<div class="inv-empty">עדיין אין פריטים — הוסף את הראשון למעלה 👆</div>';
+    return;
+  }
+  el.innerHTML = items.map(i => `
+    <div class="inv-item">
+      <div class="inv-emoji">${i.image ? `<img src="${i.image}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px">` : i.emoji}</div>
+      <div class="inv-info">
+        <strong>${i.name}</strong>
+        <span>${i.condition} · נוסף: ${i.added}${i.notes ? ' · ' + i.notes : ''}</span>
+        <span class="inv-status ${STATUS_CLASS[i.status]}" onclick="toggleStatus(${i.id})" style="cursor:pointer" title="לחץ לשינוי סטטוס">
+          ${STATUS_LABEL[i.status]}
+        </span>
+      </div>
+      <div class="inv-price">₪${i.price}</div>
+      <button class="inv-delete" onclick="deleteItem(${i.id})">🗑️ מחק</button>
+    </div>
+  `).join('');
+}
+
+function exportToShop() {
+  save();
+  alert('✅ התצוגה במכשיר הזה עודכנה. כדי לפרסם ב-Netlify לכולם, הורד shop-data.json והעלה אותו לאתר.');
+}
+
+function downloadShopData() {
+  save();
+  const data = JSON.stringify(items, null, 2);
+  const blob = new Blob([data], {type: 'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'shop-data.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

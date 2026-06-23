@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מחירון תיקונים | Xpressphone INC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#05070f;--bg2:#090d1a;--surface:#0e1526;--surf2:#131d30;--border:rgba(255,255,255,.07);--border2:rgba(0,212,255,.2);--accent:#00d4ff;--text:#eef2ff;--muted:#6b7fa8;--muted2:#9aadcc;--green:#22c55e;--yellow:#facc15;--purple:#a78bfa;--red:#ff6b6b}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',system-ui,Arial;background:var(--bg);color:var(--text);overflow-x:hidden}
+    a{text-decoration:none;color:inherit}
+
+    /* HEADER */
+    .hdr{position:sticky;top:0;z-index:100;background:rgba(5,7,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .hdr-in{max-width:1200px;margin:auto;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+    .logo img{width:36px;height:36px;border-radius:8px;object-fit:contain;background:#fff;padding:3px}
+    .logo span{font-size:11px;font-weight:400;color:var(--muted);display:block}
+    .nav-links{display:flex;gap:12px}
+    .nav-links a{font-size:13px;color:var(--muted);font-weight:500;transition:color .18s}
+    .nav-links a:hover{color:var(--accent)}
+
+    /* HERO */
+    .hero{padding:40px 20px 28px;text-align:center;background:var(--bg2);border-bottom:1px solid var(--border)}
+    .hero h1{font-size:clamp(24px,4vw,40px);font-weight:900;letter-spacing:-1.5px;margin-bottom:8px}
+    .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero p{color:var(--muted2);font-size:14px;margin-bottom:20px}
+    .formula-cards{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+    .formula-card{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:14px 20px;font-size:13px;font-weight:600;text-align:center;min-width:200px}
+    .formula-card .f-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+    .formula-card .f-val{font-size:16px;font-weight:800;color:var(--accent)}
+    .formula-card .f-buy{display:flex;align-items:center;justify-content:center;gap:8px}
+    .service-cart{width:28px;height:28px;border-radius:9px;border:1px solid rgba(0,212,255,.28);background:rgba(0,212,255,.1);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:filter .18s,transform .15s;flex-shrink:0}
+    .service-cart:hover{filter:brightness(1.12);transform:translateY(-1px)}
+    .service-cart.added{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.14);color:#22c55e}
+    .data-notice{background:rgba(250,204,21,.06);border:1px solid rgba(250,204,21,.2);border-radius:12px;padding:10px 16px;font-size:12px;color:var(--yellow);display:inline-block}
+
+    /* SEARCH */
+    .search-wrap{max-width:1200px;margin:20px auto 0;padding:0 20px}
+    .search-box{position:relative}
+    .search-box input{width:100%;padding:14px 20px 14px 48px;border-radius:14px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+    .search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.1)}
+    .search-box input::placeholder{color:var(--muted)}
+    .search-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:18px;pointer-events:none}
+    .search-count{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+
+    /* BRAND TABS */
+    .brand-tabs{max-width:1200px;margin:20px auto 0;padding:0 20px;display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:768px){
+  .brand-tabs{flex-wrap:nowrap;overflow-x:auto;padding:0 14px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .brand-tabs::-webkit-scrollbar{display:none}
+  .brand-tab{flex-shrink:0}
+}
+    .brand-tab{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .18s;white-space:nowrap}
+    .brand-tab:hover,.brand-tab.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.07)}
+
+    /* PRICE TABLE */
+    .sec{max-width:1200px;margin:24px auto;padding:0 20px 60px}
+    .brand-section{margin-bottom:32px}
+    .brand-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+    .brand-emoji{font-size:24px}
+    .brand-name{font-size:20px;font-weight:900;letter-spacing:-.5px}
+    .brand-count{font-size:12px;color:var(--muted);font-weight:500}
+    .series-title{font-size:13px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px;padding:6px 12px;background:var(--surf2);border-radius:8px;display:inline-block}
+
+    .price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+    .price-row{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 52px 12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:border-color .2s}
+    .price-row:hover{border-color:var(--border2)}
+    .price-row.hidden{display:none}
+    .p-model{font-size:13px;font-weight:600;flex:1;min-width:0}
+    .p-model small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+    .p-prices{text-align:left;flex-shrink:0}
+    .p-cost{font-size:11px;color:var(--muted);text-decoration:line-through}
+    .p-final{font-size:15px;font-weight:800;color:var(--accent)}
+
+    /* SPECIAL BANNER */
+    .data-transfer-banner{background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(34,197,94,.03));border:1px solid rgba(34,197,94,.25);border-radius:18px;padding:20px 24px;margin:0 20px 24px;max-width:1200px;margin-right:auto;margin-left:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .dt-icon{font-size:36px;flex-shrink:0}
+    .dt-text h3{font-size:16px;font-weight:800;color:var(--green);margin-bottom:4px}
+    .dt-text p{font-size:13px;color:var(--muted2);line-height:1.5}
+    .dt-badge{background:var(--green);color:#000;font-weight:900;font-size:14px;padding:8px 18px;border-radius:999px;white-space:nowrap;margin-right:auto}
+
+    /* NO RESULTS */
+    .no-results{text-align:center;padding:60px 20px;color:var(--muted);display:none}
+    .no-results.show{display:block}
+
+    /* FOOTER */
+    .footer{padding:28px 20px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+    .footer a{color:var(--accent)}
+
+    @media(max-width:600px){
+      .price-grid{grid-template-columns:1fr}
+      .price-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:8px;padding:12px 50px 12px 12px}
+      .p-model{min-width:0;overflow:visible;word-break:break-word;line-height:1.35}
+      .p-prices{min-width:max-content;text-align:left;justify-self:start}
+      .p-final{font-size:16px;white-space:nowrap}
+      #battery-section{padding:0 12px!important}
+      #battery-section .price-grid{grid-template-columns:1fr}
+      #battery-section .price-row{grid-template-columns:minmax(0,1fr) max-content}
+      .formula-cards{flex-direction:column;align-items:center}
+      .brand-tabs{gap:4px}
+    }
+  
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:200;background:rgba(5,7,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08)}
+.hdr-in{max-width:1200px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo-link{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0}
+.logo-img{width:34px;height:34px;border-radius:8px;object-fit:contain;background:#fff;padding:3px}
+.logo-txt{font-size:14px;font-weight:800;color:#eef2ff;letter-spacing:-.3px;white-space:nowrap}
+.mainnav{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+.nav-a{padding:6px 13px;border-radius:999px;font-size:13px;font-weight:600;color:#6b7fa8;text-decoration:none;white-space:nowrap;border:1px solid transparent;transition:all .18s}
+.nav-a:hover{color:#eef2ff;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+.nav-active{color:var(--nc)!important;background:rgba(255,255,255,.06);border-color:var(--nc)!important}
+@media(max-width:700px){
+  .mainnav{gap:3px}
+  .nav-a{padding:5px 9px;font-size:11px}
+  .logo-txt{font-size:12px}
+}
+    .p-prices{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .cart-mini{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:9px;border:1px solid rgba(0,212,255,.28);background:rgba(0,212,255,.1);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:filter .18s,transform .15s;flex-shrink:0}
+    .cart-mini:hover{filter:brightness(1.12);transform:translateY(-50%) scale(1.05)}
+    .cart-mini.added{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.14);color:#22c55e}
+
+/* ── MOBILE UPGRADE ── */
+@media (max-width: 768px) {
+  /* Hide top nav on mobile */
+  .mainnav { display: none !important; }
+  
+  /* Smaller header */
+  .hdr-in { height: 52px !important; padding: 0 14px !important; }
+  .logo-txt { font-size: 12px !important; }
+  
+  /* Push content above bottom nav */
+  body { padding-bottom: 72px !important; }
+  
+  /* Cart button in header stays */
+  .hdr-in button { padding: 6px 10px !important; }
+}
+@media (min-width: 769px) {
+  /* Hide bottom nav on desktop */
+  #xp-bottom-nav { display: none !important; }
+}
+
+/* Bottom Nav */
+#xp-bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 64px;
+  background: #090d1a;
+  border-top: 1px solid rgba(255,255,255,.1);
+  display: flex;
+  align-items: stretch;
+  z-index: 400;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.xp-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: #6b7fa8;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: inherit;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: color .15s;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.xp-nav-item.active { color: #00d4ff; }
+.xp-nav-item svg { width: 22px; height: 22px; }
+.xp-nav-item span { font-size: 10px; line-height: 1; }
+
+/* Bigger tap targets for cards */
+@media (max-width: 768px) {
+  .btn-add {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+  }
+  .card { border-radius: 16px !important; }
+  .grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
+  .card-name { font-size: 13px !important; }
+  .card-price { font-size: 16px !important; }
+  
+  /* Bigger shop tab buttons */
+  .shop-tab { 
+    padding: 10px 18px !important; 
+    font-size: 14px !important;
+    border-radius: 999px !important;
+  }
+  
+  /* Hero text smaller */
+  .hero h1 { font-size: clamp(24px, 8vw, 42px) !important; }
+  
+  /* Filter chips scroll horizontal */
+  #xp-bottom-nav + * .g-chip { font-size: 11px !important; padding: 6px 10px !important; }
+}
+
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-in">
+    <a href="index.html" class="logo-link">
+      <img src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//2gAMAwEAAgADAAAAIfPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOPPNPPPPPPPPPPPPPPPPPPPPMPPPPPPPPPPPPPPPPPPPPPPDJIDHPPPPPPPPPPPPPPPPPPPIPPPPPPPPPPPPPPPPPPPPPPLLHBOAANMLOIBHNHMGBNLAMMHIFNOBCNIGMEDNPPPPPPPPPPFEGKGDIHPDHDICNOHLHMHJKCHFNLOIBHKEGBHPPPPPPPPPOCPGIGAAFFLOHGDEOJJMLEFCAKKNJIMKPIIGJPPPPPPPPPLDHLPCPGJLPPGIPGMPPAHLOJDDLPHDBDPLDHMLHPPPPPPPPPPPPPOGPPPPPPPPPPPPPPMPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMMPMPNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKBCCAAPLHPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKEPFANNAFPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKGEALLDEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP/2gAMAwEAAgADAAAAEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOPFOBIPPPPPPPPPPPPPPPPPPLAPPPPPPPPPPPPPPPPPPPPPPFAKPPMPNPNNMPMPNNPPMMNMKHONMNOPNNOPPNPPPPPPPPPPHONGFJKILLNANINCIBHKEAOAMANDKGIDFKICGMPPPPPPPPPPNKJPNNLAIINHILBMANCCBICGKLCHPLKKKPKMKPPPPPPPPPBKNHHIPJBKLFJNOCBBDBEJJBPPALFDFFKJMNDCPPPPPPPPOMBPANJOLGJLLKFDLNAMBFOMKEPEELCOIPELOABPPPPPPPPPPPPPANPPPPPPPPPPPPPPANPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLHPPPPPPPPPPPPPPDPPPPPPPPPPPPPNONPMOONPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPJMBKPDLNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPEFPHFEEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPGIJGMHKFPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP/xAAUEQEAAAAAAAAAAAAAAAAAAACw/9oACAECAQE/ABXf/8QAFBEBAAAAAAAAAAAAAAAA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" alt="Xpressphone INC" class="logo-img">
+      <span class="logo-txt">Xpressphone INC</span>
+    </a>
+    <nav class="mainnav">
+      <a href="index.html" class="nav-a" style="--nc:#00d4ff">בית</a>
+      <a href="fix.html" class="nav-a" style="--nc:#00d4ff">Fix</a>
+      <a href="school.html" class="nav-a" style="--nc:#00d4ff">School</a>
+      <a href="stories.html" class="nav-a" style="--nc:#00d4ff">מאגר טכנולוגי</a>
+      <a href="prices.html" class="nav-a nav-active" style="--nc:#00d4ff">מחירון</a>
+      <a href="shop.html" class="nav-a" style="--nc:#00d4ff">🛒 חנות</a>
+      <a href="gadgets.html" class="nav-a" style="--nc:#00d4ff">גאדג׳טים</a>
+      <a href="bot.html" class="nav-a" style="--nc:#00d4ff">בוט</a>
+      <a href="about.html" class="nav-a" style="--nc:#00d4ff">אודות</a>
+    </nav>
+  </div>
+</header>
+
+
+
+<!-- HERO -->
+<div class="hero">
+  <h1>מחירון תיקונים</h1>
+  <p>מחיר כולל חלק + עבודה + מע"מ · מחיר סופי לפי דגם ובדיקה</p>
+  <div class="formula-cards">
+    <div class="formula-card" style="border-color:rgba(250,204,21,.3);background:rgba(250,204,21,.05)">
+      <div class="f-title" style="color:#facc15">💧 ניקוי קורוזיה / לחות</div>
+      <div class="f-buy"><div class="f-val" style="color:#facc15">₪249</div><button class="service-cart" type="button" title="הוסף לעגלה" aria-label="הוסף לעגלה" onclick="addServiceCardToCart(this,'ניקוי קורוזיה / לחות',249,'💧')">🛒</button></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">ללא אחריות · במידה ונדרש החלפת חלק — 50% הנחה על הניקוי</div>
+    </div>
+    <div class="formula-card" style="border-color:rgba(0,212,255,.3);background:rgba(0,212,255,.04)">
+      <div class="f-title" style="color:var(--accent)">🔌 החלפת שקע טעינה</div>
+      <div class="f-buy"><div class="f-val" style="color:var(--accent)">₪250 – ₪450</div><button class="service-cart" type="button" title="הוסף לעגלה" aria-label="הוסף לעגלה" onclick="addServiceCardToCart(this,'החלפת שקע טעינה',250,'🔌')">🛒</button></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">לפי דגם · כולל חלק ועבודה</div>
+    </div>
+    <div class="formula-card" style="border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.04)">
+      <div class="f-title" style="color:var(--purple)">📡 החלפת חיישן</div>
+      <div class="f-buy"><div class="f-val" style="color:var(--purple)">₪289 – ₪489</div><button class="service-cart" type="button" title="הוסף לעגלה" aria-label="הוסף לעגלה" onclick="addServiceCardToCart(this,'החלפת חיישן',289,'📡')">🛒</button></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">חיישן קרבה / FaceID / אחר · לפי דגם</div>
+    </div>
+    <div class="formula-card" style="border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.04)">
+      <div class="f-title" style="color:var(--green)">🔊 החלפת מסרק / רמקול</div>
+      <div class="f-buy"><div class="f-val" style="color:var(--green)">₪389</div><button class="service-cart" type="button" title="הוסף לעגלה" aria-label="הוסף לעגלה" onclick="addServiceCardToCart(this,'החלפת מסרק / רמקול',389,'🔊')">🛒</button></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">כולל חלק ועבודה</div>
+    </div>
+    <div class="formula-card" style="border-color:rgba(168,85,247,.3);background:rgba(168,85,247,.04)">
+      <div class="f-title" style="color:#a855f7">📲 העברת נתונים</div>
+      <div class="f-buy"><div class="f-val" style="color:#a855f7">₪299 / ₪399</div><button class="service-cart" type="button" title="הוסף לעגלה" aria-label="הוסף לעגלה" onclick="addServiceCardToCart(this,'העברת נתונים',299,'📲')">🛒</button></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">ללא היסטוריית WhatsApp ₪299 · עם היסטוריה ₪399</div>
+    </div>
+  </div>
+  <div class="data-notice">⚠️ המחירון תקף ל-72 שעות מרגע הפצתו · ט.ל.ח · אין אחריות למסכי סמסונג מקוריים לאחר הדבקה</div>
+</div>
+
+  <div class="dt-text">
+<!-- SEARCH -->
+<div class="search-wrap">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search" placeholder="חפש דגם... iPhone 15, Samsung S23, Redmi Note..." oninput="doSearch()">
+  </div>
+  <div class="search-count" id="search-count"></div>
+</div>
+
+<!-- BRAND TABS -->
+<div class="brand-tabs" id="brand-tabs">
+  <button class="brand-tab active" onclick="filterBrand('all',this)">🔍 הכל</button>
+  
+  <button class="brand-tab" onclick="filterBrand('apple',this)">🍎 Apple</button>
+  <button class="brand-tab" onclick="filterBrand('samsung',this)">📱 Samsung</button>
+  <button class="brand-tab" onclick="filterBrand('xiaomi',this)">🟠 Xiaomi</button>
+  <button class="brand-tab" onclick="filterBrand('huawei',this)">🌸 Huawei</button>
+  <button class="brand-tab" onclick="filterBrand('lg',this)">🔵 LG</button>
+  <button class="brand-tab" onclick="filterBrand('oneplus',this)">1️⃣ OnePlus</button>
+  <button class="brand-tab" onclick="filterBrand('google',this)">🔴 Google</button>
+  <button class="brand-tab" onclick="filterBrand('nokia',this)">🔷 Nokia</button>
+  <button class="brand-tab" onclick="filterBrand('sony',this)">🎮 Sony</button>
+  <button class="brand-tab" onclick="filterBrand('realme',this)">🟡 Realme</button>
+  <button class="brand-tab" onclick="filterBrand('oppo',this)">🔵 OPPO</button>
+  <button class="brand-tab" onclick="filterBrand('asus',this)">⚡ ASUS</button>
+  <button class="brand-tab" onclick="filterBrand('lenovo',this)">🖥️ Lenovo</button>
+  <button class="brand-tab" onclick="filterBrand('battery',this)">🔋 סוללות</button>
+</div>
+
+<div class="no-results" id="no-results">
+  <div style="font-size:48px;margin-bottom:12px">🔍</div>
+  <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">לא נמצאו תוצאות</h3>
+  <p>נסה לחפש בצורה אחרת — לדוגמה "iPhone 13" או "S23"</p>
+</div>
+
+<div class="sec" id="price-sections">
+
+  <!-- APPLE -->
+  <div class="brand-section" data-brand="apple">
+    <div class="brand-header">
+      <span class="brand-emoji">🍎</span>
+      <div>
+        <div class="brand-name">Apple iPhone</div>
+        <div class="brand-count">מסכי INCELL Premium, OLED, מקוריים ופירוק</div>
+      </div>
+    </div>
+
+    <div class="series-title">INCELL Premium (JK)</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="apple" data-model="iphone 4g 4s 5g 5c 5s 5se"><div class="p-model">iPhone 4G / 4S / 5G / 5C / 5S / 5SE<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪339</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 4G / 4S / 5G / 5C / 5S / 5SE',339,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 6g 6s"><div class="p-model">iPhone 6G / 6S<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪339</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 6G / 6S',339,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 6 plus"><div class="p-model">iPhone 6+<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪349</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 6+',349,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 6s plus"><div class="p-model">iPhone 6S+<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪354</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 6S+',354,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 7g"><div class="p-model">iPhone 7G<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪344</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 7G',344,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 8g se 2020 se 2022"><div class="p-model">iPhone 8G / SE2020 / SE2022<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪344</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 8G / SE2020 / SE2022',344,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 7 plus 8 plus"><div class="p-model">iPhone 7+ / 8+<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪354</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 7+ / 8+',354,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone x"><div class="p-model">iPhone X<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪344</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone X',344,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone xs"><div class="p-model">iPhone XS<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪344</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone XS',344,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone xr"><div class="p-model">iPhone XR<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪344</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone XR',344,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone xs max"><div class="p-model">iPhone XS MAX<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪359</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone XS MAX',359,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 11"><div class="p-model">iPhone 11<small>INCELL Premium ₪70</small></div><div class="p-prices"><div class="p-final">₪339–359</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 11',339,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 11 pro"><div class="p-model">iPhone 11 Pro<small>INCELL Premium ₪75</small></div><div class="p-prices"><div class="p-final">₪349–364</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 11 Pro',349,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 11 pro max"><div class="p-model">iPhone 11 Pro Max<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪364</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 11 Pro Max',364,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 12 mini"><div class="p-model">iPhone 12 Mini<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪389</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 12 Mini',389,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 12 12 pro"><div class="p-model">iPhone 12 / 12 Pro<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪369</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 12 / 12 Pro',369,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 12 pro max"><div class="p-model">iPhone 12 Pro Max<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪399</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 12 Pro Max',399,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 13 mini"><div class="p-model">iPhone 13 Mini<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪409</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 13 Mini',409,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 13"><div class="p-model">iPhone 13<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪379</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 13',379,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 13 pro"><div class="p-model">iPhone 13 Pro<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪389</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 13 Pro',389,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 13 pro max"><div class="p-model">iPhone 13 Pro Max<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪409</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 13 Pro Max',409,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 14"><div class="p-model">iPhone 14<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪389</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 14',389,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 14 plus"><div class="p-model">iPhone 14 Plus<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪389</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 14 Plus',389,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 14 pro"><div class="p-model">iPhone 14 Pro<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪399</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 14 Pro',399,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 14 pro max"><div class="p-model">iPhone 14 Pro Max<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪429</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 14 Pro Max',429,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 15"><div class="p-model">iPhone 15<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪399</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 15',399,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 15 plus"><div class="p-model">iPhone 15 Plus<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪399</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 15 Plus',399,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 15 pro"><div class="p-model">iPhone 15 Pro<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪399</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 15 Pro',399,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 15 pro max"><div class="p-model">iPhone 15 Pro Max<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪409</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 15 Pro Max',409,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16e"><div class="p-model">iPhone 16E<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪399</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16E',399,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16"><div class="p-model">iPhone 16<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪459</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16',459,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 plus"><div class="p-model">iPhone 16 Plus<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪439</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16 Plus',439,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 pro"><div class="p-model">iPhone 16 Pro<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪479</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16 Pro',479,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 pro max"><div class="p-model">iPhone 16 Pro Max<small>INCELL JK</small></div><div class="p-prices"><div class="p-final">₪489</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16 Pro Max',489,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17"><div class="p-model">iPhone 17<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪539</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17',539,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17 pro"><div class="p-model">iPhone 17 Pro<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17 Pro',569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17 pro max"><div class="p-model">iPhone 17 Pro Max<small>INCELL Premium</small></div><div class="p-prices"><div class="p-final">₪579</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17 Pro Max',579,'🔧')">🛒</button></div></div>
+    </div>
+
+    <div class="series-title">OLED (Soft / Hurd)</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="apple" data-model="iphone 13 oled"><div class="p-model">iPhone 13<small>OLED Soft</small></div><div class="p-prices"><div class="p-final">₪489</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 13',489,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 13 pro oled"><div class="p-model">iPhone 13 Pro<small>OLED Soft</small></div><div class="p-prices"><div class="p-final">₪509</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 13 Pro',509,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 14 oled"><div class="p-model">iPhone 14<small>OLED Soft</small></div><div class="p-prices"><div class="p-final">₪509</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 14',509,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 14 pro oled"><div class="p-model">iPhone 14 Pro<small>OLED Soft / Hurd ₪290</small></div><div class="p-prices"><div class="p-final">₪529–579</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 14 Pro',529,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 15 oled"><div class="p-model">iPhone 15<small>OLED Soft ₪270 / Hurd ₪220</small></div><div class="p-prices"><div class="p-final">₪509–559</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 15',509,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 15 pro oled"><div class="p-model">iPhone 15 Pro<small>OLED Soft ₪290 / Hurd ₪220</small></div><div class="p-prices"><div class="p-final">₪509–579</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 15 Pro',509,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 oled"><div class="p-model">iPhone 16<small>OLED Soft ₪270 / Hurd ₪210</small></div><div class="p-prices"><div class="p-final">₪499–559</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16',499,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 plus oled"><div class="p-model">iPhone 16 Plus<small>OLED Soft ₪420 / Hurd ₪320</small></div><div class="p-prices"><div class="p-final">₪609–709</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16 Plus',609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 pro oled"><div class="p-model">iPhone 16 Pro<small>OLED Soft</small></div><div class="p-prices"><div class="p-final">₪589</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16 Pro',589,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 pro max oled"><div class="p-model">iPhone 16 Pro Max<small>OLED Soft</small></div><div class="p-prices"><div class="p-final">₪1249</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16 Pro Max',1249,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17 oled"><div class="p-model">iPhone 17<small>OLED Soft</small></div><div class="p-prices"><div class="p-final">₪659</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17',659,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17 pro oled"><div class="p-model">iPhone 17 Pro<small>OLED Soft</small></div><div class="p-prices"><div class="p-final">₪679</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17 Pro',679,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17 pro max oled"><div class="p-model">iPhone 17 Pro Max<small>OLED Soft</small></div><div class="p-prices"><div class="p-final">₪679</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17 Pro Max',679,'🔧')">🛒</button></div></div>
+    </div>
+
+    <div class="series-title">Service Pack (מקוריים)</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="apple" data-model="iphone 15 service pack"><div class="p-model">iPhone 15<small>Service Pack מקורי</small></div><div class="p-prices"><div class="p-final">₪1919</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 15',1919,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 15 pro service pack"><div class="p-model">iPhone 15 Pro<small>Service Pack מקורי</small></div><div class="p-prices"><div class="p-final">₪2029</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 15 Pro',2029,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 service pack"><div class="p-model">iPhone 16<small>Service Pack מקורי</small></div><div class="p-prices"><div class="p-final">₪2129</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16',2129,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 pro service pack"><div class="p-model">iPhone 16 Pro<small>Service Pack מקורי</small></div><div class="p-prices"><div class="p-final">₪2019</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16 Pro',2019,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 16 pro max service pack"><div class="p-model">iPhone 16 Pro Max<small>Service Pack מקורי</small></div><div class="p-prices"><div class="p-final">₪2129</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 16 Pro Max',2129,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17 service pack"><div class="p-model">iPhone 17<small>Service Pack מקורי</small></div><div class="p-prices"><div class="p-final">₪2049</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17',2049,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17 air service pack"><div class="p-model">iPhone 17 Air<small>Service Pack מקורי</small></div><div class="p-prices"><div class="p-final">₪2329</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17 Air',2329,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17 pro service pack"><div class="p-model">iPhone 17 Pro<small>Service Pack מקורי</small></div><div class="p-prices"><div class="p-final">₪2019</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17 Pro',2019,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="apple" data-model="iphone 17 pro max service pack"><div class="p-model">iPhone 17 Pro Max<small>Service Pack מקורי</small></div><div class="p-prices"><div class="p-final">₪2229</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'iPhone 17 Pro Max',2229,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- SAMSUNG -->
+  <div class="brand-section" data-brand="samsung">
+    <div class="brand-header">
+      <span class="brand-emoji">📱</span>
+      <div>
+        <div class="brand-name">Samsung</div>
+        <div class="brand-count">סדרות S, A, J, Note, Z, M, C</div>
+      </div>
+    </div>
+
+    <div class="series-title">סדרה S</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="samsung" data-model="samsung s2 s3 s4 mini"><div class="p-model">S2 / S3 / S3 Mini / S4 Mini<small>סין</small></div><div class="p-prices"><div class="p-final">₪379</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S2 / S3 / S3 Mini / S4 Mini',379,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s4 9500 9505"><div class="p-model">S4 9500/9505<small>מחודש</small></div><div class="p-prices"><div class="p-final">₪429</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S4 9500/9505',429,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s5 g900"><div class="p-model">S5 G900<small>מחודש</small></div><div class="p-prices"><div class="p-final">₪439</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S5 G900',439,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s6 g920"><div class="p-model">S6 G920</div><div class="p-prices"><div class="p-final">₪529</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S6 G920',529,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s7 g930"><div class="p-model">S7 G930</div><div class="p-prices"><div class="p-final">₪509</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S7 G930',509,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s7 edge g935"><div class="p-model">S7 Edge G935</div><div class="p-prices"><div class="p-final">₪679</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S7 Edge G935',679,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s8 g950"><div class="p-model">S8 G950</div><div class="p-prices"><div class="p-final">₪649</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S8 G950',649,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s8 plus g955"><div class="p-model">S8+ G955</div><div class="p-prices"><div class="p-final">₪1209</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S8+ G955',1209,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s9 g960"><div class="p-model">S9 G960</div><div class="p-prices"><div class="p-final">₪1209</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S9 G960',1209,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s9 plus g965"><div class="p-model">S9+ G965</div><div class="p-prices"><div class="p-final">₪689</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S9+ G965',689,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s10e g970"><div class="p-model">S10e G970</div><div class="p-prices"><div class="p-final">₪679</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S10e G970',679,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s10 g973"><div class="p-model">S10 G973</div><div class="p-prices"><div class="p-final">₪1309</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S10 G973',1309,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s10 plus g975"><div class="p-model">S10+ G975</div><div class="p-prices"><div class="p-final">₪1319</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S10+ G975',1319,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s20 g980"><div class="p-model">S20 G980</div><div class="p-prices"><div class="p-final">₪1349</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S20 G980',1349,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s20 fe g780"><div class="p-model">S20 FE G780/G781</div><div class="p-prices"><div class="p-final">₪659</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S20 FE G780/G781',659,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s20 plus g985"><div class="p-model">S20+ G985</div><div class="p-prices"><div class="p-final">₪1359</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S20+ G985',1359,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s20 ultra g988"><div class="p-model">S20 Ultra G988</div><div class="p-prices"><div class="p-final">₪1489</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S20 Ultra G988',1489,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s21 g991"><div class="p-model">S21 G991</div><div class="p-prices"><div class="p-final">₪1329</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S21 G991',1329,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s21 fe g990"><div class="p-model">S21 FE G990</div><div class="p-prices"><div class="p-final">₪1199</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S21 FE G990',1199,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s21 plus g996"><div class="p-model">S21+ G996</div><div class="p-prices"><div class="p-final">₪1249</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S21+ G996',1249,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s21 ultra g998"><div class="p-model">S21 Ultra G998</div><div class="p-prices"><div class="p-final">₪1549</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S21 Ultra G998',1549,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s22 s901"><div class="p-model">S22 S901</div><div class="p-prices"><div class="p-final">₪1219</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S22 S901',1219,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s22 ultra s908"><div class="p-model">S22 Ultra S908</div><div class="p-prices"><div class="p-final">₪1519</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S22 Ultra S908',1519,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s23 s911"><div class="p-model">S23 S911</div><div class="p-prices"><div class="p-final">₪1289</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S23 S911',1289,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s23 fe s711"><div class="p-model">S23 FE S711<small>עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪669</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S23 FE S711',669,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s23 plus s916"><div class="p-model">S23 Plus S916</div><div class="p-prices"><div class="p-final">₪1319</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S23 Plus S916',1319,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s23 ultra s918"><div class="p-model">S23 Ultra S918<small>קומפלט מקורי</small></div><div class="p-prices"><div class="p-final">₪1589</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S23 Ultra S918',1589,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s24 s921"><div class="p-model">S24 S921<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪659</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S24 S921',659,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s24 fe s721"><div class="p-model">S24 FE S721<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪539</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S24 FE S721',539,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s24 plus s926"><div class="p-model">S24 Plus S926<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1259</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S24 Plus S926',1259,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s24 ultra s928"><div class="p-model">S24 Ultra S928<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1419</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S24 Ultra S928',1419,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s25 s931"><div class="p-model">S25 S931<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪639</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S25 S931',639,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s25 fe s731"><div class="p-model">S25 FE S731<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪609</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S25 FE S731',609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s25 plus s936"><div class="p-model">S25 Plus S936<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1249</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S25 Plus S936',1249,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s25 edge s937"><div class="p-model">S25 Edge S937<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1609</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S25 Edge S937',1609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s25 ultra s938"><div class="p-model">S25 Ultra S938<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1419</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S25 Ultra S938',1419,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s26 s942"><div class="p-model">S26 S942<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1189</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S26 S942',1189,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s26 plus s947"><div class="p-model">S26 Plus S947<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1319</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S26 Plus S947',1319,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung s26 ultra s948"><div class="p-model">S26 Ultra S948<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1539</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'S26 Ultra S948',1539,'🔧')">🛒</button></div></div>
+    </div>
+
+    <div class="series-title">סדרה Z (Fold / Flip)</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="samsung" data-model="samsung z flip 3 f711"><div class="p-model">Z Flip 3 F711<small>מסך פנימי</small></div><div class="p-prices"><div class="p-final">₪1729</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Flip 3 F711',1729,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung z flip 4 f721"><div class="p-model">Z Flip 4 F721<small>מסך פנימי</small></div><div class="p-prices"><div class="p-final">₪1969</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Flip 4 F721',1969,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung z flip 5 f731"><div class="p-model">Z Flip 5 F731<small>מסך פנימי</small></div><div class="p-prices"><div class="p-final">₪1789</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Flip 5 F731',1789,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung z flip 6 f741"><div class="p-model">Z Flip 6 F741<small>מסך פנימי</small></div><div class="p-prices"><div class="p-final">₪1759</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Flip 6 F741',1759,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung z flip 7 f766"><div class="p-model">Z Flip 7 F766<small>מסך פנימי</small></div><div class="p-prices"><div class="p-final">₪1919</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Flip 7 F766',1919,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung z fold 3 f926"><div class="p-model">Z Fold 3 F926<small>פנימי</small></div><div class="p-prices"><div class="p-final">₪2049</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Fold 3 F926',2049,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung z fold 4 f936"><div class="p-model">Z Fold 4 F936<small>פנימי שחור</small></div><div class="p-prices"><div class="p-final">₪2629</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Fold 4 F936',2629,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung z fold 5 f946"><div class="p-model">Z Fold 5 F946<small>פנימי</small></div><div class="p-prices"><div class="p-final">₪2609</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Fold 5 F946',2609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung z fold 6 f956"><div class="p-model">Z Fold 6 F956<small>פנימי</small></div><div class="p-prices"><div class="p-final">₪2759</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Fold 6 F956',2759,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung z fold 7 f966"><div class="p-model">Z Fold 7 F966<small>פנימי</small></div><div class="p-prices"><div class="p-final">₪2969</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z Fold 7 F966',2969,'🔧')">🛒</button></div></div>
+    </div>
+
+    <div class="series-title">סדרה Note</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="samsung" data-model="samsung note 8 n950"><div class="p-model">Note 8 N950</div><div class="p-prices"><div class="p-final">₪1369</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Note 8 N950',1369,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung note 9 n960"><div class="p-model">Note 9 N960</div><div class="p-prices"><div class="p-final">₪1459</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Note 9 N960',1459,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung note 10 n970"><div class="p-model">Note 10 N970</div><div class="p-prices"><div class="p-final">₪1449</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Note 10 N970',1449,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung note 10 plus n975"><div class="p-model">Note 10+ N975</div><div class="p-prices"><div class="p-final">₪1639</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Note 10+ N975',1639,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung note 20 n980"><div class="p-model">Note 20 N980</div><div class="p-prices"><div class="p-final">₪1419</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Note 20 N980',1419,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung note 20 ultra n985"><div class="p-model">Note 20 Ultra N985/6</div><div class="p-prices"><div class="p-final">₪1469</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Note 20 Ultra N985/6',1469,'🔧')">🛒</button></div></div>
+    </div>
+
+    <div class="series-title">סדרה A (נבחרים)</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="samsung" data-model="samsung a12 a125"><div class="p-model">A12 A125<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪439</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A12 A125',439,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a13 a135"><div class="p-model">A13 A135/A137<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪489</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A13 A135/A137',489,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a15 a155"><div class="p-model">A15 A155/A156<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪469</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A15 A155/A156',469,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a22 a225"><div class="p-model">A22 4G A225<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪489</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A22 4G A225',489,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a32 a325"><div class="p-model">A32 4G A325<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A32 4G A325',569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a33 a336"><div class="p-model">A33 5G A336<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A33 5G A336',569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a34 5g a346"><div class="p-model">A34 5G A346<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪639</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A34 5G A346',639,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a35 5g a356"><div class="p-model">A35 5G A356<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪579</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A35 5G A356',579,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a36 5g a336"><div class="p-model">A36 5G<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪609</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A36 5G',609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a51 a515"><div class="p-model">A51 A515<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A51 A515',569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a52 a52s"><div class="p-model">A52 / A52S<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪609</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A52 / A52S',609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a53 a536"><div class="p-model">A53 5G A536<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪609</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A53 5G A536',609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a54 a546"><div class="p-model">A54 5G A546<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪609</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A54 5G A546',609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a55 a556"><div class="p-model">A55 5G A556<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪629</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A55 5G A556',629,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a56 a566"><div class="p-model">A56 5G A566<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪609</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A56 5G A566',609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a71 a715"><div class="p-model">A71 A715<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪659</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A71 A715',659,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="samsung" data-model="samsung a80 a805"><div class="p-model">A80 A805<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪639</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A80 A805',639,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- XIAOMI -->
+  <div class="brand-section" data-brand="xiaomi">
+    <div class="brand-header">
+      <span class="brand-emoji">🟠</span>
+      <div>
+        <div class="brand-name">Xiaomi / Redmi / Poco</div>
+        <div class="brand-count">Mi, Redmi, Redmi Note, Poco</div>
+      </div>
+    </div>
+    <div class="series-title">Xiaomi (נבחרים)</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="xiaomi" data-model="xiaomi 11 lite 5g"><div class="p-model">Xiaomi 11 Lite 5G/NE<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Xiaomi 11 Lite 5G/NE',569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="xiaomi 11t 11t pro"><div class="p-model">Xiaomi 11T / 11T Pro<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪619</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Xiaomi 11T / 11T Pro',619,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="xiaomi 12t 12t pro"><div class="p-model">Xiaomi 12T / 12T Pro<small>עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪539</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Xiaomi 12T / 12T Pro',539,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="xiaomi 13t 13t pro"><div class="p-model">Xiaomi 13T / 13T Pro<small>Service Pack</small></div><div class="p-prices"><div class="p-final">₪639</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Xiaomi 13T / 13T Pro',639,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="xiaomi 14t 14t pro"><div class="p-model">Xiaomi 14T / 14T Pro<small>עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Xiaomi 14T / 14T Pro',569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="xiaomi 15t 15t pro"><div class="p-model">Xiaomi 15T / 15T Pro<small>Service Pack</small></div><div class="p-prices"><div class="p-final">₪649–709</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Xiaomi 15T / 15T Pro',649,'🔧')">🛒</button></div></div>
+    </div>
+
+    <div class="series-title">Redmi Note (נבחרים)</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="xiaomi" data-model="redmi note 10 10s"><div class="p-model">Redmi Note 10 / 10S<small>OLED עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪469</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Redmi Note 10 / 10S',469,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="redmi note 11 11s"><div class="p-model">Redmi Note 11 / 11S<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪549</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Redmi Note 11 / 11S',549,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="redmi note 12 pro"><div class="p-model">Redmi Note 12 Pro 5G<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪539</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Redmi Note 12 Pro 5G',539,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="redmi note 13 pro"><div class="p-model">Redmi Note 13 Pro 5G<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪489</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Redmi Note 13 Pro 5G',489,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="redmi note 14 pro"><div class="p-model">Redmi Note 14 Pro 5G<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪609</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Redmi Note 14 Pro 5G',609,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="redmi note 15 pro"><div class="p-model">Redmi Note 15 Pro 5G<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪579</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Redmi Note 15 Pro 5G',579,'🔧')">🛒</button></div></div>
+    </div>
+
+    <div class="series-title">Poco (נבחרים)</div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="xiaomi" data-model="poco f3 5g"><div class="p-model">Poco F3 5G<small>OLED עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪479</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Poco F3 5G',479,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="poco f4"><div class="p-model">Poco F4<small>OLED עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪539</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Poco F4',539,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="poco f5"><div class="p-model">Poco F5<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪479</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Poco F5',479,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="poco x5 pro 5g"><div class="p-model">Poco X5 Pro 5G<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪539</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Poco X5 Pro 5G',539,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="poco x6 pro 5g"><div class="p-model">Poco X6 Pro 5G<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Poco X6 Pro 5G',569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="xiaomi" data-model="poco x7 pro 5g"><div class="p-model">Poco X7 Pro 5G<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪629</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Poco X7 Pro 5G',629,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- GOOGLE -->
+  <div class="brand-section" data-brand="google">
+    <div class="brand-header">
+      <span class="brand-emoji">🔴</span>
+      <div><div class="brand-name">Google Pixel</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="google" data-model="google pixel 6"><div class="p-model">Google Pixel 6<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪669</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Google Pixel 6',669,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="google" data-model="google pixel 7"><div class="p-model">Google Pixel 7<small>Service Pack</small></div><div class="p-prices"><div class="p-final">₪1289</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Google Pixel 7',1289,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="google" data-model="google pixel 7 pro"><div class="p-model">Google Pixel 7 Pro<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪1509</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Google Pixel 7 Pro',1509,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="google" data-model="google pixel 8"><div class="p-model">Google Pixel 8<small>Service Pack</small></div><div class="p-prices"><div class="p-final">₪1469</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Google Pixel 8',1469,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="google" data-model="google pixel 8 pro"><div class="p-model">Google Pixel 8 Pro<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪1419</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Google Pixel 8 Pro',1419,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="google" data-model="google pixel 9"><div class="p-model">Google Pixel 9<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪1259</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Google Pixel 9',1259,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="google" data-model="google pixel 9 pro"><div class="p-model">Google Pixel 9 Pro<small>Service Pack</small></div><div class="p-prices"><div class="p-final">₪1389</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Google Pixel 9 Pro',1389,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="google" data-model="google pixel 9 pro xl"><div class="p-model">Google Pixel 9 Pro XL<small>מקורי</small></div><div class="p-prices"><div class="p-final">₪1589</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Google Pixel 9 Pro XL',1589,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="google" data-model="google pixel 10 pro"><div class="p-model">Google Pixel 10 Pro<small>Service Pack</small></div><div class="p-prices"><div class="p-final">₪1659</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Google Pixel 10 Pro',1659,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- ONEPLUS -->
+  <div class="brand-section" data-brand="oneplus">
+    <div class="brand-header">
+      <span class="brand-emoji">1️⃣</span>
+      <div><div class="brand-name">OnePlus</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="oneplus" data-model="oneplus 9"><div class="p-model">OnePlus 9<small>מקורי ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1219</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'OnePlus 9',1219,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="oneplus" data-model="oneplus 10 pro"><div class="p-model">OnePlus 10 Pro<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪1569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'OnePlus 10 Pro',1569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="oneplus" data-model="oneplus 11"><div class="p-model">OnePlus 11<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪1759</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'OnePlus 11',1759,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="oneplus" data-model="oneplus 12"><div class="p-model">OnePlus 12<small>מקורי ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1249</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'OnePlus 12',1249,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="oneplus" data-model="oneplus 13"><div class="p-model">OnePlus 13<small>מקורי ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪1389</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'OnePlus 13',1389,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="oneplus" data-model="oneplus nord ce 2"><div class="p-model">Nord CE 2 / Reno 7<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪679</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Nord CE 2 / Reno 7',679,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- HUAWEI -->
+  <div class="brand-section" data-brand="huawei">
+    <div class="brand-header">
+      <span class="brand-emoji">🌸</span>
+      <div><div class="brand-name">Huawei / Honor</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="huawei" data-model="huawei p20 pro"><div class="p-model">P20 Pro<small>מחודש עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪1319</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'P20 Pro',1319,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="huawei" data-model="huawei p30"><div class="p-model">P30<small>עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪679</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'P30',679,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="huawei" data-model="huawei p30 pro"><div class="p-model">P30 Pro<small>עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪1389</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'P30 Pro',1389,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="huawei" data-model="huawei mate 20 pro"><div class="p-model">Mate 20 Pro<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪1369</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Mate 20 Pro',1369,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="huawei" data-model="huawei honor 8x"><div class="p-model">Honor 8X</div><div class="p-prices"><div class="p-final">₪509</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Honor 8X',509,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- LG -->
+  <div class="brand-section" data-brand="lg">
+    <div class="brand-header">
+      <span class="brand-emoji">🔵</span>
+      <div><div class="brand-name">LG</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="lg" data-model="lg g7 m710"><div class="p-model">G7 M710</div><div class="p-prices"><div class="p-final">₪639</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'G7 M710',639,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="lg" data-model="lg g8x g850"><div class="p-model">G8X G850</div><div class="p-prices"><div class="p-final">₪689</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'G8X G850',689,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="lg" data-model="lg v30 h930"><div class="p-model">V30 / V30+ H930<small>עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪1199</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'V30 / V30+ H930',1199,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="lg" data-model="lg velvet"><div class="p-model">Velvet<small>עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪1259</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Velvet',1259,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- NOKIA -->
+  <div class="brand-section" data-brand="nokia">
+    <div class="brand-header">
+      <span class="brand-emoji">🔷</span>
+      <div><div class="brand-name">Nokia</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="nokia" data-model="nokia 7 plus"><div class="p-model">Nokia 7 Plus</div><div class="p-prices"><div class="p-final">₪389</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Nokia 7 Plus',389,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="nokia" data-model="nokia 8"><div class="p-model">Nokia 8</div><div class="p-prices"><div class="p-final">₪449</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Nokia 8',449,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="nokia" data-model="nokia g11"><div class="p-model">Nokia G11</div><div class="p-prices"><div class="p-final">₪439</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Nokia G11',439,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- SONY -->
+  <div class="brand-section" data-brand="sony">
+    <div class="brand-header">
+      <span class="brand-emoji">🎮</span>
+      <div><div class="brand-name">Sony Xperia</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="sony" data-model="sony xz premium"><div class="p-model">XZ Premium</div><div class="p-prices"><div class="p-final">₪569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'XZ Premium',569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="sony" data-model="sony z5 premium"><div class="p-model">Z5 Premium</div><div class="p-prices"><div class="p-final">₪479</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Z5 Premium',479,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- REALME -->
+  <div class="brand-section" data-brand="realme">
+    <div class="brand-header">
+      <span class="brand-emoji">🟡</span>
+      <div><div class="brand-name">Realme</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="realme" data-model="realme 9 pro plus"><div class="p-model">Realme 9 Pro Plus<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪669</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Realme 9 Pro Plus',669,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="realme" data-model="realme 10"><div class="p-model">Realme 10<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪669</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Realme 10',669,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="realme" data-model="realme gt 5g"><div class="p-model">Realme GT 5G<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪629</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Realme GT 5G',629,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="realme" data-model="realme gt 2"><div class="p-model">Realme GT 2<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪579</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Realme GT 2',579,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- OPPO -->
+  <div class="brand-section" data-brand="oppo">
+    <div class="brand-header">
+      <span class="brand-emoji">🔵</span>
+      <div><div class="brand-name">OPPO</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="oppo" data-model="oppo reno 5 4g"><div class="p-model">Reno 5 4G<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪629</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Reno 5 4G',629,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="oppo" data-model="oppo a78"><div class="p-model">A78<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪589</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A78',589,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="oppo" data-model="oppo a94"><div class="p-model">A94<small>מקורי עם מסגרת</small></div><div class="p-prices"><div class="p-final">₪669</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'A94',669,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- ASUS -->
+  <div class="brand-section" data-brand="asus">
+    <div class="brand-header">
+      <span class="brand-emoji">⚡</span>
+      <div><div class="brand-name">ASUS</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="asus" data-model="asus rog phone 5"><div class="p-model">ROG Phone 5<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪639</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'ROG Phone 5',639,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="asus" data-model="asus rog phone 6"><div class="p-model">ROG Phone 6<small>כולל מסגרת</small></div><div class="p-prices"><div class="p-final">₪1219</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'ROG Phone 6',1219,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="asus" data-model="asus rog phone 7"><div class="p-model">ROG Phone 7<small>ללא מסגרת</small></div><div class="p-prices"><div class="p-final">₪639</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'ROG Phone 7',639,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+  <!-- LENOVO -->
+  <div class="brand-section" data-brand="lenovo">
+    <div class="brand-header">
+      <span class="brand-emoji">🖥️</span>
+      <div><div class="brand-name">Lenovo (טאבלטים)</div></div>
+    </div>
+    <div class="price-grid">
+      <div class="price-row" data-brand="lenovo" data-model="lenovo tab m10"><div class="p-model">Tab M10 TB-X505<small>LCD</small></div><div class="p-prices"><div class="p-final">₪539</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Tab M10 TB-X505',539,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="lenovo" data-model="lenovo tab p11"><div class="p-model">Tab P11 TB-J606<small>קומפלט</small></div><div class="p-prices"><div class="p-final">₪569</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Tab P11 TB-J606',569,'🔧')">🛒</button></div></div>
+      <div class="price-row" data-brand="lenovo" data-model="lenovo tab m11"><div class="p-model">Tab M11 TB-330<small>קומפלט</small></div><div class="p-prices"><div class="p-final">₪579</div><button class="cart-mini" type="button" title="הוסף לעגלה" onclick="addServiceCardToCart(this,'Tab M11 TB-330',579,'🔧')">🛒</button></div></div>
+    </div>
+  </div>
+
+<div class="brand-section" data-brand="battery" id="battery-section" style="max-width:1200px;margin:24px auto;padding:0 20px">
+  <div class="brand-header" style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:16px;background:var(--surface);border-radius:14px;border:1px solid var(--border)">
+    <span style="font-size:32px">🔋</span>
+    <div>
+      <div style="font-weight:800;font-size:18px">סוללות — כל הדגמים</div>
+      <div style="font-size:12px;color:var(--muted)">מחיר כולל חלק + עבודה + מע"מ</div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface);border-radius:14px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px">
+    <div style="padding:12px 16px;font-weight:700;font-size:13px;color:var(--accent);border-bottom:1px solid var(--border)">📱 Samsung</div>
+    <div class="price-row" data-model="Galaxy A02s / A03 / A03s" data-brand="battery">
+      <div class="p-model">Galaxy A02s / A03 / A03s</div>
+      <div class="p-prices"><div class="p-final">₪334</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A04" data-brand="battery">
+      <div class="p-model">Galaxy A04</div>
+      <div class="p-prices"><div class="p-final">₪339</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A05" data-brand="battery">
+      <div class="p-model">Galaxy A05</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A06" data-brand="battery">
+      <div class="p-model">Galaxy A06</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A10" data-brand="battery">
+      <div class="p-model">Galaxy A10</div>
+      <div class="p-prices"><div class="p-final">₪344</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A10s / A20s" data-brand="battery">
+      <div class="p-model">Galaxy A10s / A20s</div>
+      <div class="p-prices"><div class="p-final">₪334</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A11" data-brand="battery">
+      <div class="p-model">Galaxy A11</div>
+      <div class="p-prices"><div class="p-final">₪334</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A12 / A13 / A21s" data-brand="battery">
+      <div class="p-model">Galaxy A12 / A13 / A21s</div>
+      <div class="p-prices"><div class="p-final">₪344</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A14 4G/5G" data-brand="battery">
+      <div class="p-model">Galaxy A14 4G/5G</div>
+      <div class="p-prices"><div class="p-final">₪339</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A15" data-brand="battery">
+      <div class="p-model">Galaxy A15</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A16 / A26" data-brand="battery">
+      <div class="p-model">Galaxy A16 / A26</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A20 / A30 / A50 / A30s" data-brand="battery">
+      <div class="p-model">Galaxy A20 / A30 / A50 / A30s</div>
+      <div class="p-prices"><div class="p-final">₪354</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A22 / A31 / A32" data-brand="battery">
+      <div class="p-model">Galaxy A22 / A31 / A32</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A23" data-brand="battery">
+      <div class="p-model">Galaxy A23</div>
+      <div class="p-prices"><div class="p-final">₪379</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A25 / A35 / A55" data-brand="battery">
+      <div class="p-model">Galaxy A25 / A35 / A55</div>
+      <div class="p-prices"><div class="p-final">₪388</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A33 / A53" data-brand="battery">
+      <div class="p-model">Galaxy A33 / A53</div>
+      <div class="p-prices"><div class="p-final">₪369</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A34 / A54" data-brand="battery">
+      <div class="p-model">Galaxy A34 / A54</div>
+      <div class="p-prices"><div class="p-final">₪388</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A51" data-brand="battery">
+      <div class="p-model">Galaxy A51</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A52 / A52s" data-brand="battery">
+      <div class="p-model">Galaxy A52 / A52s</div>
+      <div class="p-prices"><div class="p-final">₪369</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A70" data-brand="battery">
+      <div class="p-model">Galaxy A70</div>
+      <div class="p-prices"><div class="p-final">₪359</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A71" data-brand="battery">
+      <div class="p-model">Galaxy A71</div>
+      <div class="p-prices"><div class="p-final">₪369</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A72" data-brand="battery">
+      <div class="p-model">Galaxy A72</div>
+      <div class="p-prices"><div class="p-final">₪354</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A73" data-brand="battery">
+      <div class="p-model">Galaxy A73</div>
+      <div class="p-prices"><div class="p-final">₪379</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy A80" data-brand="battery">
+      <div class="p-model">Galaxy A80</div>
+      <div class="p-prices"><div class="p-final">₪379</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S8" data-brand="battery">
+      <div class="p-model">Galaxy S8</div>
+      <div class="p-prices"><div class="p-final">₪354</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S8 Plus" data-brand="battery">
+      <div class="p-model">Galaxy S8 Plus</div>
+      <div class="p-prices"><div class="p-final">₪358</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S9" data-brand="battery">
+      <div class="p-model">Galaxy S9</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S9 Plus" data-brand="battery">
+      <div class="p-model">Galaxy S9 Plus</div>
+      <div class="p-prices"><div class="p-final">₪358</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S10e" data-brand="battery">
+      <div class="p-model">Galaxy S10e</div>
+      <div class="p-prices"><div class="p-final">₪348</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S10" data-brand="battery">
+      <div class="p-model">Galaxy S10</div>
+      <div class="p-prices"><div class="p-final">₪359</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S10 Plus" data-brand="battery">
+      <div class="p-model">Galaxy S10 Plus</div>
+      <div class="p-prices"><div class="p-final">₪368</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S20" data-brand="battery">
+      <div class="p-model">Galaxy S20</div>
+      <div class="p-prices"><div class="p-final">₪378</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S20 Plus" data-brand="battery">
+      <div class="p-model">Galaxy S20 Plus</div>
+      <div class="p-prices"><div class="p-final">₪374</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S20 Ultra" data-brand="battery">
+      <div class="p-model">Galaxy S20 Ultra</div>
+      <div class="p-prices"><div class="p-final">₪354</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S20 FE" data-brand="battery">
+      <div class="p-model">Galaxy S20 FE</div>
+      <div class="p-prices"><div class="p-final">₪378</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S21" data-brand="battery">
+      <div class="p-model">Galaxy S21</div>
+      <div class="p-prices"><div class="p-final">₪374</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S21 Plus" data-brand="battery">
+      <div class="p-model">Galaxy S21 Plus</div>
+      <div class="p-prices"><div class="p-final">₪378</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S21 Ultra" data-brand="battery">
+      <div class="p-model">Galaxy S21 Ultra</div>
+      <div class="p-prices"><div class="p-final">₪388</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S21 FE" data-brand="battery">
+      <div class="p-model">Galaxy S21 FE</div>
+      <div class="p-prices"><div class="p-final">₪384</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S22" data-brand="battery">
+      <div class="p-model">Galaxy S22</div>
+      <div class="p-prices"><div class="p-final">₪388</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S22 Plus" data-brand="battery">
+      <div class="p-model">Galaxy S22 Plus</div>
+      <div class="p-prices"><div class="p-final">₪388</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S22 Ultra" data-brand="battery">
+      <div class="p-model">Galaxy S22 Ultra</div>
+      <div class="p-prices"><div class="p-final">₪399</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S23" data-brand="battery">
+      <div class="p-model">Galaxy S23</div>
+      <div class="p-prices"><div class="p-final">₪394</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S23 Plus" data-brand="battery">
+      <div class="p-model">Galaxy S23 Plus</div>
+      <div class="p-prices"><div class="p-final">₪398</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S23 Ultra" data-brand="battery">
+      <div class="p-model">Galaxy S23 Ultra</div>
+      <div class="p-prices"><div class="p-final">₪409</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S23 FE" data-brand="battery">
+      <div class="p-model">Galaxy S23 FE</div>
+      <div class="p-prices"><div class="p-final">₪384</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S24" data-brand="battery">
+      <div class="p-model">Galaxy S24</div>
+      <div class="p-prices"><div class="p-final">₪401</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S24 Plus" data-brand="battery">
+      <div class="p-model">Galaxy S24 Plus</div>
+      <div class="p-prices"><div class="p-final">₪403</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S24 Ultra" data-brand="battery">
+      <div class="p-model">Galaxy S24 Ultra</div>
+      <div class="p-prices"><div class="p-final">₪414</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S24 FE" data-brand="battery">
+      <div class="p-model">Galaxy S24 FE</div>
+      <div class="p-prices"><div class="p-final">₪388</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S25" data-brand="battery">
+      <div class="p-model">Galaxy S25</div>
+      <div class="p-prices"><div class="p-final">₪391</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S25 Plus" data-brand="battery">
+      <div class="p-model">Galaxy S25 Plus</div>
+      <div class="p-prices"><div class="p-final">₪397</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S25 Ultra" data-brand="battery">
+      <div class="p-model">Galaxy S25 Ultra</div>
+      <div class="p-prices"><div class="p-final">₪409</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy S25 FE" data-brand="battery">
+      <div class="p-model">Galaxy S25 FE</div>
+      <div class="p-prices"><div class="p-final">₪388</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy Note 9" data-brand="battery">
+      <div class="p-model">Galaxy Note 9</div>
+      <div class="p-prices"><div class="p-final">₪376</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy Note 10" data-brand="battery">
+      <div class="p-model">Galaxy Note 10</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy Note 10 Plus" data-brand="battery">
+      <div class="p-model">Galaxy Note 10 Plus</div>
+      <div class="p-prices"><div class="p-final">₪368</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy Note 20" data-brand="battery">
+      <div class="p-model">Galaxy Note 20</div>
+      <div class="p-prices"><div class="p-final">₪379</div></div>
+    </div>
+    <div class="price-row" data-model="Galaxy Note 20 Ultra" data-brand="battery">
+      <div class="p-model">Galaxy Note 20 Ultra</div>
+      <div class="p-prices"><div class="p-final">₪394</div></div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface);border-radius:14px;border:1px solid var(--border);overflow:hidden">
+    <div style="padding:12px 16px;font-weight:700;font-size:13px;color:var(--accent);border-bottom:1px solid var(--border)">🍎 iPhone</div>
+    <div class="price-row" data-model="iPhone 6 / 6s" data-brand="battery">
+      <div class="p-model">iPhone 6 / 6s</div>
+      <div class="p-prices"><div class="p-final">₪324</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 7" data-brand="battery">
+      <div class="p-model">iPhone 7</div>
+      <div class="p-prices"><div class="p-final">₪329</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 7 Plus" data-brand="battery">
+      <div class="p-model">iPhone 7 Plus</div>
+      <div class="p-prices"><div class="p-final">₪339</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 8" data-brand="battery">
+      <div class="p-model">iPhone 8</div>
+      <div class="p-prices"><div class="p-final">₪329</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 8 Plus" data-brand="battery">
+      <div class="p-model">iPhone 8 Plus</div>
+      <div class="p-prices"><div class="p-final">₪339</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone SE 2020" data-brand="battery">
+      <div class="p-model">iPhone SE 2020</div>
+      <div class="p-prices"><div class="p-final">₪334</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone SE 2022" data-brand="battery">
+      <div class="p-model">iPhone SE 2022</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone X" data-brand="battery">
+      <div class="p-model">iPhone X</div>
+      <div class="p-prices"><div class="p-final">₪344</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone XR" data-brand="battery">
+      <div class="p-model">iPhone XR</div>
+      <div class="p-prices"><div class="p-final">₪339</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone XS" data-brand="battery">
+      <div class="p-model">iPhone XS</div>
+      <div class="p-prices"><div class="p-final">₪344</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone XS Max" data-brand="battery">
+      <div class="p-model">iPhone XS Max</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 11" data-brand="battery">
+      <div class="p-model">iPhone 11</div>
+      <div class="p-prices"><div class="p-final">₪349</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 11 Pro" data-brand="battery">
+      <div class="p-model">iPhone 11 Pro</div>
+      <div class="p-prices"><div class="p-final">₪359</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 11 Pro Max" data-brand="battery">
+      <div class="p-model">iPhone 11 Pro Max</div>
+      <div class="p-prices"><div class="p-final">₪369</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 12 Mini" data-brand="battery">
+      <div class="p-model">iPhone 12 Mini</div>
+      <div class="p-prices"><div class="p-final">₪359</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 12 / 12 Pro" data-brand="battery">
+      <div class="p-model">iPhone 12 / 12 Pro</div>
+      <div class="p-prices"><div class="p-final">₪389</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 12 Pro Max" data-brand="battery">
+      <div class="p-model">iPhone 12 Pro Max</div>
+      <div class="p-prices"><div class="p-final">₪409</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 13" data-brand="battery">
+      <div class="p-model">iPhone 13</div>
+      <div class="p-prices"><div class="p-final">₪388</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 13 Mini" data-brand="battery">
+      <div class="p-model">iPhone 13 Mini</div>
+      <div class="p-prices"><div class="p-final">₪378</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 13 Pro" data-brand="battery">
+      <div class="p-model">iPhone 13 Pro</div>
+      <div class="p-prices"><div class="p-final">₪398</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 13 Pro Max" data-brand="battery">
+      <div class="p-model">iPhone 13 Pro Max</div>
+      <div class="p-prices"><div class="p-final">₪408</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 14" data-brand="battery">
+      <div class="p-model">iPhone 14</div>
+      <div class="p-prices"><div class="p-final">₪409</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 14 Plus" data-brand="battery">
+      <div class="p-model">iPhone 14 Plus</div>
+      <div class="p-prices"><div class="p-final">₪408</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 14 Pro" data-brand="battery">
+      <div class="p-model">iPhone 14 Pro</div>
+      <div class="p-prices"><div class="p-final">₪429</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 14 Pro Max" data-brand="battery">
+      <div class="p-model">iPhone 14 Pro Max</div>
+      <div class="p-prices"><div class="p-final">₪439</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 15" data-brand="battery">
+      <div class="p-model">iPhone 15</div>
+      <div class="p-prices"><div class="p-final">₪418</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 15 Plus" data-brand="battery">
+      <div class="p-model">iPhone 15 Plus</div>
+      <div class="p-prices"><div class="p-final">₪418</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 15 Pro" data-brand="battery">
+      <div class="p-model">iPhone 15 Pro</div>
+      <div class="p-prices"><div class="p-final">₪438</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 15 Pro Max" data-brand="battery">
+      <div class="p-model">iPhone 15 Pro Max</div>
+      <div class="p-prices"><div class="p-final">₪458</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 16" data-brand="battery">
+      <div class="p-model">iPhone 16</div>
+      <div class="p-prices"><div class="p-final">₪395</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 16 Plus" data-brand="battery">
+      <div class="p-model">iPhone 16 Plus</div>
+      <div class="p-prices"><div class="p-final">₪419</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 16 Pro" data-brand="battery">
+      <div class="p-model">iPhone 16 Pro</div>
+      <div class="p-prices"><div class="p-final">₪439</div></div>
+    </div>
+    <div class="price-row" data-model="iPhone 16 Pro Max" data-brand="battery">
+      <div class="p-model">iPhone 16 Pro Max</div>
+      <div class="p-prices"><div class="p-final">₪449</div></div>
+    </div>
+  </div>
+</div>
+
+
+
+  <!-- מכשירים חדשים -->
+
+</div><!-- end #price-sections -->
+<!-- BATTERY SECTION -->
+<footer class="footer">
+  © 2025 Xpressphone INC · <a href="tel:0547474646" style="color:var(--accent)">054-747-4646</a>
+  <br><button onclick="var pw=prompt('סיסמת ניהול:');if(pw==='xpress2025'){location.href='admin.html';}else if(pw!==null){alert('❌ סיסמה שגויה');}" style="background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.2);font-size:12px;margin-top:8px;padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit">⚙ ניהול מלאי</button>
+</footer>
+
+<script src="cart-shared.js"></script>
+
+</body>
+</html>

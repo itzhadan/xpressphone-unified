@@ -1,0 +1,41 @@
+{
+  "name": "Xpressphone INC",
+  "short_name": "Xpressphone",
+  "description": "תיקון סלולר עד הבית · חנות אביזרים",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070f",
+  "theme_color": "#00d4ff",
+  "orientation": "portrait",
+  "lang": "he",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "חנות",
+      "url": "/shop.html",
+      "description": "חנות מכשירים ואביזרים"
+    },
+    {
+      "name": "מחירון",
+      "url": "/prices.html",
+      "description": "מחירון תיקונים"
+    },
+    {
+      "name": "גאדג'טים",
+      "url": "/gadgets.html",
+      "description": "גאדג'טים ואביזרים"
+    }
+  ]
+}
