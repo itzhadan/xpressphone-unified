@@ -372,7 +372,7 @@
 </section>
 <script>
 (() => {
-  const OLLAMA_URL='https://spelling-match-cfr-specialists.trycloudflare.com';
+  const OLLAMA_URL='https://ai.expresphone.com';
   const launcher=document.getElementById('xp-ai-launcher'),widget=document.getElementById('xp-ai-widget'),closeBtn=document.getElementById('xp-close'),chat=document.getElementById('xp-chat'),input=document.getElementById('xp-input'),send=document.getElementById('xp-send'),stop=document.getElementById('xp-stop'),clear=document.getElementById('xp-clear'),model=document.getElementById('xp-model'),status=document.getElementById('xp-status');
   let messages=[],controller=null,busy=false;
   function addMessage(role,text){const el=document.createElement('div');el.className='xp-msg '+(role==='user'?'xp-user':'xp-bot');el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el}
