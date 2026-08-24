@@ -327,6 +327,62 @@
   <br><a href="admin.html" style="color:rgba(255,255,255,.35);font-size:12px;font-weight:600;margin-top:10px;display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.12);border-radius:8px">⚙ ניהול מלאי</a>
 </footer>
 
+
+<!-- Xpressphone AI Widget -->
+<style>
+  #xp-ai-launcher{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border:1px solid rgba(0,212,255,.35);border-radius:50%;background:linear-gradient(135deg,var(--accent),#7c3aed);color:#020617;font-size:27px;cursor:pointer;box-shadow:0 12px 34px rgba(0,212,255,.28);z-index:9999;transition:transform .18s,filter .18s}
+  #xp-ai-launcher:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08)}
+  #xp-ai-widget{position:fixed;right:22px;bottom:96px;width:min(410px,calc(100vw - 24px));height:min(650px,calc(100vh - 130px));background:rgba(9,13,26,.98);border:1px solid var(--border2);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden;display:none;flex-direction:column;z-index:9998;color:var(--text);backdrop-filter:blur(18px)}
+  #xp-ai-widget.open{display:flex}
+  .xp-head{padding:15px 16px;background:rgba(5,7,15,.96);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px}
+  .xp-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#a78bfa);color:#020617;font-weight:900;font-size:16px}
+  .xp-title{flex:1}.xp-title strong{display:block;font-size:15px}.xp-title span{display:block;color:var(--muted2);font-size:12px;margin-top:3px}
+  .xp-close{width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:20px;cursor:pointer}
+  .xp-toolbar{padding:9px 12px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;background:rgba(14,21,38,.72)}
+  .xp-toolbar select,.xp-toolbar button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 8px;font-size:12px}
+  .xp-toolbar select{flex:1}.xp-status{color:var(--muted);font-size:11px;white-space:nowrap}
+  #xp-chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+  .xp-msg{max-width:86%;padding:10px 12px;border-radius:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;font-size:14px}
+  .xp-bot{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-right-radius:5px}
+  .xp-user{align-self:flex-end;background:rgba(0,212,255,.13);border:1px solid rgba(0,212,255,.28);border-bottom-left-radius:5px}
+  .xp-thinking{color:var(--muted2);font-style:italic}
+  .xp-compose{padding:12px;background:rgba(5,7,15,.96);border-top:1px solid var(--border)}
+  .xp-input-row{display:flex;gap:8px;align-items:flex-end}
+  #xp-input{flex:1;min-height:46px;max-height:120px;resize:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:13px;padding:11px 12px;outline:none;font-size:14px;direction:rtl;font-family:inherit}
+  #xp-input:focus{border-color:rgba(0,212,255,.5);box-shadow:0 0 0 3px rgba(0,212,255,.06)}
+  #xp-send,#xp-stop{min-width:62px;height:46px;border:0;border-radius:12px;cursor:pointer;font-weight:800;font-family:inherit}
+  #xp-send{background:var(--accent);color:#000}#xp-stop{display:none;background:var(--surf2);color:var(--text);border:1px solid var(--border)}
+  .xp-note{color:var(--muted);font-size:10px;margin-top:7px;text-align:center}
+  @media(max-width:700px){#xp-ai-widget{right:8px;left:8px;bottom:88px;width:auto;height:calc(100vh - 112px);border-radius:18px}#xp-ai-launcher{right:14px;bottom:98px}}
+</style>
+
+<button id="xp-ai-launcher" aria-label="פתח צ'אט AI">🤖</button>
+<section id="xp-ai-widget" aria-label="Xpressphone AI">
+  <div class="xp-head">
+    <div class="xp-logo">AI</div>
+    <div class="xp-title"><strong>Xpressphone AI</strong><span>עוזר חכם · מעבדת סלולר</span></div>
+    <button class="xp-close" id="xp-close" aria-label="סגור">×</button>
+  </div>
+  <div class="xp-toolbar">
+    <select id="xp-model" disabled><option>DictaLM 12B · שרת AI</option></select>
+    <button id="xp-clear">נקה</button><span class="xp-status" id="xp-status">מוכן</span>
+  </div>
+  <div id="xp-chat"><div class="xp-msg xp-bot">שלום 👋 אני העוזר החכם של Xpressphone. איך אפשר לעזור?</div></div>
+  <div class="xp-compose"><div class="xp-input-row"><textarea id="xp-input" placeholder="כתוב הודעה..."></textarea><button id="xp-send">שלח</button><button id="xp-stop">עצור</button></div><div class="xp-note">Enter לשליחה · Shift+Enter לשורה חדשה</div></div>
+</section>
+<script>
+(() => {
+  const OLLAMA_URL='https://spelling-match-cfr-specialists.trycloudflare.com';
+  const launcher=document.getElementById('xp-ai-launcher'),widget=document.getElementById('xp-ai-widget'),closeBtn=document.getElementById('xp-close'),chat=document.getElementById('xp-chat'),input=document.getElementById('xp-input'),send=document.getElementById('xp-send'),stop=document.getElementById('xp-stop'),clear=document.getElementById('xp-clear'),model=document.getElementById('xp-model'),status=document.getElementById('xp-status');
+  let messages=[],controller=null,busy=false;
+  function addMessage(role,text){const el=document.createElement('div');el.className='xp-msg '+(role==='user'?'xp-user':'xp-bot');el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el}
+  function setBusy(v){busy=v;send.disabled=v;model.disabled=v;stop.style.display=v?'inline-block':'none'}
+  async function ask(){const text=input.value.trim();if(!text||busy)return;addMessage('user',text);messages.push({role:'user',content:text});input.value='';const answer=addMessage('assistant','חושב...');answer.classList.add('xp-thinking');status.textContent='עובד...';setBusy(true);controller=new AbortController();try{const res=await fetch(OLLAMA_URL+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({message:text})});if(!res.ok)throw new Error('HTTP '+res.status);const obj=await res.json();if(obj.error)throw new Error(obj.error);const full=obj.answer||'';answer.textContent=full;answer.classList.remove('xp-thinking');messages.push({role:'assistant',content:full});chat.scrollTop=chat.scrollHeight;status.textContent='מוכן'}catch(e){if(e.name==='AbortError'){answer.textContent+='\n[נעצר]';status.textContent='נעצר'}else{answer.textContent='שגיאה בחיבור לשרת ה-AI.';status.textContent='אין חיבור';console.error(e)}}finally{controller=null;setBusy(false);input.focus()}}
+  launcher.onclick=()=>{widget.classList.toggle('open');if(widget.classList.contains('open'))input.focus()};closeBtn.onclick=()=>widget.classList.remove('open');send.onclick=ask;stop.onclick=()=>controller?.abort();clear.onclick=()=>{messages=[];chat.innerHTML='';addMessage('assistant','השיחה נוקתה. איך אפשר לעזור?');status.textContent='מוכן'};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+})();
+</script>
+<!-- /Xpressphone AI Widget -->
+
 <script src="cart-shared.js"></script>
 </body>
 </html>
