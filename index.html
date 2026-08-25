@@ -364,7 +364,10 @@
     <button class="xp-close" id="xp-close" aria-label="סגור">×</button>
   </div>
   <div class="xp-toolbar">
-    <select id="xp-model" disabled><option value="dicta">DictaLM 12B · מהיר</option></select>
+    <select id="xp-model">
+<option value="qwen">Qwen3 0.6B · מהיר מאוד</option>
+<option value="dicta">DictaLM 12B · איכותי יותר</option>
+</select>
     <button id="xp-clear">נקה</button><span class="xp-status" id="xp-status">מוכן</span>
   </div>
   <div id="xp-chat"><div class="xp-msg xp-bot">שלום 👋 אני העוזר החכם של Xpressphone. איך אפשר לעזור?</div></div>
@@ -393,7 +396,7 @@
         method:'POST',
         headers:{'Content-Type':'application/json'},
         signal:controller.signal,
-        body:JSON.stringify({message:text,model:'dicta'})
+        body:JSON.stringify({message:text,model:model.value})
       });
       if(!res.ok)throw new Error('HTTP '+res.status);
       if(!res.body)throw new Error('Streaming not supported');
