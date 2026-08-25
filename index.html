@@ -364,10 +364,7 @@
     <button class="xp-close" id="xp-close" aria-label="סגור">×</button>
   </div>
   <div class="xp-toolbar">
-    <select id="xp-model">
-      <option value="dicta">DictaLM 12B</option>
-      <option value="gpt">GPT-OSS 20B</option>
-    </select>
+    <select id="xp-model" disabled><option value="dicta">DictaLM 12B · מהיר</option></select>
     <button id="xp-clear">נקה</button><span class="xp-status" id="xp-status">מוכן</span>
   </div>
   <div id="xp-chat"><div class="xp-msg xp-bot">שלום 👋 אני העוזר החכם של Xpressphone. איך אפשר לעזור?</div></div>
@@ -380,57 +377,7 @@
   let messages=[],controller=null,busy=false;
   function addMessage(role,text){const el=document.createElement('div');el.className='xp-msg '+(role==='user'?'xp-user':'xp-bot');el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el}
   function setBusy(v){busy=v;send.disabled=v;model.disabled=v;stop.style.display=v?'inline-block':'none'}
-  async function ask(){
-    const text=input.value.trim();
-    if(!text||busy)return;
-    addMessage('user',text);
-    messages.push({role:'user',content:text});
-    input.value='';
-    const answer=addMessage('assistant','מתחיל...');
-    answer.classList.add('xp-thinking');
-    status.textContent='עובד...';
-    setBusy(true);
-    controller=new AbortController();
-    try{
-      const res=await fetch(OLLAMA_URL+'/api/ai',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        signal:controller.signal,
-        body:JSON.stringify({message:text,model:model.value})
-      });
-      if(!res.ok)throw new Error('HTTP '+res.status);
-      if(!res.body)throw new Error('Streaming not supported');
-      const reader=res.body.getReader();
-      const decoder=new TextDecoder('utf-8');
-      let full='';
-      answer.textContent='';
-      while(true){
-        const {value,done}=await reader.read();
-        if(done)break;
-        full+=decoder.decode(value,{stream:true});
-        answer.textContent=full;
-        answer.classList.remove('xp-thinking');
-        chat.scrollTop=chat.scrollHeight;
-      }
-      full+=decoder.decode();
-      answer.textContent=full || 'לא התקבלה תשובה.';
-      messages.push({role:'assistant',content:full});
-      status.textContent='מוכן';
-    }catch(e){
-      if(e.name==='AbortError'){
-        answer.textContent+=(answer.textContent?'':'')+'\n[נעצר]';
-        status.textContent='נעצר';
-      }else{
-        answer.textContent='שגיאה בחיבור לשרת ה-AI.';
-        status.textContent='אין חיבור';
-        console.error(e);
-      }
-    }finally{
-      controller=null;
-      setBusy(false);
-      input.focus();
-    }
-  }
+  async function ask(){const text=input.value.trim();if(!text||busy)return;addMessage('user',text);messages.push({role:'user',content:text});input.value='';const answer=addMessage('assistant','חושב...');answer.classList.add('xp-thinking');status.textContent='עובד...';setBusy(true);controller=new AbortController();try{const res=await fetch(OLLAMA_URL+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({message:text,model:'dicta'})});if(!res.ok)throw new Error('HTTP '+res.status);const obj=await res.json();if(obj.error)throw new Error(obj.error);const full=obj.answer||'';answer.textContent=full;answer.classList.remove('xp-thinking');messages.push({role:'assistant',content:full});chat.scrollTop=chat.scrollHeight;status.textContent='מוכן'}catch(e){if(e.name==='AbortError'){answer.textContent+='\n[נעצר]';status.textContent='נעצר'}else{answer.textContent='שגיאה בחיבור לשרת ה-AI.';status.textContent='אין חיבור';console.error(e)}}finally{controller=null;setBusy(false);input.focus()}}
   launcher.onclick=()=>{widget.classList.toggle('open');if(widget.classList.contains('open'))input.focus()};closeBtn.onclick=()=>widget.classList.remove('open');send.onclick=ask;stop.onclick=()=>controller?.abort();clear.onclick=()=>{messages=[];chat.innerHTML='';addMessage('assistant','השיחה נוקתה. איך אפשר לעזור?');status.textContent='מוכן'};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
 })();
 </script>
