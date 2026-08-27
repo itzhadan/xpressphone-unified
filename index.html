@@ -492,6 +492,105 @@
   input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();ask()}});
 })();
 </script>
+<script>
+(() => {
+  const prefix = document.getElementById('xp-chat') ? 'xp-' : 'cozy-ai-';
+  const chat = document.getElementById(prefix + 'chat');
+  const attach = document.getElementById(prefix + 'attach');
+  if (!chat || !attach || document.getElementById(prefix + 'pdf-open')) return;
+  const endpoint = 'https://ai.expresphone.com/api/pdf/';
+  const open = document.createElement('button');
+  open.id = prefix + 'pdf-open'; open.type = 'button'; open.textContent = 'PDF';
+  open.title = 'עריכת PDF והורדת טיוטה';
+  open.style.cssText = 'border:1px solid #506078;border-radius:9px;background:#142439;color:white;padding:8px;cursor:pointer';
+  attach.insertAdjacentElement('afterend', open);
+  let controller = null, generation = 0;
+  const urls = new Set();
+  function abort() { ++generation; controller?.abort(); controller = null; }
+  function cleanup() { abort(); for (const url of urls) URL.revokeObjectURL(url); urls.clear(); }
+  document.getElementById(prefix + 'clear')?.addEventListener('click', cleanup);
+  window.addEventListener('pagehide', cleanup);
+  open.onclick = () => {
+    abort();
+    const panel = document.createElement('div');
+    panel.className = prefix + 'msg ' + prefix + 'bot';
+    panel.style.cssText = 'direction:rtl;max-width:100%;padding:12px;background:#142439;color:white;border-radius:12px;display:grid;gap:10px';
+    function element(tag, text) {
+      const item = document.createElement(tag);
+      if (text) item.textContent = text;
+      panel.appendChild(item); return item;
+    }
+    element('strong', 'עריכת PDF - עותק חדש לבדיקה');
+    element('small', 'עד 5 MB ו-10 עמודים. החלפות טקסט קצרות בלבד; ללא סריקות, טפסים או חתימות דיגיטליות. הפלט מסומן כטיוטה, לא אישור רשמי.');
+    const file = element('input'); file.type = 'file'; file.accept = 'application/pdf,.pdf'; file.setAttribute('aria-label', 'בחר PDF');
+    const instruction = element('textarea');
+    instruction.maxLength = 2000; instruction.rows = 3;
+    instruction.placeholder = 'לדוגמה: החלף את כל המופעים של 12345 ב-67890';
+    instruction.setAttribute('aria-label', 'מה לשנות במסמך');
+    const consentLabel = element('label');
+    const consent = document.createElement('input'); consent.type = 'checkbox';
+    consentLabel.append(consent, document.createTextNode(' אני מאשר/ת שליחת טקסט המסמך ל-Google והפקת טיוטה מסומנת. אין להעלות סודות או מידע שאינך רשאי/ת לשתף.'));
+    const planButton = element('button', 'הצג שינויים לאישור'); planButton.type = 'button';
+    const cancel = element('button', 'ביטול'); cancel.type = 'button';
+    const status = element('div'); status.setAttribute('role', 'status');
+    const preview = element('div');
+    const confirm = element('button', 'אישור ההחלפות ויצירת PDF'); confirm.type = 'button'; confirm.hidden = true;
+    let approved = null, chosen = null, frozenInstruction = '';
+    function invalidate() { abort(); approved = null; confirm.hidden = true; preview.replaceChildren(); setBusy(false); }
+    function setBusy(busy) { planButton.disabled = busy; confirm.disabled = busy; file.disabled = busy; instruction.disabled = busy; consent.disabled = busy; }
+    file.onchange = invalidate; instruction.oninput = invalidate; consent.onchange = invalidate;
+    cancel.onclick = () => { abort(); setBusy(false); approved = null; confirm.hidden = true; status.textContent = 'בוטל. לא יתווסף קובץ מבקשה ישנה.'; };
+    async function requestPdf(action) {
+      const selected = file.files[0];
+      if (!selected || !selected.name.toLowerCase().endsWith('.pdf') || selected.size > 5 * 1024 * 1024) { status.textContent = 'בחר קובץ PDF עד 5 MB.'; return; }
+      if (!instruction.value.trim() || !consent.checked) { status.textContent = 'כתוב מה לשנות ואשר את שליחת התוכן.'; return; }
+      if (action === 'apply' && (!approved || selected !== chosen || instruction.value !== frozenInstruction)) { invalidate(); status.textContent = 'יש להכין ולאשר מחדש את השינויים.'; return; }
+      abort(); const current = generation;
+      const active = new AbortController(); controller = active;
+      const timer = setTimeout(() => active.abort(), 110000);
+      setBusy(true); status.textContent = action === 'plan' ? 'קורא את המסמך ומכין הצעה...' : 'יוצר עותק מתוקן...';
+      const data = new FormData(); data.append('file', selected); data.append('consent', 'yes');
+      if (action === 'plan') data.append('instruction', instruction.value.trim());
+      else { data.append('confirmed', 'yes'); data.append('edits', JSON.stringify(approved)); }
+      try {
+        const response = await fetch(endpoint + action, {method:'POST', body:data, signal:active.signal});
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.error || 'לא ניתן לעבד את הקובץ כרגע.');
+        }
+        if (action === 'plan') {
+          const result = await response.json();
+          if (current !== generation || !panel.isConnected) return;
+          if (!Array.isArray(result.edits) || !result.edits.length) throw new Error('לא התקבלו החלפות לאישור.');
+          approved = result.edits; chosen = selected; frozenInstruction = instruction.value;
+          preview.replaceChildren();
+          result.edits.forEach((edit, index) => {
+            const row = document.createElement('div'); row.style.whiteSpace = 'pre-wrap';
+            row.textContent = 'עמוד ' + edit.page + ' (' + result.counts[index] + ' מופעים)\nישן: ' + edit.old + '\nחדש: ' + edit.new;
+            preview.appendChild(row);
+          });
+          confirm.hidden = false; status.textContent = 'בדוק את ההחלפות לפני אישור. המקור לא יוחלף.';
+        } else {
+          if (!response.headers.get('Content-Type')?.includes('application/pdf')) throw new Error('השרת לא החזיר PDF.');
+          const blob = await response.blob();
+          if (current !== generation || !panel.isConnected) return;
+          const url = URL.createObjectURL(blob); urls.add(url);
+          const download = element('a', 'הורד PDF מתוקן - טיוטה'); download.href = url; download.download = 'edited-draft.pdf'; download.style.color = '#7de3ff';
+          confirm.hidden = true; approved = null; status.textContent = 'הקובץ מוכן. פתח ובדוק אותו לפני שימוש.';
+        }
+      } catch (error) {
+        if (current === generation && panel.isConnected) status.textContent = error.name === 'AbortError' ? 'הבקשה נעצרה או ארכה יותר מדי.' : error.message;
+      } finally {
+        clearTimeout(timer);
+        if (current === generation) { controller = null; setBusy(false); }
+      }
+    }
+    planButton.onclick = () => requestPdf('plan');
+    confirm.onclick = () => requestPdf('apply');
+    chat.appendChild(panel); chat.scrollTop = chat.scrollHeight;
+  };
+})();
+</script>
 <!-- /Xpressphone AI Widget -->
 
 <script src="cart-shared.js"></script>
