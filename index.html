@@ -395,6 +395,34 @@
   let controller=null,busy=false,pendingImage=null,runId=0,pickId=0,preparing=false;
   status.setAttribute('role','status');
   status.setAttribute('aria-live','polite');
+  function renderAnswer(el,text){
+    // Keep model output as text; never interpret it as HTML.
+    el.replaceChildren();
+    const pattern=/\[([^\]\n]+)\]\((https?:\/\/[^\s<>"']+)\)|(https?:\/\/[^\s<>"']+)/g;
+    let last=0;
+    for(const match of text.matchAll(pattern)){
+      el.appendChild(document.createTextNode(text.slice(last,match.index)));
+      let address=match[2]||match[3],suffix='';
+      if(!match[2]){
+        while(/[.,!?;:}\]]$/.test(address) || (address.endsWith(')') && (address.match(/\)/g)||[]).length>(address.match(/\(/g)||[]).length)){
+          suffix=address.slice(-1)+suffix;address=address.slice(0,-1);
+        }
+      }
+      try{
+        const url=new URL(address);
+        if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw new Error('unsafe URL');
+        const link=document.createElement('a');
+        link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+        link.textContent=match[1]||address;link.title=url.href;
+        link.style.color='#29d5ff';link.style.textDecoration='underline';
+        link.style.overflowWrap='anywhere';link.style.unicodeBidi='isolate';
+        if(!match[1])link.dir='ltr';
+        el.appendChild(link);el.appendChild(document.createTextNode(suffix));
+      }catch(_){el.appendChild(document.createTextNode(match[0]))}
+      last=match.index+match[0].length;
+    }
+    el.appendChild(document.createTextNode(text.slice(last)));
+  }
   function addMessage(role,text,imageUrl){
     const el=document.createElement('div');
     el.className='xp-msg '+(role==='user'?'xp-user':'xp-bot');
@@ -466,7 +494,7 @@
         full+=decoder.decode(value,{stream:true});
         answer.textContent=full;answer.classList.remove('xp-thinking');chat.scrollTop=chat.scrollHeight;
       }
-      full+=decoder.decode();answer.textContent=full||'לא התקבלה תשובה.';status.textContent='מוכן';
+      full+=decoder.decode();renderAnswer(answer,full||'לא התקבלה תשובה.');status.textContent='מוכן';
     }catch(error){
       if(current!==runId){
         if(answer.isConnected)answer.textContent=(full||'')+'\n[נעצר]';
