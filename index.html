@@ -353,6 +353,13 @@
   #xp-send,#xp-stop{min-width:62px;height:46px;border:0;border-radius:12px;cursor:pointer;font-weight:800;font-family:inherit}
   #xp-send{background:var(--accent);color:#000}#xp-stop{display:none;background:var(--surf2);color:var(--text);border:1px solid var(--border)}
   .xp-note{color:var(--muted);font-size:10px;margin-top:7px;text-align:center}
+  #xp-attach{height:46px;min-width:46px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;font-size:21px}
+  #xp-attach:focus-visible,#xp-remove-image:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #xp-attachment{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted)}
+  #xp-attachment[hidden]{display:none}
+  #xp-attachment img{width:64px;height:64px;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:white}
+  #xp-remove-image{margin-inline-start:auto;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surface);color:var(--text);cursor:pointer}
+  .xp-msg img{display:block;max-width:100%;max-height:200px;border-radius:8px;margin-bottom:6px}
   @media(max-width:700px){#xp-ai-widget{right:8px;left:8px;bottom:88px;width:auto;height:calc(100vh - 112px);border-radius:18px}#xp-ai-launcher{right:14px;bottom:98px}}
 </style>
 
@@ -365,73 +372,124 @@
   </div>
   <div class="xp-toolbar">
     <select id="xp-model">
-<option value="auto" selected>אוטומטי · חיפוש מהיר + Dicta</option>
+<option value="auto" selected>אוטומטי · חיפוש + תמונות</option>
 <option value="dicta">DictaLM 12B · ללא אינטרנט</option>
+<option value="qwen">Qwen3.5 4B · תמונות וטקסט</option>
 </select>
     <button id="xp-clear">נקה</button><span class="xp-status" id="xp-status">מוכן</span>
   </div>
   <div id="xp-chat"><div class="xp-msg xp-bot">שלום 👋 אני העוזר החכם של Xpressphone. איך אפשר לעזור?</div></div>
-  <div class="xp-compose"><div class="xp-input-row"><textarea id="xp-input" placeholder="כתוב הודעה..."></textarea><button id="xp-send">שלח</button><button id="xp-stop">עצור</button></div><div class="xp-note">Enter לשליחה · Shift+Enter לשורה חדשה</div></div>
+  <div class="xp-compose">
+    <div id="xp-attachment" hidden><img id="xp-image-preview" alt="תצוגה מקדימה של התמונה שנבחרה"><span>התמונה מוכנה · ניתוח במודל ראייה גם במצב Dicta</span><button id="xp-remove-image" type="button">הסר</button></div>
+    <input id="xp-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="xp-input-row"><button id="xp-attach" type="button" aria-label="צרף תמונה" title="צרף תמונת JPG, PNG או WebP עד 5 MB">📎</button><textarea id="xp-input" aria-label="שאלה ל-AI" placeholder="כתוב שאלה או צרף תמונה..." maxlength="12000"></textarea><button id="xp-send">שלח</button><button id="xp-stop">עצור</button></div>
+    <div class="xp-note">תמונה אחת עד 5 MB · צרף שאלה יחד עם התמונה · הזיהוי עשוי לטעות<br>Enter לשליחה · Shift+Enter לשורה חדשה</div>
+  </div>
 </section>
 <script>
 (() => {
   const OLLAMA_URL='https://ai.expresphone.com';
-  const launcher=document.getElementById('xp-ai-launcher'),widget=document.getElementById('xp-ai-widget'),closeBtn=document.getElementById('xp-close'),chat=document.getElementById('xp-chat'),input=document.getElementById('xp-input'),send=document.getElementById('xp-send'),stop=document.getElementById('xp-stop'),clear=document.getElementById('xp-clear'),model=document.getElementById('xp-model'),status=document.getElementById('xp-status');
-  let messages=[],controller=null,busy=false;
-  function addMessage(role,text){const el=document.createElement('div');el.className='xp-msg '+(role==='user'?'xp-user':'xp-bot');el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el}
-  function setBusy(v){busy=v;send.disabled=v;model.disabled=v;stop.style.display=v?'inline-block':'none'}
-  async function ask(){
-    const text=input.value.trim();
-    if(!text||busy)return;
-    addMessage('user',text);
-    messages.push({role:'user',content:text});
-    input.value='';
-    const answer=addMessage('assistant','מתחיל...');
-    answer.classList.add('xp-thinking');
-    status.textContent='עובד...';
-    setBusy(true);
-    controller=new AbortController();
+  const byId=id=>document.getElementById(id);
+  const launcher=byId('xp-ai-launcher'),widget=byId('xp-ai-widget'),closeBtn=byId('xp-close'),chat=byId('xp-chat'),input=byId('xp-input'),send=byId('xp-send'),stop=byId('xp-stop'),clear=byId('xp-clear'),model=byId('xp-model'),status=byId('xp-status');
+  const attach=byId('xp-attach'),fileInput=byId('xp-image-file'),attachment=byId('xp-attachment'),preview=byId('xp-image-preview'),removeImage=byId('xp-remove-image');
+  let controller=null,busy=false,pendingImage=null,runId=0,pickId=0,preparing=false;
+  status.setAttribute('role','status');
+  status.setAttribute('aria-live','polite');
+  function addMessage(role,text,imageUrl){
+    const el=document.createElement('div');
+    el.className='xp-msg '+(role==='user'?'xp-user':'xp-bot');
+    if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.alt='תמונה שנשלחה לניתוח';el.appendChild(img)}
+    el.appendChild(document.createTextNode(text));chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;
+  }
+  function setBusy(value){
+    busy=value;send.disabled=value||preparing;model.disabled=value;attach.disabled=value;
+    removeImage.disabled=value;stop.style.display=value?'inline-block':'none';
+  }
+  function clearImage(){
+    pendingImage=null;attachment.hidden=true;preview.removeAttribute('src');fileInput.value='';
+  }
+  function cancel(){
+    ++runId;controller?.abort();controller=null;setBusy(false);status.textContent='נעצר';
+  }
+  async function chooseImage(file){
+    if(!file||busy)return;
+    const selection=++pickId;
+    preparing=true;send.disabled=true;status.textContent='מכין תמונה...';
     try{
-      const res=await fetch(OLLAMA_URL+'/api/ai',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        signal:controller.signal,
-        body:JSON.stringify({message:text,model:model.value})
-      });
-      if(!res.ok)throw new Error('HTTP '+res.status);
-      if(!res.body)throw new Error('Streaming not supported');
-      const reader=res.body.getReader();
-      const decoder=new TextDecoder('utf-8');
-      let full='';
-      answer.textContent='';
-      while(true){
-        const {value,done}=await reader.read();
-        if(done)break;
-        full+=decoder.decode(value,{stream:true});
-        answer.textContent=full;
-        answer.classList.remove('xp-thinking');
-        chat.scrollTop=chat.scrollHeight;
-      }
-      full+=decoder.decode();
-      answer.textContent=full || 'לא התקבלה תשובה.';
-      messages.push({role:'assistant',content:full});
-      status.textContent='מוכן';
-    }catch(e){
-      if(e.name==='AbortError'){
-        answer.textContent+=(answer.textContent?'':'')+'\n[נעצר]';
-        status.textContent='נעצר';
-      }else{
-        answer.textContent='שגיאה בחיבור לשרת ה-AI.';
-        status.textContent='אין חיבור';
-        console.error(e);
-      }
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('יש לבחור JPG, PNG או WebP. אפשר לשלוח צילום מסך במקום HEIC.');
+      if(file.size>5*1024*1024)throw new Error('התמונה גדולה מדי. הגודל המרבי הוא 5 MB.');
+      const url=URL.createObjectURL(file);
+      let img;
+      try{
+        img=await new Promise((resolve,reject)=>{const item=new Image();item.onload=()=>resolve(item);item.onerror=()=>reject(new Error('לא ניתן לקרוא את התמונה.'));item.src=url});
+      }finally{URL.revokeObjectURL(url)}
+      if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>25000000)throw new Error('התמונה גדולה מדי ברזולוציה. שלח צילום קטן יותר.');
+      const scale=Math.min(1,1600/img.naturalWidth,1600/img.naturalHeight);
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const dataUrl=canvas.toDataURL('image/jpeg',0.9);
+      if(selection!==pickId)return;
+      pendingImage=dataUrl;preview.src=dataUrl;attachment.hidden=false;status.textContent='התמונה מוכנה';input.focus();
+    }catch(error){
+      if(selection!==pickId)return;
+      clearImage();addMessage('assistant',error.message);status.textContent='התמונה לא צורפה';
     }finally{
-      controller=null;
-      setBusy(false);
-      input.focus();
+      if(selection===pickId){preparing=false;send.disabled=busy}
     }
   }
-  launcher.onclick=()=>{widget.classList.toggle('open');if(widget.classList.contains('open'))input.focus()};closeBtn.onclick=()=>widget.classList.remove('open');send.onclick=ask;stop.onclick=()=>controller?.abort();clear.onclick=()=>{messages=[];chat.innerHTML='';addMessage('assistant','השיחה נוקתה. איך אפשר לעזור?');status.textContent='מוכן'};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+  async function ask(){
+    const text=input.value.trim(),picture=pendingImage;
+    if((!text&&!picture)||busy||preparing)return;
+    const current=++runId;
+    addMessage('user',text||'מה רואים בתמונה?',picture);
+    input.value='';clearImage();
+    const answer=addMessage('assistant',picture?'מנתח את התמונה...':'מתחיל...');
+    answer.classList.add('xp-thinking');status.textContent=picture?'מנתח תמונה...':'עובד...';setBusy(true);
+    const activeController=new AbortController();controller=activeController;
+    let full='';
+    try{
+      const payload={message:text||(picture?'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.':''),model:model.value};
+      if(picture)payload.images=[picture.split(',')[1]];
+      const res=await fetch(OLLAMA_URL+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},signal:activeController.signal,body:JSON.stringify(payload)});
+      if(current!==runId)return;
+      if(!res.ok){
+        const detail=await res.json().catch(()=>({}));
+        throw new Error(detail.error||'שגיאה בחיבור לשרת ה-AI.');
+      }
+      if(!res.body)throw new Error('הדפדפן אינו תומך בקבלת תשובה. נסה לרענן.');
+      const reader=res.body.getReader(),decoder=new TextDecoder('utf-8');
+      while(true){
+        const {value,done}=await reader.read();
+        if(current!==runId){await reader.cancel();return}
+        if(done)break;
+        full+=decoder.decode(value,{stream:true});
+        answer.textContent=full;answer.classList.remove('xp-thinking');chat.scrollTop=chat.scrollHeight;
+      }
+      full+=decoder.decode();answer.textContent=full||'לא התקבלה תשובה.';status.textContent='מוכן';
+    }catch(error){
+      if(current!==runId){
+        if(answer.isConnected)answer.textContent=(full||'')+'\n[נעצר]';
+        return;
+      }
+      answer.textContent=error.name==='AbortError'?'[נעצר]':error.message;status.textContent='לא הושלם';
+    }finally{
+      answer.classList.remove('xp-thinking');
+      if(current===runId){controller=null;setBusy(false);input.focus()}
+    }
+  }
+  launcher.onclick=()=>{widget.classList.toggle('open');if(widget.classList.contains('open'))input.focus()};
+  closeBtn.onclick=()=>widget.classList.remove('open');
+  send.onclick=ask;stop.onclick=cancel;
+  clear.onclick=()=>{cancel();++pickId;preparing=false;clearImage();chat.replaceChildren();addMessage('assistant','השיחה נוקתה. אפשר לצרף תמונה עם שאלה.');setBusy(false);status.textContent='מוכן'};
+  attach.onclick=()=>fileInput.click();
+  fileInput.onchange=()=>chooseImage(fileInput.files[0]);
+  removeImage.onclick=()=>{++pickId;preparing=false;clearImage();setBusy(busy);status.textContent='מוכן'};
+  input.addEventListener('paste',event=>{
+    const item=Array.from(event.clipboardData?.items||[]).find(item=>item.type.startsWith('image/'));
+    if(item&&!busy){event.preventDefault();chooseImage(item.getAsFile())}
+  });
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();ask()}});
 })();
 </script>
 <!-- /Xpressphone AI Widget -->
