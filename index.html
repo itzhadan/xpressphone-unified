@@ -354,6 +354,8 @@
   #xp-send{background:var(--accent);color:#000}#xp-stop{display:none;background:var(--surf2);color:var(--text);border:1px solid var(--border)}
   .xp-note{color:var(--muted);font-size:10px;margin-top:7px;text-align:center}
   #xp-attach{height:46px;min-width:46px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;font-size:21px}
+  #xp-record{height:46px;min-width:46px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;font-size:19px}
+  #xp-record.recording{background:#b91c1c;color:white;border-color:#fb7185}
   #xp-attach:focus-visible,#xp-remove-image:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #xp-attachment{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted)}
   #xp-attachment[hidden]{display:none}
@@ -382,8 +384,8 @@
   <div class="xp-compose">
     <div id="xp-attachment" hidden><img id="xp-image-preview" alt="תצוגה מקדימה של התמונה שנבחרה"><span>התמונה מוכנה · ניתוח במודל ראייה גם במצב Dicta</span><button id="xp-remove-image" type="button">הסר</button></div>
     <input id="xp-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-    <div class="xp-input-row"><button id="xp-attach" type="button" aria-label="צרף תמונה" title="צרף תמונת JPG, PNG או WebP עד 5 MB">📎</button><textarea id="xp-input" aria-label="שאלה ל-AI" placeholder="כתוב שאלה או צרף תמונה..." maxlength="12000"></textarea><button id="xp-send">שלח</button><button id="xp-stop">עצור</button></div>
-    <div class="xp-note">תמונה אחת עד 5 MB · צרף שאלה יחד עם התמונה · הזיהוי עשוי לטעות<br>Enter לשליחה · Shift+Enter לשורה חדשה</div>
+    <div class="xp-input-row"><button id="xp-attach" type="button" aria-label="צרף תמונה" title="צרף תמונת JPG, PNG או WebP עד 5 MB">📎</button><button id="xp-record" type="button" aria-label="הקלט הודעה קולית" title="הקלט הודעה לתמלול">🎙</button><textarea id="xp-input" aria-label="שאלה ל-AI" placeholder="כתוב, הקלט או צרף תמונה..." maxlength="12000"></textarea><button id="xp-send">שלח</button><button id="xp-stop">עצור</button></div>
+    <div class="xp-note">תמונה אחת עד 5 MB · הקלטה עד 2 דקות נשלחת לתמלול ב-Google רק לאחר אישור<br>Enter לשליחה · Shift+Enter לשורה חדשה</div>
   </div>
 </section>
 <script>
@@ -391,8 +393,8 @@
   const OLLAMA_URL='https://ai.expresphone.com';
   const byId=id=>document.getElementById(id);
   const launcher=byId('xp-ai-launcher'),widget=byId('xp-ai-widget'),closeBtn=byId('xp-close'),chat=byId('xp-chat'),input=byId('xp-input'),send=byId('xp-send'),stop=byId('xp-stop'),clear=byId('xp-clear'),model=byId('xp-model'),status=byId('xp-status');
-  const attach=byId('xp-attach'),fileInput=byId('xp-image-file'),attachment=byId('xp-attachment'),preview=byId('xp-image-preview'),removeImage=byId('xp-remove-image');
-  let controller=null,busy=false,pendingImage=null,runId=0,pickId=0,preparing=false;
+  const attach=byId('xp-attach'),record=byId('xp-record'),fileInput=byId('xp-image-file'),attachment=byId('xp-attachment'),preview=byId('xp-image-preview'),removeImage=byId('xp-remove-image');
+  let controller=null,busy=false,pendingImage=null,runId=0,pickId=0,preparing=false,recorder=null,recordStream=null,recordChunks=[],recordTimer=null;
   status.setAttribute('role','status');
   status.setAttribute('aria-live','polite');
   function renderAnswer(el,text){
@@ -430,7 +432,7 @@
     el.appendChild(document.createTextNode(text));chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;
   }
   function setBusy(value){
-    busy=value;send.disabled=value||preparing;model.disabled=value;attach.disabled=value;
+    busy=value;send.disabled=value||preparing||recorder;model.disabled=value||!!recorder;attach.disabled=value||!!recorder;record.disabled=value;
     removeImage.disabled=value;stop.style.display=value?'inline-block':'none';
   }
   function clearImage(){
@@ -438,6 +440,42 @@
   }
   function cancel(){
     ++runId;controller?.abort();controller=null;setBusy(false);status.textContent='נעצר';
+  }
+  function stopVoiceRecording(){
+    if(!recorder)return;
+    clearTimeout(recordTimer);recordTimer=null;
+    record.stop();record=null;
+    recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;
+    record.classList.remove('recording');record.textContent='🎙';record.title='הקלט הודעה לתמלול';
+    send.disabled=false;attach.disabled=false;model.disabled=false;
+  }
+  async function transcribeVoice(blob,mime){
+    if(!blob.size||blob.size>2*1024*1024)throw new Error('ההקלטה גדולה מדי. שלח עד 2 MB.');
+    status.textContent='מתמלל את ההקלטה...';setBusy(true);
+    let handedOff=false;
+    try{
+      const data=new FormData();data.append('consent','yes');data.append('file',blob,'voice.'+(mime.includes('ogg')?'ogg':'webm'));
+      const response=await fetch(OLLAMA_URL+'/api/voice/transcribe-client',{method:'POST',body:data});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||'התמלול לא הצליח.');
+      const text=String(result.text||'').trim();if(!text)throw new Error('לא התקבל תמלול ברור.');
+      input.value=text;status.textContent='התמלול מוכן';setBusy(false);ask();handedOff=true;
+    }finally{if(!handedOff)setBusy(false)}
+  }
+  async function startVoiceRecording(){
+    if(busy||recorder)return;
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){addMessage('assistant','הדפדפן הזה אינו תומך בהקלטה. אפשר להשתמש ב-Chrome או לשלוח הודעה כתובה.');return}
+    if(!confirm('האם לאשר שליחת ההקלטה ל-Google לצורך תמלול ותרגום לעברית? ההקלטה אינה נשמרת.'))return;
+    try{
+      recordStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const supported=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type));
+      recorder=new MediaRecorder(recordStream,supported?{mimeType:supported}:undefined);recordChunks=[];
+      recorder.ondataavailable=event=>{if(event.data.size)recordChunks.push(event.data)};
+      recorder.onerror=()=>addMessage('assistant','לא ניתן להקליט כרגע. נסה שוב.');
+      recorder.onstop=async()=>{const mime=recorder?.mimeType||supported||'audio/webm';const blob=new Blob(recordChunks,{type:mime});try{await transcribeVoice(blob,mime)}catch(error){addMessage('assistant',error.message||'התמלול לא הצליח.');status.textContent='לא הושלם'}finally{setBusy(false)}};
+      recorder.start();record.classList.add('recording');record.textContent='⏹';record.title='עצור ושלח לתמלול';send.disabled=true;attach.disabled=true;model.disabled=true;status.textContent='מקליט... עד 2 דקות';
+      recordTimer=setTimeout(stopVoiceRecording,120000);
+    }catch(error){recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;recorder=null;addMessage('assistant','לא התקבלה הרשאה למיקרופון. אשר אותה בהגדרות הדפדפן ונסה שוב.');}
   }
   async function chooseImage(file){
     if(!file||busy)return;
@@ -511,6 +549,7 @@
   send.onclick=ask;stop.onclick=cancel;
   clear.onclick=()=>{cancel();++pickId;preparing=false;clearImage();chat.replaceChildren();addMessage('assistant','השיחה נוקתה. אפשר לצרף תמונה עם שאלה.');setBusy(false);status.textContent='מוכן'};
   attach.onclick=()=>fileInput.click();
+  record.onclick=()=>recorder?stopVoiceRecording():startVoiceRecording();
   fileInput.onchange=()=>chooseImage(fileInput.files[0]);
   removeImage.onclick=()=>{++pickId;preparing=false;clearImage();setBusy(busy);status.textContent='מוכן'};
   input.addEventListener('paste',event=>{
