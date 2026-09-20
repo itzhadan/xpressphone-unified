@@ -332,7 +332,7 @@
 <style>
   #xp-ai-launcher{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border:1px solid rgba(0,212,255,.35);border-radius:50%;background:linear-gradient(135deg,var(--accent),#7c3aed);color:#020617;font-size:27px;cursor:pointer;box-shadow:0 12px 34px rgba(0,212,255,.28);z-index:9999;transition:transform .18s,filter .18s}
   #xp-ai-launcher:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08)}
-  #xp-ai-widget{position:fixed;right:22px;bottom:96px;width:min(410px,calc(100vw - 24px));height:min(650px,calc(100vh - 130px));background:rgba(9,13,26,.98);border:1px solid var(--border2);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden;display:none;flex-direction:column;z-index:9998;color:var(--text);backdrop-filter:blur(18px)}
+  #xp-ai-widget{position:fixed;right:22px;bottom:96px;width:min(520px,calc(100vw - 32px));height:min(700px,calc(100vh - 120px));background:rgba(9,13,26,.98);border:1px solid var(--border2);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden;display:none;flex-direction:column;z-index:9998;color:var(--text);backdrop-filter:blur(18px)}
   #xp-ai-widget.open{display:flex}
   .xp-head{padding:15px 16px;background:rgba(5,7,15,.96);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px}
   .xp-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#a78bfa);color:#020617;font-weight:900;font-size:16px}
@@ -363,6 +363,69 @@
   #xp-remove-image{margin-inline-start:auto;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surface);color:var(--text);cursor:pointer}
   .xp-msg img{display:block;max-width:100%;max-height:200px;border-radius:8px;margin-bottom:6px}
   @media(max-width:700px){#xp-ai-widget{right:8px;left:8px;bottom:88px;width:auto;height:calc(100vh - 112px);border-radius:18px}#xp-ai-launcher{right:14px;bottom:98px}}
+
+  /* Xpressphone AI — modern UI */
+  #xp-ai-widget{
+    background:linear-gradient(180deg,rgba(8,13,27,.99),rgba(5,9,20,.99));
+    border:1px solid rgba(56,189,248,.24);
+    border-radius:26px;
+    box-shadow:0 28px 90px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.025);
+  }
+  .xp-head{
+    padding:18px 20px;
+    background:linear-gradient(135deg,rgba(15,23,42,.98),rgba(12,18,35,.98));
+  }
+  .xp-logo{
+    width:46px;height:46px;border-radius:15px;
+    box-shadow:0 8px 24px rgba(0,212,255,.20);
+  }
+  .xp-title strong{font-size:17px}
+  .xp-title span{font-size:12px;margin-top:4px}
+  .xp-close{width:38px;height:38px;border-radius:12px}
+
+  .xp-toolbar{padding:11px 14px;gap:10px}
+  .xp-toolbar select,.xp-toolbar button{
+    min-height:38px;border-radius:11px;padding:8px 11px;font-size:13px
+  }
+  .xp-status{font-size:12px}
+
+  #xp-chat{padding:20px;gap:14px}
+  .xp-msg{
+    max-width:82%;padding:13px 15px;border-radius:18px;
+    line-height:1.65;font-size:15px;
+    box-shadow:0 5px 16px rgba(0,0,0,.12)
+  }
+  .xp-bot{border-bottom-right-radius:6px}
+  .xp-user{border-bottom-left-radius:6px}
+
+  .xp-compose{padding:15px 16px 13px}
+  .xp-input-row{gap:9px}
+  #xp-input{
+    min-height:50px;max-height:150px;border-radius:16px;
+    padding:13px 14px;font-size:15px
+  }
+  #xp-send,#xp-stop{
+    min-width:68px;height:50px;border-radius:14px
+  }
+  #xp-attach,#xp-record{
+    height:50px;min-width:50px;border-radius:14px
+  }
+  .xp-note{font-size:11px;line-height:1.5;margin-top:9px}
+
+  @media(max-width:700px){
+    #xp-ai-widget{
+      right:6px;left:6px;bottom:78px;
+      height:calc(100dvh - 92px);
+      border-radius:22px
+    }
+    #xp-chat{padding:14px}
+    .xp-msg{max-width:90%;font-size:14px}
+    .xp-head{padding:13px 14px}
+    .xp-toolbar{padding:8px}
+    .xp-toolbar select{min-width:0}
+    .xp-compose{padding:10px}
+    #xp-send,#xp-stop{min-width:58px}
+  }
 </style>
 
 <button id="xp-ai-launcher" aria-label="פתח צ'אט AI">🤖</button>
@@ -374,9 +437,11 @@
   </div>
   <div class="xp-toolbar">
     <select id="xp-model">
-<option value="auto" selected>אוטומטי · חיפוש + תמונות</option>
-<option value="dicta">DictaLM 12B · ללא אינטרנט</option>
-<option value="qwen">Qwen3.5 4B · תמונות וטקסט</option>
+<option value="auto" selected>✨ אוטומטי · DeepSeek</option>
+<option value="deepseek">⚡ DeepSeek V4 Flash · ענן</option>
+<option value="glm">☁️ GLM 5.3 Flash · ענן</option>
+<option value="dicta">🖥️ DictaLM 12B · מקומי</option>
+<option value="qwen">👁️ Qwen 3.5 4B · תמונות וטקסט</option>
 </select>
     <button id="xp-clear">נקה</button><span class="xp-status" id="xp-status">מוכן</span>
   </div>
@@ -384,6 +449,13 @@
   <div class="xp-compose">
     <div id="xp-attachment" hidden><img id="xp-image-preview" alt="תצוגה מקדימה של התמונה שנבחרה"><span>התמונה מוכנה · ניתוח במודל ראייה גם במצב Dicta</span><button id="xp-remove-image" type="button">הסר</button></div>
     <input id="xp-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <input id="xp-audio-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.webm" hidden>
+    <div id="xp-attach-menu" hidden>
+      <button type="button" data-xp-action="image">🖼️ תמונה</button>
+      <button type="button" data-xp-action="record">🎙️ הקלטה עכשיו</button>
+      <button type="button" data-xp-action="audio">🎧 קובץ קול לתמלול</button>
+      <button type="button" data-xp-action="pdf">📄 PDF</button>
+    </div>
     <div class="xp-input-row"><button id="xp-attach" type="button" aria-label="צרף תמונה" title="צרף תמונת JPG, PNG או WebP עד 5 MB">📎</button><button id="xp-record" type="button" aria-label="הקלט הודעה קולית" title="הקלט הודעה לתמלול">🎙</button><textarea id="xp-input" aria-label="שאלה ל-AI" placeholder="כתוב, הקלט או צרף תמונה..." maxlength="12000"></textarea><button id="xp-send">שלח</button><button id="xp-stop">עצור</button></div>
     <div class="xp-note">תמונה אחת עד 5 MB · הקלטה עד 2 דקות נשלחת לתמלול ב-Google רק לאחר אישור<br>Enter לשליחה · Shift+Enter לשורה חדשה</div>
   </div>
@@ -393,7 +465,7 @@
   const OLLAMA_URL='https://ai.expresphone.com';
   const byId=id=>document.getElementById(id);
   const launcher=byId('xp-ai-launcher'),widget=byId('xp-ai-widget'),closeBtn=byId('xp-close'),chat=byId('xp-chat'),input=byId('xp-input'),send=byId('xp-send'),stop=byId('xp-stop'),clear=byId('xp-clear'),model=byId('xp-model'),status=byId('xp-status');
-  const attach=byId('xp-attach'),record=byId('xp-record'),fileInput=byId('xp-image-file'),attachment=byId('xp-attachment'),preview=byId('xp-image-preview'),removeImage=byId('xp-remove-image');
+  const attach=byId('xp-attach'),record=byId('xp-record'),fileInput=byId('xp-image-file'),audioFile=byId('xp-audio-file'),attachment=byId('xp-attachment'),preview=byId('xp-image-preview'),removeImage=byId('xp-remove-image');
   let controller=null,busy=false,pendingImage=null,runId=0,pickId=0,preparing=false,recorder=null,recordStream=null,recordChunks=[],recordTimer=null;
   status.setAttribute('role','status');
   status.setAttribute('aria-live','polite');
@@ -459,10 +531,24 @@
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||'התמלול לא הצליח.');
       const text=String(result.text||'').trim();if(!text)throw new Error('לא התקבל תמלול ברור.');
-      input.value=text;status.textContent='התמלול מוכן';setBusy(false);ask();handedOff=true;
+      input.value=text;status.textContent='התמלול מוכן · לחץ שלח';setBusy(false);input.focus();handedOff=true;
     }finally{if(!handedOff)setBusy(false)}
   }
-  async function startVoiceRecording(){
+  
+  async function chooseAudioFile(file){
+    if(!file||busy)return;
+    if(!confirm('האם לאשר שליחת קובץ הקול לצורך תמלול ותרגום לעברית?'))return;
+    try{
+      await transcribeVoice(file,file.type||'audio/mpeg');
+    }catch(error){
+      addMessage('assistant',error.message||'תמלול קובץ הקול לא הצליח.');
+      status.textContent='לא הושלם';
+    }finally{
+      audioFile.value='';
+    }
+  }
+
+async function startVoiceRecording(){
     if(busy||recorder)return;
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){addMessage('assistant','הדפדפן הזה אינו תומך בהקלטה. אפשר להשתמש ב-Chrome או לשלוח הודעה כתובה.');return}
     if(!confirm('האם לאשר שליחת ההקלטה ל-Google לצורך תמלול ותרגום לעברית? ההקלטה אינה נשמרת.'))return;
@@ -548,9 +634,27 @@
   closeBtn.onclick=()=>widget.classList.remove('open');
   send.onclick=ask;stop.onclick=cancel;
   clear.onclick=()=>{cancel();++pickId;preparing=false;clearImage();chat.replaceChildren();addMessage('assistant','השיחה נוקתה. אפשר לצרף תמונה עם שאלה.');setBusy(false);status.textContent='מוכן'};
-  attach.onclick=()=>fileInput.click();
+  const attachMenu=byId('xp-attach-menu');
+
+  attach.onclick=()=>{
+    attachMenu.hidden=!attachMenu.hidden;
+  };
+
+  attachMenu.onclick=(event)=>{
+    const button=event.target.closest('[data-xp-action]');
+    if(!button)return;
+    attachMenu.hidden=true;
+
+    const action=button.dataset.xpAction;
+    if(action==='image')fileInput.click();
+    if(action==='record')record.click();
+    if(action==='audio')audioFile.click();
+    if(action==='pdf')document.getElementById('xp-pdf-open')?.click();
+  };
+
   record.onclick=()=>recorder?stopVoiceRecording():startVoiceRecording();
   fileInput.onchange=()=>chooseImage(fileInput.files[0]);
+  audioFile.onchange=()=>chooseAudioFile(audioFile.files[0]);
   removeImage.onclick=()=>{++pickId;preparing=false;clearImage();setBusy(busy);status.textContent='מוכן'};
   input.addEventListener('paste',event=>{
     const item=Array.from(event.clipboardData?.items||[]).find(item=>item.type.startsWith('image/'));
@@ -663,3 +767,43 @@
 <script src="cart-shared.js"></script>
 </body>
 </html>
+<style>
+#xp-attach-menu{
+  position:absolute;
+  bottom:76px;
+  right:14px;
+  z-index:10020;
+  width:230px;
+  padding:8px;
+  background:#101827;
+  border:1px solid rgba(56,189,248,.25);
+  border-radius:16px;
+  box-shadow:0 18px 45px rgba(0,0,0,.55);
+  direction:rtl;
+}
+#xp-attach-menu[hidden]{display:none}
+#xp-attach-menu button{
+  display:block;
+  width:100%;
+  padding:11px 12px;
+  margin:2px 0;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:#fff;
+  text-align:right;
+  font-family:inherit;
+  font-size:14px;
+  cursor:pointer;
+}
+#xp-attach-menu button:hover{
+  background:rgba(56,189,248,.12);
+}
+.xp-compose{position:relative}
+</style>
+<style>
+#xp-record,
+#xp-pdf-open{
+  display:none !important;
+}
+</style>
