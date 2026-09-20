@@ -428,14 +428,36 @@
   }
 </style>
 
+<style>
+  #xp-history{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(8,13,27,.995),rgba(5,9,20,.995))}
+  #xp-history[hidden]{display:none}
+  .xp-h-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border);background:rgba(5,7,15,.96)}
+  .xp-h-head>button{width:38px;height:38px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:18px;cursor:pointer}
+  .xp-h-title strong{display:block;font-size:16px}
+  .xp-h-title span{display:block;color:var(--muted2);font-size:12px;margin-top:3px}
+  .xp-h-new{padding:12px 14px}
+  #xp-new-conv{width:100%;height:44px;border:0;border-radius:13px;background:var(--accent);color:#000;font-weight:800;font-size:14px;cursor:pointer}
+  #xp-h-list{flex:1;overflow-y:auto;padding:4px 14px 14px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
+  .xp-h-row{display:flex;gap:8px;align-items:stretch}
+  .xp-h-open{flex:1;min-width:0;text-align:right;padding:11px 13px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer}
+  .xp-h-row.active .xp-h-open{border-color:rgba(0,212,255,.5);background:rgba(0,212,255,.08)}
+  .xp-h-open strong{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .xp-h-open span{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+  .xp-h-del{width:42px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer}
+  .xp-h-del:hover{border-color:#fb7185}
+  .xp-h-empty{color:var(--muted2);text-align:center;padding:30px 10px;font-size:14px;line-height:1.6}
+  #xp-history-open{font-size:15px}
+</style>
+
 <button id="xp-ai-launcher" aria-label="פתח צ'אט AI">🤖</button>
 <section id="xp-ai-widget" aria-label="Xpressphone AI">
   <div class="xp-head">
     <div class="xp-logo">AI</div>
-    <div class="xp-title"><strong>Xpressphone AI</strong><span>עוזר חכם · מעבדת סלולר</span></div>
+    <div class="xp-title"><strong>Xpressphone AI</strong><span id="xp-user-label">עוזר חכם · מעבדת סלולר</span></div>
     <button class="xp-close" id="xp-close" aria-label="סגור">×</button>
   </div>
   <div class="xp-toolbar">
+    <button id="xp-history-open" type="button" title="השיחות שלי" aria-label="השיחות שלי">💬</button>
     <select id="xp-model">
 <option value="auto" selected>✨ אוטומטי · DeepSeek</option>
 <option value="deepseek">⚡ DeepSeek V4 Flash · ענן</option>
@@ -443,7 +465,7 @@
 <option value="dicta">🖥️ DictaLM 12B · מקומי</option>
 <option value="qwen">👁️ Qwen 3.5 4B · תמונות וטקסט</option>
 </select>
-    <button id="xp-clear">נקה</button><span class="xp-status" id="xp-status">מוכן</span>
+    <button id="xp-clear" type="button" title="שיחה חדשה">＋ חדשה</button><span class="xp-status" id="xp-status">מוכן</span>
   </div>
   <div id="xp-chat"><div class="xp-msg xp-bot">שלום 👋 אני העוזר החכם של Xpressphone. איך אפשר לעזור?</div></div>
   <div class="xp-compose">
@@ -459,6 +481,15 @@
     <div class="xp-input-row"><button id="xp-attach" type="button" aria-label="צרף תמונה" title="צרף תמונת JPG, PNG או WebP עד 5 MB">📎</button><button id="xp-record" type="button" aria-label="הקלט הודעה קולית" title="הקלט הודעה לתמלול">🎙</button><textarea id="xp-input" aria-label="שאלה ל-AI" placeholder="כתוב, הקלט או צרף תמונה..." maxlength="12000"></textarea><button id="xp-send">שלח</button><button id="xp-stop">עצור</button></div>
     <div class="xp-note">תמונה אחת עד 5 MB · הקלטה עד 2 דקות נשלחת לתמלול ב-Google רק לאחר אישור<br>Enter לשליחה · Shift+Enter לשורה חדשה</div>
   </div>
+
+  <div id="xp-history" hidden>
+    <div class="xp-h-head">
+      <button id="xp-history-close" type="button" aria-label="חזרה לשיחה">→</button>
+      <div class="xp-h-title"><strong>השיחות שלי</strong><span id="xp-h-user"></span></div>
+    </div>
+    <div class="xp-h-new"><button id="xp-new-conv" type="button">＋ שיחה חדשה</button></div>
+    <div id="xp-h-list" role="list"></div>
+  </div>
 </section>
 <script>
 (() => {
@@ -467,6 +498,105 @@
   const launcher=byId('xp-ai-launcher'),widget=byId('xp-ai-widget'),closeBtn=byId('xp-close'),chat=byId('xp-chat'),input=byId('xp-input'),send=byId('xp-send'),stop=byId('xp-stop'),clear=byId('xp-clear'),model=byId('xp-model'),status=byId('xp-status');
   const attach=byId('xp-attach'),record=byId('xp-record'),fileInput=byId('xp-image-file'),audioFile=byId('xp-audio-file'),attachment=byId('xp-attachment'),preview=byId('xp-image-preview'),removeImage=byId('xp-remove-image');
   let controller=null,busy=false,pendingImage=null,runId=0,pickId=0,preparing=false,recorder=null,recordStream=null,recordChunks=[],recordTimer=null;
+  const HISTORY_BASE='https://arnonidan.pythonanywhere.com';
+  function getVisitorId(){
+    const fresh=()=>{
+      if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+      const bytes=new Uint8Array(16);(window.crypto||{getRandomValues:a=>a.map(()=>Math.floor(Math.random()*256))}).getRandomValues(bytes);
+      return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+    };
+    try{
+      let id=localStorage.getItem('xp_visitor_id');
+      if(!id||!/^[A-Za-z0-9_-]{16,64}$/.test(id)){id=fresh();localStorage.setItem('xp_visitor_id',id)}
+      return id;
+    }catch(_){return window.__xpVisitorId||(window.__xpVisitorId=fresh())}
+  }
+  const VISITOR_ID=getVisitorId();
+  const GREETING='שיחה חדשה 👋 איך אפשר לעזור?';
+  const historyPanel=byId('xp-history'),historyList=byId('xp-h-list'),historyOpen=byId('xp-history-open'),historyClose=byId('xp-history-close'),newConv=byId('xp-new-conv'),userLabel=byId('xp-user-label'),hUser=byId('xp-h-user');
+  const defaultSubtitle=userLabel.textContent;
+  let conversationId=null,convMessages=[],saveQueue=Promise.resolve(),meLoaded=false;
+  async function apiJson(path,options){
+    const headers={'Content-Type':'application/json'};
+    if(VISITOR_ID)headers['X-Visitor-Id']=VISITOR_ID;
+    const res=await fetch(HISTORY_BASE+path,Object.assign({credentials:VISITOR_ID?'omit':'same-origin',headers:headers},options||{}));
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||data.ok===false)throw new Error(data.error||'שגיאה בשמירת השיחה');
+    return data;
+  }
+  function setUser(data){
+    if(!data||data.ok===false)return;
+    if(data.kind==='user'){
+      const name=data.display_name||data.username;
+      userLabel.textContent='מחובר: '+name;hUser.textContent=name;
+    }else{
+      userLabel.textContent=defaultSubtitle;hUser.textContent='השיחות נשמרות בדפדפן הזה';
+    }
+  }
+  function loadMe(){
+    if(meLoaded)return;meLoaded=true;
+    apiJson('/api/ai/me').then(setUser).catch(()=>{meLoaded=false});
+  }
+  async function ensureConversation(){
+    if(conversationId)return conversationId;
+    try{
+      const data=await apiJson('/api/ai/conversations',{method:'POST',body:JSON.stringify({model:model.value})});
+      conversationId=data.id;return conversationId;
+    }catch(_){return null}
+  }
+  function saveMessage(role,content,hasImage){
+    const id=conversationId;
+    if(!id||!content)return;
+    saveQueue=saveQueue.then(()=>apiJson('/api/ai/conversations/'+id+'/messages',{method:'POST',body:JSON.stringify({role:role,content:content,has_image:hasImage?1:0})})).catch(()=>{});
+  }
+  function startNewConversation(){
+    cancel();++pickId;preparing=false;clearImage();
+    conversationId=null;convMessages=[];saveQueue=Promise.resolve();
+    chat.replaceChildren();addMessage('assistant',GREETING);setBusy(false);status.textContent='מוכן';
+  }
+  function historyNote(text){
+    const el=document.createElement('div');el.className='xp-h-empty';el.textContent=text;return el;
+  }
+  async function loadHistory(){
+    historyList.replaceChildren(historyNote('טוען שיחות...'));
+    try{
+      const data=await apiJson('/api/ai/conversations');
+      setUser(data);
+      historyList.replaceChildren();
+      if(!data.conversations.length){historyList.appendChild(historyNote('עדיין אין שיחות קודמות.\nהשיחה הנוכחית תישמר אוטומטית אחרי ההודעה הראשונה.'));return}
+      data.conversations.forEach(c=>{
+        const row=document.createElement('div');row.className='xp-h-row'+(c.id===conversationId?' active':'');row.setAttribute('role','listitem');
+        const open=document.createElement('button');open.type='button';open.className='xp-h-open';
+        const title=document.createElement('strong');title.textContent=c.title||'שיחה ללא כותרת';
+        const when=document.createElement('span');when.textContent=c.when||'';
+        open.append(title,when);open.onclick=()=>openConversation(c.id);
+        const del=document.createElement('button');del.type='button';del.className='xp-h-del';del.textContent='🗑';del.title='מחק שיחה';del.setAttribute('aria-label','מחק שיחה');
+        del.onclick=async()=>{
+          if(!confirm('למחוק את השיחה?'))return;
+          try{await apiJson('/api/ai/conversations/'+c.id,{method:'DELETE'});if(c.id===conversationId)startNewConversation();loadHistory()}
+          catch(_){status.textContent='המחיקה נכשלה'}
+        };
+        row.append(open,del);historyList.appendChild(row);
+      });
+    }catch(error){
+      historyList.replaceChildren(historyNote('לא ניתן לטעון שיחות כרגע. נסה שוב בעוד רגע.'));
+    }
+  }
+  async function openConversation(id){
+    cancel();++pickId;preparing=false;clearImage();status.textContent='טוען שיחה...';
+    try{
+      const data=await apiJson('/api/ai/conversations/'+id);
+      conversationId=data.conversation.id;convMessages=[];saveQueue=Promise.resolve();
+      chat.replaceChildren();
+      data.messages.forEach(m=>{
+        const isUser=m.role==='user';
+        const el=addMessage(isUser?'user':'assistant',(m.has_image?'🖼️ ':'')+m.content);
+        if(!isUser)renderAnswer(el,m.content);
+        convMessages.push({role:m.role,content:m.content});
+      });
+      historyPanel.hidden=true;chat.scrollTop=chat.scrollHeight;status.textContent='מוכן';input.focus();
+    }catch(error){status.textContent='טעינת השיחה נכשלה'}
+  }
   status.setAttribute('role','status');
   status.setAttribute('aria-live','polite');
   function renderAnswer(el,text){
@@ -516,7 +646,7 @@
   function stopVoiceRecording(){
     if(!recorder)return;
     clearTimeout(recordTimer);recordTimer=null;
-    record.stop();record=null;
+    recorder.stop();recorder=null;
     recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;
     record.classList.remove('recording');record.textContent='🎙';record.title='הקלט הודעה לתמלול';
     send.disabled=false;attach.disabled=false;model.disabled=false;
@@ -555,10 +685,10 @@ async function startVoiceRecording(){
     try{
       recordStream=await navigator.mediaDevices.getUserMedia({audio:true});
       const supported=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type));
-      recorder=new MediaRecorder(recordStream,supported?{mimeType:supported}:undefined);recordChunks=[];
+      const rec=recorder=new MediaRecorder(recordStream,supported?{mimeType:supported}:undefined);recordChunks=[];
       recorder.ondataavailable=event=>{if(event.data.size)recordChunks.push(event.data)};
       recorder.onerror=()=>addMessage('assistant','לא ניתן להקליט כרגע. נסה שוב.');
-      recorder.onstop=async()=>{const mime=recorder?.mimeType||supported||'audio/webm';const blob=new Blob(recordChunks,{type:mime});try{await transcribeVoice(blob,mime)}catch(error){addMessage('assistant',error.message||'התמלול לא הצליח.');status.textContent='לא הושלם'}finally{setBusy(false)}};
+      recorder.onstop=async()=>{const mime=rec.mimeType||supported||'audio/webm';const blob=new Blob(recordChunks,{type:mime});try{await transcribeVoice(blob,mime)}catch(error){addMessage('assistant',error.message||'התמלול לא הצליח.');status.textContent='לא הושלם'}finally{setBusy(false)}};
       recorder.start();record.classList.add('recording');record.textContent='⏹';record.title='עצור ושלח לתמלול';send.disabled=true;attach.disabled=true;model.disabled=true;status.textContent='מקליט... עד 2 דקות';
       recordTimer=setTimeout(stopVoiceRecording,120000);
     }catch(error){recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;recorder=null;addMessage('assistant','לא התקבלה הרשאה למיקרופון. אשר אותה בהגדרות הדפדפן ונסה שוב.');}
@@ -601,8 +731,15 @@ async function startVoiceRecording(){
     const activeController=new AbortController();controller=activeController;
     let full='';
     try{
+      await ensureConversation();
+      if(current!==runId)return;
+      const shownText=text||'מה רואים בתמונה?';
+      const contextForModel=convMessages.slice(-12).map(m=>({role:m.role,content:m.content.slice(0,4000)}));
+      saveMessage('user',shownText,!!picture);convMessages.push({role:'user',content:shownText});
       const payload={message:text||(picture?'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.':''),model:model.value};
       if(picture)payload.images=[picture.split(',')[1]];
+      if(conversationId)payload.conversation_id=conversationId;
+      if(contextForModel.length)payload.history=contextForModel;
       const res=await fetch(OLLAMA_URL+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},signal:activeController.signal,body:JSON.stringify(payload)});
       if(current!==runId)return;
       if(!res.ok){
@@ -619,6 +756,7 @@ async function startVoiceRecording(){
         answer.textContent=full;answer.classList.remove('xp-thinking');chat.scrollTop=chat.scrollHeight;
       }
       full+=decoder.decode();renderAnswer(answer,full||'לא התקבלה תשובה.');status.textContent='מוכן';
+      if(full.trim()){saveMessage('assistant',full.trim());convMessages.push({role:'assistant',content:full.trim()})}
     }catch(error){
       if(current!==runId){
         if(answer.isConnected)answer.textContent=(full||'')+'\n[נעצר]';
@@ -630,10 +768,13 @@ async function startVoiceRecording(){
       if(current===runId){controller=null;setBusy(false);input.focus()}
     }
   }
-  launcher.onclick=()=>{widget.classList.toggle('open');if(widget.classList.contains('open'))input.focus()};
+  launcher.onclick=()=>{widget.classList.toggle('open');if(widget.classList.contains('open')){input.focus();loadMe()}};
   closeBtn.onclick=()=>widget.classList.remove('open');
   send.onclick=ask;stop.onclick=cancel;
-  clear.onclick=()=>{cancel();++pickId;preparing=false;clearImage();chat.replaceChildren();addMessage('assistant','השיחה נוקתה. אפשר לצרף תמונה עם שאלה.');setBusy(false);status.textContent='מוכן'};
+  clear.onclick=startNewConversation;
+  historyOpen.onclick=()=>{historyPanel.hidden=false;loadHistory()};
+  historyClose.onclick=()=>{historyPanel.hidden=true};
+  newConv.onclick=()=>{startNewConversation();historyPanel.hidden=true;input.focus()};
   const attachMenu=byId('xp-attach-menu');
 
   attach.onclick=()=>{
@@ -770,7 +911,7 @@ async function startVoiceRecording(){
 <style>
 #xp-attach-menu{
   position:absolute;
-  bottom:76px;
+  bottom:calc(100% - 2px);
   right:14px;
   z-index:10020;
   width:230px;
@@ -802,7 +943,7 @@ async function startVoiceRecording(){
 .xp-compose{position:relative}
 </style>
 <style>
-#xp-record,
+#xp-record:not(.recording),
 #xp-pdf-open{
   display:none !important;
 }
