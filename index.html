@@ -649,11 +649,12 @@
     ++runId;++voiceRunId;controller?.abort();controller=null;setBusy(false);status.textContent='נעצר';
   }
   // ===== Voice: live recording and audio files, up to 20 minutes, always transcribed to Hebrew =====
-  // The transcription service accepts about 2 MB / 2 minutes per request, so long audio is cut into
-  // pieces (live recording: a new recording every 90 s; files: decoded in the browser and cut into WAV pieces).
-  const VOICE_MAX_SECONDS=1200,VOICE_SEGMENT_MS=90000,VOICE_CHUNK_BYTES=1800000,VOICE_FILE_LIMIT=40*1024*1024,LONG_TEXT_LIMIT=11000;
-  let recording=false,recStopRequested=false,recStartedAt=0,recTicker=null,segTimer=null,segIndex=0,segResults=[],recSupported='',voiceRunId=0;
+  // Short audio (up to ~100 s) is transcribed in one request. Longer audio is uploaded once as a job: the server
+  // splits it, transcribes it piece by piece, and the page polls for the result.
+  const VOICE_MAX_SECONDS=1200,VOICE_FILE_LIMIT=48*1024*1024,LONG_TEXT_LIMIT=11000;
+  let recording=false,recStartedAt=0,recTicker=null,recAutoStop=null,recChunks=[],recMime='',voiceRunId=0;
   const fmtTime=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function chipButton(label,handler){
     const button=document.createElement('button');button.type='button';button.className='xp-chip';button.textContent=label;button.onclick=handler;return button;
   }
@@ -661,20 +662,46 @@
     record.classList.toggle('recording',on);record.textContent=on?'⏹':'🎙';record.title=on?'עצור ושלח לתמלול':'הקלט הודעה לתמלול (עד 20 דקות)';
     send.disabled=on||busy||preparing;attach.disabled=on||busy;model.disabled=on||busy;
   }
-  async function transcribeBlob(blob,filename){
-    let lastError=null;
-    for(let attempt=0;attempt<2;attempt++){
-      try{
-        const data=new FormData();data.append('consent','yes');data.append('file',blob,filename);
-        const response=await fetch(OLLAMA_URL+'/api/voice/transcribe-client',{method:'POST',body:data});
-        const result=await response.json().catch(()=>({}));
-        if(!response.ok)throw new Error(result.error||'התמלול לא הצליח.');
-        return String(result.text||'').trim();
-      }catch(error){lastError=error;if(/ברור/.test(error&&error.message||''))break}   // silence is not worth retrying
-    }
-    throw lastError;
+  async function transcribeSync(blob,filename){
+    const data=new FormData();data.append('consent','yes');data.append('file',blob,filename);
+    const response=await fetch(OLLAMA_URL+'/api/voice/transcribe-client',{method:'POST',body:data});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||'התמלול לא הצליח.');
+    const text=String(result.text||'').trim();if(!text)throw new Error('לא התקבל תמלול ברור.');
+    return text;
   }
-  const wrapResult=promise=>promise.then(text=>({ok:true,text}),error=>({ok:false,error}));
+  async function transcribeLong(blob,filename,run){
+    const data=new FormData();data.append('consent','yes');data.append('file',blob,filename);
+    status.textContent='מעלה את ההקלטה...';
+    const created=await fetch(OLLAMA_URL+'/api/voice/jobs',{method:'POST',body:data});
+    const started=await created.json().catch(()=>({}));
+    if(!created.ok)throw new Error(started.error||'התמלול לא התחיל.');
+    let misses=0;
+    for(;;){
+      await pause(3000);
+      if(run!==voiceRunId)return null;
+      let info;
+      try{
+        const poll=await fetch(OLLAMA_URL+'/api/voice/jobs/'+started.job_id,{cache:'no-store'});
+        info=await poll.json().catch(()=>({}));
+        if(!poll.ok)throw new Error(info.error||'שגיאה בבדיקת התמלול.');
+        misses=0;
+      }catch(error){
+        if(/נמצאה|פגה/.test(error.message)||++misses>=5)throw error;
+        continue;
+      }
+      if(info.status==='done')return info;
+      if(info.status==='error')throw new Error(info.error||'התמלול נכשל.');
+      status.textContent=info.total?'מתמלל '+info.done+' מתוך '+info.total+'...':(info.status==='queued'?'ממתין בתור...':'מכין את ההקלטה...');
+    }
+  }
+  // seconds: length when known (live recording), otherwise null (a file)
+  async function transcribeAudio(blob,filename,seconds,run){
+    const small=seconds==null?blob.size<=700000:(seconds<=100&&blob.size<=1800000);
+    if(small){status.textContent='מתמלל את ההקלטה...';return {text:await transcribeSync(blob,filename),failed:0}}
+    const info=await transcribeLong(blob,filename,run);
+    return info?{text:String(info.text||'').trim(),failed:info.failed||0}:null;
+  }
   function showLongTranscript(text){
     const words=text.split(/\s+/).filter(Boolean).length;
     const element=addMessage('assistant','📝 התמלול מוכן ('+words+' מילים). הוא ארוך מכדי להיכנס לשורת ההודעה:\n\n'+text);
@@ -687,116 +714,43 @@
     });
     row.append(copy,download);element.appendChild(row);chat.scrollTop=chat.scrollHeight;
   }
-  function deliverTranscript(results){
-    const texts=[];let failed=0;
-    results.forEach((result,index)=>{
-      if(result.ok){if(result.text)texts.push(result.text);return}
-      if(/ברור/.test(result.error&&result.error.message||''))return;   // a silent piece is not a failure
-      failed++;texts.push('[קטע '+(index+1)+' לא תומלל]');
-    });
-    const text=texts.join(' ').replace(/[ \t]+/g,' ').trim();
-    if(!text||texts.every(part=>/^\[קטע \d+ לא תומלל\]$/.test(part)))throw new Error('לא התקבל תמלול ברור.');
+  function deliverTranscript(result){
+    const text=result.text.replace(/[ \t]+/g,' ').trim();
+    if(!text)throw new Error('לא התקבל תמלול ברור.');
     if(text.length<=LONG_TEXT_LIMIT){input.value=text;status.textContent='התמלול מוכן · לחץ שלח';input.focus()}
     else{showLongTranscript(text);status.textContent='התמלול מוכן'}
-    if(failed)addMessage('assistant','שים לב: '+failed+' קטעים לא תומללו (מסומנים בתמלול). אפשר לנסות שוב את החלקים האלה.');
-  }
-  async function transcribeParts(parts,run){
-    const results=[];
-    for(let i=0;i<parts.length;i++){
-      if(run!==voiceRunId)return;
-      status.textContent=parts.length>1?'מתמלל חלק '+(i+1)+' מתוך '+parts.length+'...':'מתמלל את ההקלטה...';
-      results.push(await wrapResult(transcribeBlob(parts[i].blob,parts[i].name)));
-    }
-    if(run!==voiceRunId)return;
-    deliverTranscript(results);
-  }
-  function resampleTo16k(samples,rate){
-    if(rate===16000)return samples;
-    const ratio=rate/16000,length=Math.floor(samples.length/ratio),out=new Float32Array(length);
-    for(let i=0;i<length;i++){
-      const position=i*ratio,index=Math.floor(position),next=Math.min(index+1,samples.length-1),fraction=position-index;
-      out[i]=samples[index]*(1-fraction)+samples[next]*fraction;
-    }
-    return out;
-  }
-  function encodeWav(samples,rate){
-    const buffer=new ArrayBuffer(44+samples.length*2),view=new DataView(buffer);
-    const write=(offset,text)=>{for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i))};
-    write(0,'RIFF');view.setUint32(4,36+samples.length*2,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);
-    view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);
-    view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,samples.length*2,true);
-    for(let i=0;i<samples.length;i++){const value=Math.max(-1,Math.min(1,samples[i]));view.setInt16(44+i*2,value<0?value*0x8000:value*0x7fff,true)}
-    return new Blob([buffer],{type:'audio/wav'});
-  }
-  async function splitAudioFile(file){
-    const Context=window.AudioContext||window.webkitAudioContext;
-    if(!Context)throw new Error('הדפדפן אינו תומך בעיבוד קובץ ארוך. נסה Chrome, או קובץ עד 1.8 MB.');
-    let context;try{context=new Context({sampleRate:16000})}catch(_){context=new Context()}
-    let decoded;
-    try{decoded=await context.decodeAudioData(await file.arrayBuffer())}
-    catch(_){throw new Error('לא הצלחתי לקרוא את קובץ הקול. נסה MP3, M4A או WAV.')}
-    finally{try{await context.close()}catch(_){}}
-    if(decoded.duration>VOICE_MAX_SECONDS+5)throw new Error('הקובץ ארוך מדי ('+Math.round(decoded.duration/60)+' דקות). המקסימום הוא 20 דקות.');
-    const mono=new Float32Array(decoded.length),channels=decoded.numberOfChannels;
-    for(let c=0;c<channels;c++){const data=decoded.getChannelData(c);for(let i=0;i<mono.length;i++)mono[i]+=data[i]/channels}
-    const samples=resampleTo16k(mono,decoded.sampleRate),perPart=Math.min(16000*60,Math.floor((VOICE_CHUNK_BYTES-44)/2)),parts=[];
-    for(let start=0;start<samples.length;start+=perPart){
-      const piece=samples.subarray(start,Math.min(start+perPart,samples.length));
-      if(piece.length>=1600)parts.push({blob:encodeWav(piece,16000),name:'voice.wav'});
-    }
-    if(!parts.length)throw new Error('לא נמצא קול בקובץ.');
-    return parts;
+    if(result.failed)addMessage('assistant','שים לב: '+result.failed+' קטעים לא תומללו (מסומנים בתמלול).');
   }
   async function chooseAudioFile(file){
     if(!file||busy||recording)return;
-    if(file.size>VOICE_FILE_LIMIT){addMessage('assistant','קובץ הקול גדול מדי. שלח קובץ עד 40 MB (ועד 20 דקות).');audioFile.value='';return}
+    if(file.size>VOICE_FILE_LIMIT){addMessage('assistant','קובץ הקול גדול מדי. שלח קובץ עד 48 MB (ועד 20 דקות).');audioFile.value='';return}
     if(!confirm('האם לאשר שליחת קובץ הקול (עד 20 דקות) לצורך תמלול ותרגום לעברית? הקובץ אינו נשמר.')){audioFile.value='';return}
     const run=++voiceRunId;setBusy(true);
     try{
-      let parts;
-      if(file.size<=VOICE_CHUNK_BYTES)parts=[{blob:file,name:'voice.'+((file.type||'').includes('ogg')?'ogg':'webm')}];
-      else{status.textContent='מכין את הקובץ לתמלול...';parts=await splitAudioFile(file)}
-      await transcribeParts(parts,run);
+      const result=await transcribeAudio(file,'voice.'+((file.type||'').includes('ogg')?'ogg':'webm'),null,run);
+      if(result&&run===voiceRunId)deliverTranscript(result);
     }catch(error){
       addMessage('assistant',error.message||'תמלול קובץ הקול לא הצליח.');status.textContent='לא הושלם';
     }finally{audioFile.value='';if(run===voiceRunId)setBusy(false)}
   }
   function updateRecordingStatus(){
     if(!recording)return;
-    const seconds=(Date.now()-recStartedAt)/1000;
-    status.textContent='מקליט... '+fmtTime(seconds)+' מתוך 20:00';
-  }
-  function startSegment(){
-    const index=segIndex++,chunks=[];
-    const rec=new MediaRecorder(recordStream,recSupported?{mimeType:recSupported}:undefined);
-    rec.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data)};
-    rec.onerror=()=>addMessage('assistant','לא ניתן להקליט כרגע. נסה שוב.');
-    rec.onstop=()=>{
-      const mime=rec.mimeType||recSupported||'audio/webm',blob=new Blob(chunks,{type:mime});
-      // Each finished piece starts transcribing at once while the next one is recorded.
-      if(blob.size>1000)segResults[index]=wrapResult(transcribeBlob(blob,'voice.'+(mime.includes('ogg')?'ogg':'webm')));
-      const elapsed=(Date.now()-recStartedAt)/1000;
-      if(!recStopRequested&&elapsed<VOICE_MAX_SECONDS-1)startSegment();else finishRecording();
-    };
-    recorder=rec;rec.start();
-    clearTimeout(segTimer);
-    const remaining=VOICE_MAX_SECONDS*1000-(Date.now()-recStartedAt);
-    segTimer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},Math.max(500,Math.min(VOICE_SEGMENT_MS,remaining)));
+    status.textContent='מקליט... '+fmtTime((Date.now()-recStartedAt)/1000)+' מתוך 20:00';
   }
   function stopVoiceRecording(){
     if(!recording)return;
-    recStopRequested=true;clearTimeout(segTimer);
+    clearTimeout(recAutoStop);recAutoStop=null;
     if(recorder&&recorder.state==='recording')recorder.stop();
   }
   async function finishRecording(){
-    clearInterval(recTicker);recTicker=null;clearTimeout(segTimer);segTimer=null;
+    clearInterval(recTicker);recTicker=null;clearTimeout(recAutoStop);recAutoStop=null;
+    const seconds=(Date.now()-recStartedAt)/1000,blob=new Blob(recChunks,{type:recMime||'audio/webm'});recChunks=[];
     recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;recorder=null;recording=false;setRecordingUi(false);
-    const pending=segResults.filter(Boolean);segResults=[];
-    if(!pending.length){status.textContent='לא נקלט קול';return}
-    const run=++voiceRunId;setBusy(true);status.textContent='מסיים תמלול...';
+    if(blob.size<1000){status.textContent='לא נקלט קול';return}
+    const run=++voiceRunId;setBusy(true);
     try{
-      const results=await Promise.all(pending);
-      if(run===voiceRunId)deliverTranscript(results);
+      const result=await transcribeAudio(blob,'voice.'+(recMime.includes('ogg')?'ogg':'webm'),seconds,run);
+      if(result&&run===voiceRunId)deliverTranscript(result);
     }catch(error){addMessage('assistant',error.message||'התמלול לא הצליח.');status.textContent='לא הושלם'}
     finally{if(run===voiceRunId)setBusy(false)}
   }
@@ -806,10 +760,14 @@
     if(!confirm('האם לאשר שליחת ההקלטה (עד 20 דקות) ל-Google לצורך תמלול ותרגום לעברית? ההקלטה אינה נשמרת.'))return;
     try{
       recordStream=await navigator.mediaDevices.getUserMedia({audio:true});
-      recSupported=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type))||'';
-      recording=true;recStopRequested=false;recStartedAt=Date.now();segIndex=0;segResults=[];
+      recMime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type))||'';
+      const rec=new MediaRecorder(recordStream,recMime?{mimeType:recMime}:undefined);recChunks=[];
+      rec.ondataavailable=event=>{if(event.data&&event.data.size)recChunks.push(event.data)};
+      rec.onerror=()=>addMessage('assistant','לא ניתן להקליט כרגע. נסה שוב.');
+      rec.onstop=finishRecording;
+      recorder=rec;recording=true;recStartedAt=Date.now();rec.start(1000);
       setRecordingUi(true);recTicker=setInterval(updateRecordingStatus,500);updateRecordingStatus();
-      startSegment();
+      recAutoStop=setTimeout(stopVoiceRecording,VOICE_MAX_SECONDS*1000);
     }catch(error){
       recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;recorder=null;recording=false;clearInterval(recTicker);setRecordingUi(false);
       addMessage('assistant','לא התקבלה הרשאה למיקרופון. אשר אותה בהגדרות הדפדפן ונסה שוב.');
