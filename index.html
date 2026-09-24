@@ -846,13 +846,27 @@
       if(run!==voiceRunId)return;
       if(!prep.has_audio||!prep.audio){transcriptNote='בסרטון אין פס קול.'}
       else{
+        const audioBlob=base64ToBlob(prep.audio,prep.audio_mime||'audio/ogg'),audioName=prep.audio_name||'audio.ogg';
+        let firstError='';
         try{
-          const result=await transcribeAudio(base64ToBlob(prep.audio,prep.audio_mime||'audio/mpeg'),prep.audio_name||'audio.mp3',prep.seconds||null,run);
+          const result=await transcribeAudio(audioBlob,audioName,prep.seconds||null,run);
           if(!result||run!==voiceRunId)return;
           transcript=String(result.text||'').trim();failed=result.failed||0;
-          if(!transcript)transcriptNote='לא נשמע בסרטון דיבור ברור.';
-        }catch(error){
-          transcriptNote=/ברור/.test(error.message||'')?'לא נשמע בסרטון דיבור ברור.':'התמלול לא הצליח ('+(error.message||'שגיאה')+').';
+        }catch(error){firstError=error.message||''}
+        if(!transcript){
+          // backup: the app server transcribes it itself (like WhatsApp voice messages)
+          status.textContent='מנסה תמלול בדרך נוספת...';
+          try{
+            const data=new FormData();data.append('file',audioBlob,audioName);
+            const response=await fetch(HISTORY_BASE+'/api/ai/transcribe_media',{method:'POST',body:data,headers:mediaHeaders(false),credentials:mediaCred()});
+            const result=await response.json().catch(()=>({}));
+            if(run!==voiceRunId)return;
+            if(!response.ok||result.ok!==true)throw new Error(result.error||'התמלול לא הצליח.');
+            transcript=String(result.text||'').trim();failed=0;
+          }catch(error){
+            transcriptNote=/ברור/.test(firstError+' '+(error.message||''))?'לא נשמע בסרטון דיבור ברור.':'התמלול לא הצליח ('+(error.message||'שגיאה')+').';
+          }
+          if(!transcript&&!transcriptNote)transcriptNote='לא נשמע בסרטון דיבור ברור.';
         }
       }
     }catch(error){
