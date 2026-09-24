@@ -477,10 +477,14 @@
     <div id="xp-attachment" hidden><img id="xp-image-preview" alt="תצוגה מקדימה של התמונה שנבחרה"><span>התמונה מוכנה · ניתוח במודל ראייה גם במצב Dicta</span><button id="xp-remove-image" type="button">הסר</button></div>
     <input id="xp-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
   <input id="xp-audio-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.webm" hidden>
+  <input id="xp-video-file" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.3gp" hidden>
     <div id="xp-attach-menu" hidden>
       <button type="button" data-xp-action="image">🖼️ תמונה</button>
       <button type="button" data-xp-action="record">🎙️ הקלטה עכשיו</button>
       <button type="button" data-xp-action="audio">🎧 קובץ קול לתמלול</button>
+      <button type="button" data-xp-action="video_transcribe">🎬 תמלול וידאו</button>
+      <button type="button" data-xp-action="video">🎥 שלח וידאו (תמלול + הסבר)</button>
+      <button type="button" data-xp-action="speak">🗣️ דבר בעברית ← קול בשפה אחרת</button>
       <button type="button" data-xp-action="pdf">📄 PDF</button>
     </div>
     <div class="xp-input-row"><button id="xp-attach" type="button" aria-label="צרף תמונה" title="צרף תמונת JPG, PNG או WebP עד 5 MB">📎</button><button id="xp-record" type="button" aria-label="הקלט הודעה קולית" title="הקלט הודעה לתמלול (עד 20 דקות)">🎙</button><textarea id="xp-input" aria-label="שאלה ל-AI" placeholder="כתוב, הקלט או צרף תמונה..." maxlength="12000"></textarea><button id="xp-send">שלח</button><button id="xp-stop">עצור</button></div>
@@ -555,7 +559,7 @@
     saveQueue=saveQueue.then(()=>apiJson('/api/ai/conversations/'+id+'/messages',{method:'POST',body:JSON.stringify({role:role,content:content,has_image:hasImage?1:0})})).catch(()=>{});
   }
   function startNewConversation(){
-    cancel();++pickId;preparing=false;clearImage();
+    cancel();++pickId;preparing=false;clearImage();endSpeak();speakMode=false;
     conversationId=null;convMessages=[];saveQueue=Promise.resolve();
     chat.replaceChildren();addIntro(GREETING_NEW);setBusy(false);status.textContent='מוכן';
   }
@@ -643,7 +647,7 @@
     removeImage.disabled=value;stop.style.display=value?'inline-block':'none';
   }
   function clearImage(){
-    pendingImage=null;attachment.hidden=true;preview.removeAttribute('src');fileInput.value='';
+    pendingImage=null;pendingVideo=null;attachment.hidden=true;preview.removeAttribute('src');fileInput.value='';
   }
   function cancel(){
     ++runId;++voiceRunId;controller?.abort();controller=null;setBusy(false);status.textContent='נעצר';
@@ -735,7 +739,7 @@
   }
   function updateRecordingStatus(){
     if(!recording)return;
-    status.textContent='מקליט... '+fmtTime((Date.now()-recStartedAt)/1000)+' מתוך 20:00';
+    status.textContent='מקליט... '+fmtTime((Date.now()-recStartedAt)/1000)+' מתוך '+(speakMode?'3:00':'20:00');
   }
   function stopVoiceRecording(){
     if(!recording)return;
@@ -743,6 +747,7 @@
     if(recorder&&recorder.state==='recording')recorder.stop();
   }
   async function finishRecording(){
+    const speaking=speakMode;speakMode=false;
     clearInterval(recTicker);recTicker=null;clearTimeout(recAutoStop);recAutoStop=null;
     const seconds=(Date.now()-recStartedAt)/1000,blob=new Blob(recChunks,{type:recMime||'audio/webm'});recChunks=[];
     recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;recorder=null;recording=false;setRecordingUi(false);
@@ -750,14 +755,14 @@
     const run=++voiceRunId;setBusy(true);
     try{
       const result=await transcribeAudio(blob,'voice.'+(recMime.includes('ogg')?'ogg':'webm'),seconds,run);
-      if(result&&run===voiceRunId)deliverTranscript(result);
+      if(result&&run===voiceRunId){if(speaking)startSpeak(result.text);else deliverTranscript(result)}
     }catch(error){addMessage('assistant',error.message||'התמלול לא הצליח.');status.textContent='לא הושלם'}
     finally{if(run===voiceRunId)setBusy(false)}
   }
   async function startVoiceRecording(){
     if(busy||recording)return;
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){addMessage('assistant','הדפדפן הזה אינו תומך בהקלטה. אפשר להשתמש ב-Chrome או לשלוח הודעה כתובה.');return}
-    if(!confirm('האם לאשר שליחת ההקלטה (עד 20 דקות) ל-Google לצורך תמלול ותרגום לעברית? ההקלטה אינה נשמרת.'))return;
+    if(!confirm(speakMode?'דבר בעברית (עד 3 דקות). אחרי ההקלטה אשאל באיזו שפה ליצור את קובץ השמע. ההקלטה נשלחת ל-Google לתמלול, לתרגום ולהקראה, ואינה נשמרת. להתחיל?':'האם לאשר שליחת ההקלטה (עד 20 דקות) ל-Google לצורך תמלול ותרגום לעברית? ההקלטה אינה נשמרת.')){speakMode=false;return}
     try{
       recordStream=await navigator.mediaDevices.getUserMedia({audio:true});
       recMime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type))||'';
@@ -767,8 +772,9 @@
       rec.onstop=finishRecording;
       recorder=rec;recording=true;recStartedAt=Date.now();rec.start(1000);
       setRecordingUi(true);recTicker=setInterval(updateRecordingStatus,500);updateRecordingStatus();
-      recAutoStop=setTimeout(stopVoiceRecording,VOICE_MAX_SECONDS*1000);
+      recAutoStop=setTimeout(stopVoiceRecording,(speakMode?SPEAK_MAX_SECONDS:VOICE_MAX_SECONDS)*1000);
     }catch(error){
+      speakMode=false;
       recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;recorder=null;recording=false;clearInterval(recTicker);setRecordingUi(false);
       addMessage('assistant','לא התקבלה הרשאה למיקרופון. אשר אותה בהגדרות הדפדפן ונסה שוב.');
     }
@@ -800,23 +806,154 @@
       if(selection===pickId){preparing=false;send.disabled=busy}
     }
   }
+  // ===== Video (transcript / transcript + what is seen) and "speak Hebrew -> audio in another language" =====
+  const VIDEO_FILE_LIMIT=60*1024*1024,VIDEO_TRANSCRIPT_LIMIT=6000,SPEAK_MAX_SECONDS=180;
+  const videoFile=byId('xp-video-file');
+  let pendingVideo=null,pendingSpeak=null,speakMode=false,videoTranscribeOnly=false;
+  const mediaCred=()=>VISITOR_ID?'omit':'same-origin';
+  function mediaHeaders(json){const h={};if(json)h['Content-Type']='application/json';if(VISITOR_ID)h['X-Visitor-Id']=VISITOR_ID;return h}
+  function base64ToBlob(b64,type){
+    const bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new Blob([bytes],{type:type});
+  }
+  function copyChip(text){
+    const chip=chipButton('📋 העתק',async()=>{try{await navigator.clipboard.writeText(text);chip.textContent='✅ הועתק'}catch(_){chip.textContent='ההעתקה נחסמה'}});
+    return chip;
+  }
+  async function prepareVideo(file,onlyAudio){
+    const data=new FormData();data.append('file',file,file.name||'video.mp4');
+    if(onlyAudio)data.append('only_audio','1');
+    const response=await fetch(HISTORY_BASE+'/api/ai/video_prepare',{method:'POST',body:data,headers:mediaHeaders(false),credentials:mediaCred()});
+    const result=await response.json().catch(()=>({}));
+    if(response.status===413)throw new Error('הסרטון גדול מדי. המגבלה היא 60 MB.');
+    if(!response.ok||result.ok!==true)throw new Error(result.error||'לא הצלחתי לעבד את הסרטון.');
+    return result;
+  }
+  async function chooseVideo(file){
+    const onlyAudio=videoTranscribeOnly;videoTranscribeOnly=false;
+    if(!file||busy||recording){videoFile.value='';return}
+    if(file.size>VIDEO_FILE_LIMIT){addMessage('assistant','הסרטון גדול מדי. שלח סרטון עד 60 MB (ועד 20 דקות).');videoFile.value='';return}
+    const question=onlyAudio
+      ?'האם לאשר שליחת השמע מהסרטון (עד 20 דקות) ל-Google לתמלול ולתרגום לעברית? הסרטון נמחק מהשרת מיד ואינו נשמר.'
+      :'האם לאשר העלאת הסרטון (עד 20 דקות)? יילקחו ממנו 6 תמונות, והשמע יישלח ל-Google לתמלול ולתרגום לעברית. תקבל תמלול והסבר של מה שרואים. הסרטון נמחק מהשרת מיד ואינו נשמר.';
+    if(!confirm(question)){videoFile.value='';return}
+    const run=++voiceRunId;setBusy(true);
+    let prep=null,transcript='',transcriptNote='',failed=0;
+    try{
+      status.textContent='מעלה את הסרטון ('+(file.size/1048576).toFixed(1)+' MB)...';
+      prep=await prepareVideo(file,onlyAudio);
+      if(run!==voiceRunId)return;
+      if(!prep.has_audio||!prep.audio){transcriptNote='בסרטון אין פס קול.'}
+      else{
+        try{
+          const result=await transcribeAudio(base64ToBlob(prep.audio,prep.audio_mime||'audio/mpeg'),prep.audio_name||'audio.mp3',prep.seconds||null,run);
+          if(!result||run!==voiceRunId)return;
+          transcript=String(result.text||'').trim();failed=result.failed||0;
+          if(!transcript)transcriptNote='לא נשמע בסרטון דיבור ברור.';
+        }catch(error){
+          transcriptNote=/ברור/.test(error.message||'')?'לא נשמע בסרטון דיבור ברור.':'התמלול לא הצליח ('+(error.message||'שגיאה')+').';
+        }
+      }
+    }catch(error){
+      if(run===voiceRunId){addMessage('assistant',error.message||'לא ניתן לעבד את הסרטון.');status.textContent='לא הושלם'}
+      return;
+    }finally{videoFile.value='';if(run===voiceRunId)setBusy(false)}
+    const length=prep.seconds?' ('+fmtTime(prep.seconds)+')':'';
+    if(failed)addMessage('assistant','שים לב: '+failed+' קטעים לא תומללו (מסומנים בתמלול).');
+    if(onlyAudio){
+      if(!transcript){addMessage('assistant',transcriptNote||'לא התקבל תמלול.');status.textContent='לא הושלם';return}
+      const userText='🎬 תמלול וידאו'+length,answerText='📝 תמלול הסרטון:'+String.fromCharCode(10,10)+transcript;
+      addMessage('user',userText);
+      const el=addMessage('assistant',answerText);
+      const row=document.createElement('div');row.className='xp-chips';row.appendChild(copyChip(transcript));el.appendChild(row);
+      chat.scrollTop=chat.scrollHeight;status.textContent='התמלול מוכן';
+      await ensureConversation();
+      saveMessage('user',userText,false);saveMessage('assistant',answerText,false);
+      convMessages.push({role:'user',content:userText},{role:'assistant',content:answerText});
+      return;
+    }
+    const NL=String.fromCharCode(10),cut=transcript.length>VIDEO_TRANSCRIPT_LIMIT;
+    const lines=['[וידאו מצורף'+(prep.seconds?' — אורך '+fmtTime(prep.seconds):'')+']'];
+    lines.push(prep.frames>1
+      ?'התמונה המצורפת היא לוח של '+prep.frames+' רגעים מהסרטון לפי הסדר (ממוספרים 1 עד '+prep.frames+', עם הזמן בפינה)'+((prep.times||[]).length?': '+prep.times.join(', '):'')+'.'
+      :'התמונה המצורפת היא רגע מתוך הסרטון.');
+    if(transcript){
+      lines.push(cut?'תמלול הדיבור בסרטון (החלק הראשון בלבד — התמלול ארוך):':'תמלול הדיבור בסרטון (מתורגם לעברית):');
+      const Q3='"'.repeat(3);lines.push(Q3,cut?transcript.slice(0,VIDEO_TRANSCRIPT_LIMIT)+' ...':transcript,Q3);
+    }else if(transcriptNote)lines.push(transcriptNote);
+    lines.push('המשתמש כבר רואה את התמלול, אז אל תחזור עליו. הסבר מה רואים בסרטון ומה קורה בו, וקשר את זה למה שנאמר. ענה לפי התמונות והתמלול בלבד; אל תנחש מה קרה בין הרגעים שבתמונה, ואם משהו לא ברור, אמור זאת.');
+    ++pickId;preparing=false;
+    pendingImage='data:image/jpeg;base64,'+prep.image;preview.src=pendingImage;attachment.hidden=false;
+    pendingVideo={note:lines.join(NL),transcript:transcript||transcriptNote||'אין תמלול.'};
+    ask();
+  }
+  function startSpeak(hebrew){
+    const text=String(hebrew||'').trim();
+    if(!text)throw new Error('לא התקבל תמלול ברור.');
+    pendingSpeak=text;
+    addMessage('user','🎙️ '+text);
+    addMessage('assistant','באיזו שפה ליצור את קובץ השמע?'+String.fromCharCode(10)+'כתוב שם של שפה, למשל: אנגלית, רוסית, ערבית, צרפתית, ספרדית, אמהרית. (או "ביטול")');
+    input.placeholder='כתוב שם של שפה ולחץ שלח...';status.textContent='מחכה לשפה';input.focus();
+  }
+  function endSpeak(){pendingSpeak=null;input.placeholder='כתוב, הקלט או צרף תמונה...'}
+  async function speakTo(language){
+    const hebrew=pendingSpeak,typed=language.trim();
+    if(!hebrew||busy)return;
+    input.value='';
+    addMessage('user',typed);
+    if(['ביטול','בטל','cancel'].includes(typed.toLowerCase())){endSpeak();addMessage('assistant','בוטל.');status.textContent='מוכן';return}
+    const answer=addMessage('assistant','🔊 מתרגם ויוצר קובץ שמע...');answer.classList.add('xp-thinking');
+    const run=++voiceRunId;setBusy(true);status.textContent='יוצר קובץ שמע...';
+    try{
+      const response=await fetch(HISTORY_BASE+'/api/ai/speak',{method:'POST',headers:mediaHeaders(true),credentials:mediaCred(),body:JSON.stringify({text:hebrew,lang:typed})});
+      const data=await response.json().catch(()=>({}));
+      if(run!==voiceRunId)return;
+      if(!response.ok||data.ok!==true){
+        answer.textContent=(data.error||'יצירת קובץ השמע לא הצליחה.')+String.fromCharCode(10)+'כתוב שוב שם של שפה, או "ביטול".';
+        status.textContent='מחכה לשפה';return;
+      }
+      const text='🔊 '+(data.language||typed)+':'+String.fromCharCode(10)+(data.translated||'');
+      answer.textContent=text;endSpeak();
+      const blob=base64ToBlob(data.audio,'audio/mpeg'),url=URL.createObjectURL(blob);
+      const player=document.createElement('audio');player.controls=true;player.src=url;player.style.cssText='display:block;width:100%;margin-top:8px';
+      const row=document.createElement('div');row.className='xp-chips';
+      const fileName='xpressphone_'+(data.lang||'audio')+'.mp3';
+      row.appendChild(chipButton('⬇️ הורד MP3',()=>{const link=document.createElement('a');link.href=url;link.download=fileName;document.body.appendChild(link);link.click();link.remove()}));
+      try{
+        const shared=new File([blob],fileName,{type:'audio/mpeg'});
+        if(navigator.canShare&&navigator.canShare({files:[shared]}))row.appendChild(chipButton('📤 שתף',()=>navigator.share({files:[shared],text:data.translated||''}).catch(()=>{})));
+      }catch(_){}
+      row.appendChild(copyChip(data.translated||''));
+      answer.append(player,row);chat.scrollTop=chat.scrollHeight;status.textContent='קובץ השמע מוכן';
+      player.play().catch(()=>{});
+      await ensureConversation();
+      saveMessage('user','🎙️ '+hebrew+String.fromCharCode(10)+'← '+typed,false);saveMessage('assistant',text,false);
+      convMessages.push({role:'user',content:'🎙️ '+hebrew},{role:'assistant',content:text});
+    }catch(error){
+      if(run===voiceRunId){answer.textContent='יצירת קובץ השמע לא הצליחה. כתוב שוב שם של שפה כדי לנסות שוב.';status.textContent='מחכה לשפה'}
+    }finally{answer.classList.remove('xp-thinking');if(run===voiceRunId)setBusy(false)}
+  }
   async function ask(){
-    const text=input.value.trim(),picture=pendingImage;
+    const text=input.value.trim(),picture=pendingImage,video=picture?pendingVideo:null;
+    if(pendingSpeak&&!picture&&text){speakTo(text);return}
     if((!text&&!picture)||busy||preparing)return;
+    const NLx=String.fromCharCode(10),videoHeader=video?'📝 תמלול:'+NLx+video.transcript+NLx+NLx+'🎥 מה רואים בסרטון:'+NLx:'';
     const current=++runId;
-    addMessage('user',text||'מה רואים בתמונה?',picture);
+    addMessage('user',video?'🎥 '+(text||'תמלל והסבר מה רואים בסרטון'):(text||'מה רואים בתמונה?'),picture);
     input.value='';clearImage();
-    const answer=addMessage('assistant',picture?'מנתח את התמונה...':'מתחיל...');
+    const answer=addMessage('assistant',video?videoHeader+'מנתח את הסרטון...':(picture?'מנתח את התמונה...':'מתחיל...'));
     answer.classList.add('xp-thinking');status.textContent=picture?'מנתח תמונה...':'עובד...';setBusy(true);
     const activeController=new AbortController();controller=activeController;
     let full='';
     try{
       await ensureConversation();
       if(current!==runId)return;
-      const shownText=text||'מה רואים בתמונה?';
+      const shownText=video?'🎥 '+(text||'תמלל והסבר מה רואים בסרטון'):(text||'מה רואים בתמונה?');
+      const modelText=video?video.note+NLx+NLx+'הבקשה של המשתמש: '+(text||'הסבר מה רואים בסרטון ומה קורה בו.'):null;
       const contextForModel=convMessages.slice(-12).map(m=>({role:m.role,content:m.content.slice(0,4000)}));
-      saveMessage('user',shownText,!!picture);convMessages.push({role:'user',content:shownText});
-      const payload={message:text||(picture?'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.':''),model:model.value};
+      saveMessage('user',shownText,!!picture);convMessages.push({role:'user',content:modelText||shownText});
+      const payload={message:modelText||text||(picture?'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.':''),model:model.value};
       if(picture)payload.images=[picture.split(',')[1]];
       if(conversationId)payload.conversation_id=conversationId;
       if(contextForModel.length)payload.history=contextForModel;
@@ -833,16 +970,16 @@
         if(current!==runId){await reader.cancel();return}
         if(done)break;
         full+=decoder.decode(value,{stream:true});
-        answer.textContent=full;answer.classList.remove('xp-thinking');chat.scrollTop=chat.scrollHeight;
+        answer.textContent=videoHeader+full;answer.classList.remove('xp-thinking');chat.scrollTop=chat.scrollHeight;
       }
-      full+=decoder.decode();renderAnswer(answer,full||'לא התקבלה תשובה.');status.textContent='מוכן';
-      if(full.trim()){saveMessage('assistant',full.trim());convMessages.push({role:'assistant',content:full.trim()})}
+      full+=decoder.decode();renderAnswer(answer,videoHeader+(full||'לא התקבלה תשובה.'));status.textContent='מוכן';
+      if(full.trim()){saveMessage('assistant',videoHeader+full.trim());convMessages.push({role:'assistant',content:full.trim()})}
     }catch(error){
       if(current!==runId){
         if(answer.isConnected)answer.textContent=(full||'')+'\n[נעצר]';
         return;
       }
-      answer.textContent=error.name==='AbortError'?'[נעצר]':error.message;status.textContent='לא הושלם';
+      answer.textContent=videoHeader+(error.name==='AbortError'?'[נעצר]':error.message);status.textContent='לא הושלם';
     }finally{
       answer.classList.remove('xp-thinking');
       if(current===runId){controller=null;setBusy(false);input.focus()}
@@ -866,6 +1003,8 @@
     if(action==='image')fileInput.click();
     if(action==='record')record.click();
     if(action==='audio')audioFile.click();
+    if(action==='video'||action==='video_transcribe'){if(busy||recording)return;videoTranscribeOnly=action==='video_transcribe';videoFile.click()}
+    if(action==='speak'){if(busy||recording)return;speakMode=true;startVoiceRecording()}
     if(action==='pdf')document.getElementById('xp-pdf-open')?.click();
   }
   function addIntro(title){
@@ -876,9 +1015,11 @@
      '🖼️ לנתח תמונה של תקלה או של הודעת שגיאה',
      '🎙️ להקליט הודעה או לתמלל קובץ שמע — עד 20 דקות, תמיד בעברית (גם משפה אחרת)',
      '📄 לערוך PDF: החלפת טקסט וטיוטה להורדה',
+     '🎥 וידאו: תמלול בלבד, או תמלול + הסבר של מה שרואים — עד 20 דקות ו-60 MB',
+     '🗣️ לדבר בעברית ולקבל קובץ שמע בשפה אחרת (אנגלית, רוסית, ערבית ועוד)',
      '🕘 לשמור את השיחות שלך כדי לחזור אליהן'].forEach(text=>{const item=document.createElement('li');item.textContent=text;list.appendChild(item)});
     const row=document.createElement('div');row.className='xp-chips';
-    [['🎙️ הקלטה','record'],['🎧 קובץ קול','audio'],['📄 PDF','pdf'],['🖼️ תמונה','image']].forEach(([label,action])=>row.appendChild(chipButton(label,()=>runAction(action))));
+    [['🎙️ הקלטה','record'],['🎥 וידאו','video'],['🗣️ קול בשפה אחרת','speak'],['🎧 קובץ קול','audio'],['📄 PDF','pdf'],['🖼️ תמונה','image']].forEach(([label,action])=>row.appendChild(chipButton(label,()=>runAction(action))));
     element.append(head,list,row);chat.appendChild(element);chat.scrollTop=chat.scrollHeight;return element;
   }
   attachMenu.onclick=(event)=>{
@@ -891,6 +1032,7 @@
   record.onclick=()=>recording?stopVoiceRecording():startVoiceRecording();
   fileInput.onchange=()=>chooseImage(fileInput.files[0]);
   audioFile.onchange=()=>chooseAudioFile(audioFile.files[0]);
+  videoFile.onchange=()=>chooseVideo(videoFile.files[0]);
   removeImage.onclick=()=>{++pickId;preparing=false;clearImage();setBusy(busy);status.textContent='מוכן'};
   input.addEventListener('paste',event=>{
     const item=Array.from(event.clipboardData?.items||[]).find(item=>item.type.startsWith('image/'));
