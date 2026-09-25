@@ -431,6 +431,17 @@
 <style>
   #xp-history{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(8,13,27,.995),rgba(5,9,20,.995))}
   #xp-history[hidden]{display:none}
+  #xp-login{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,9,20,.97)}
+  #xp-login[hidden]{display:none}
+  #xp-login form{width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;color:#e8eefc;text-align:center}
+  #xp-login input{padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;direction:ltr;text-align:left}
+  #xp-login button{padding:11px;border-radius:12px;border:0;font-weight:700;cursor:pointer}
+  #xp-login .xp-l-go{background:linear-gradient(135deg,#22c55e,#0ea5e9);color:#fff}
+  #xp-login .xp-l-cancel{background:rgba(255,255,255,.1);color:#e8eefc}
+  #xp-login .xp-l-err{color:#fca5a5;min-height:18px;font-size:14px}
+  #xp-login .xp-l-sub{font-size:13px;opacity:.8}
+  #xp-login .xp-l-switch{background:transparent;color:#7dd3fc;text-decoration:underline}
+  #xp-admin-btn{font-size:15px}
   .xp-h-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border);background:rgba(5,7,15,.96)}
   .xp-h-head>button{width:38px;height:38px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:18px;cursor:pointer}
   .xp-h-title strong{display:block;font-size:16px}
@@ -462,7 +473,7 @@
     <button class="xp-close" id="xp-close" aria-label="סגור">×</button>
   </div>
   <div class="xp-toolbar">
-    <button id="xp-history-open" type="button" title="השיחות שלי" aria-label="השיחות שלי">💬</button>
+    <button id="xp-history-open" type="button" title="השיחות שלי" aria-label="השיחות שלי">💬</button><button id="xp-admin-btn" type="button" title="כניסה / הרשמה" aria-label="חשבון">🔑</button>
     <select id="xp-model">
 <option value="auto" selected>✨ אוטומטי · DeepSeek</option>
 <option value="deepseek">⚡ DeepSeek V4 Flash · ענן</option>
@@ -499,6 +510,19 @@
     <div class="xp-h-new"><button id="xp-new-conv" type="button">＋ שיחה חדשה</button></div>
     <div id="xp-h-list" role="list"></div>
   </div>
+
+  <div id="xp-login" hidden>
+    <form id="xp-login-form" autocomplete="on">
+      <strong id="xp-login-title">🔑 כניסה לעוזר החכם</strong>
+      <span class="xp-l-sub" id="xp-login-sub">כדי להשתמש ב-AI צריך להיכנס. אין לך משתמש? הירשם בשנייה.</span>
+      <input id="xp-login-user" name="username" autocomplete="username" placeholder="שם משתמש" maxlength="20" required>
+      <input id="xp-login-pass" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="סיסמה · 4 ספרות" required>
+      <div class="xp-l-err" id="xp-login-err"></div>
+      <button class="xp-l-go" type="submit" id="xp-login-go">כניסה</button>
+      <button class="xp-l-switch" type="button" id="xp-login-switch">אין לי משתמש · הרשמה</button>
+      <button class="xp-l-cancel" type="button" id="xp-login-cancel">סגור</button>
+    </form>
+  </div>
 </section>
 <script>
 (() => {
@@ -521,6 +545,10 @@
     }catch(_){return window.__xpVisitorId||(window.__xpVisitorId=fresh())}
   }
   const VISITOR_ID=getVisitorId();
+  // Site admin (leviydan): keeps the AI open here even when the Cozy admin switch is off
+  let SITE_TOKEN='';
+  try{SITE_TOKEN=localStorage.getItem('xp_site_token')||''}catch(_){}
+  function setSiteToken(token){SITE_TOKEN=token||'';try{if(SITE_TOKEN)localStorage.setItem('xp_site_token',SITE_TOKEN);else localStorage.removeItem('xp_site_token')}catch(_){}}
   const GREETING_NEW='שיחה חדשה 👋 זה מה שאני יודע לעשות:';
   const historyPanel=byId('xp-history'),historyList=byId('xp-h-list'),historyOpen=byId('xp-history-open'),historyClose=byId('xp-history-close'),newConv=byId('xp-new-conv'),userLabel=byId('xp-user-label'),hUser=byId('xp-h-user');
   const defaultSubtitle=userLabel.textContent;
@@ -528,6 +556,7 @@
   async function apiJson(path,options){
     const headers={'Content-Type':'application/json'};
     if(VISITOR_ID)headers['X-Visitor-Id']=VISITOR_ID;
+    if(SITE_TOKEN)headers['X-Site-Token']=SITE_TOKEN;
     const res=await fetch(HISTORY_BASE+path,Object.assign({credentials:VISITOR_ID?'omit':'same-origin',headers:headers},options||{}));
     const data=await res.json().catch(()=>({}));
     if(!res.ok||data.ok===false)throw new Error(data.error||'שגיאה בשמירת השיחה');
@@ -811,7 +840,7 @@
   const videoFile=byId('xp-video-file');
   let pendingVideo=null,pendingSpeak=null,speakMode=false,videoTranscribeOnly=false;
   const mediaCred=()=>VISITOR_ID?'omit':'same-origin';
-  function mediaHeaders(json){const h={};if(json)h['Content-Type']='application/json';if(VISITOR_ID)h['X-Visitor-Id']=VISITOR_ID;return h}
+  function mediaHeaders(json){const h={};if(json)h['Content-Type']='application/json';if(VISITOR_ID)h['X-Visitor-Id']=VISITOR_ID;if(SITE_TOKEN)h['X-Site-Token']=SITE_TOKEN;return h}
   function base64ToBlob(b64,type){
     const bin=atob(b64),bytes=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -949,6 +978,7 @@
     }finally{answer.classList.remove('xp-thinking');if(run===voiceRunId)setBusy(false)}
   }
   async function ask(){
+    if(!(await siteAiAllowed())){if(!loginPanel.hidden){status.textContent='צריך להיכנס';return}addMessage('assistant','העוזר החכם אינו זמין כרגע. נסה שוב מאוחר יותר.');status.textContent='לא זמין';return}
     const text=input.value.trim(),picture=pendingImage,video=picture?pendingVideo:null;
     if(pendingSpeak&&!picture&&text){speakTo(text);return}
     if((!text&&!picture)||busy||preparing)return;
@@ -1000,7 +1030,88 @@
     }
   }
   chat.replaceChildren();addIntro();
-  launcher.onclick=()=>{widget.classList.toggle('open');if(widget.classList.contains('open')){input.focus();loadMe()}};
+  // The admin switch in Cozy (app/website) also closes this assistant for everyone.
+  // If the Cozy server cannot be reached, the assistant stays available.
+  // Site accounts: AI only after login (username + 4-digit PIN). The site has its own AI switch (expresphone.com/admin); leviydan always keeps it.
+  let siteAdmin=false,siteUser='',registerMode=false;
+  const adminBtn=byId('xp-admin-btn'),loginPanel=byId('xp-login'),loginForm=byId('xp-login-form'),loginUser=byId('xp-login-user'),loginPass=byId('xp-login-pass'),loginErr=byId('xp-login-err');
+  const loginTitle=byId('xp-login-title'),loginGo=byId('xp-login-go'),loginSwitch=byId('xp-login-switch');
+  function showAccount(){
+    adminBtn.textContent=siteAdmin?'👑':(siteUser?'👤':'🔑');
+    adminBtn.title=siteUser?'מחובר: '+siteUser+' · לחץ ליציאה':'כניסה / הרשמה';
+    userLabel.textContent=siteAdmin?'👑 מנהל · '+siteUser:(siteUser?'מחובר: '+siteUser:defaultSubtitle);
+  }
+  // returns 'ok' | 'login' (needs login) | 'closed' (Cozy switch off)
+  async function siteAiState(){
+    try{
+      const headers={};if(SITE_TOKEN)headers['X-Site-Token']=SITE_TOKEN;
+      const response=await fetch(HISTORY_BASE+'/api/ai/site-status?ts='+Date.now(),{cache:'no-store',credentials:'omit',headers:headers});
+      const data=await response.json();
+      siteAdmin=data.site_admin===true;siteUser=data.site_user||'';
+      if(SITE_TOKEN&&!siteUser)setSiteToken('');   // expired, blocked or password changed
+      showAccount();
+      if(data.enabled===false)return 'closed';
+      return siteUser?'ok':'login';
+    }catch(_){return siteUser?'ok':'login'}
+  }
+  async function siteAiAllowed(){
+    const state=await siteAiState();
+    if(state==='login')openLogin();
+    return state==='ok';
+  }
+  function siteAiClosed(){
+    widget.classList.remove('open');loginPanel.hidden=true;launcher.hidden=true;
+  }
+  function setLoginMode(register){
+    registerMode=register;loginErr.textContent='';
+    loginTitle.textContent=register?'✨ הרשמה מהירה':'🔑 כניסה לעוזר החכם';
+    loginGo.textContent=register?'הרשמה וכניסה':'כניסה';
+    loginSwitch.textContent=register?'יש לי כבר משתמש · כניסה':'אין לי משתמש · הרשמה';
+    loginPass.placeholder=register?'בחר סיסמה · 4 ספרות':'סיסמה · 4 ספרות';
+    loginPass.autocomplete=register?'new-password':'current-password';
+  }
+  function openLogin(){
+    widget.classList.add('open');setLoginMode(false);loginPass.value='';loginPanel.hidden=false;loginUser.focus();
+  }
+  loginSwitch.onclick=()=>setLoginMode(!registerMode);
+  loginForm.onsubmit=async e=>{
+    e.preventDefault();
+    const username=loginUser.value.trim(),pin=loginPass.value.trim();
+    if(!username||!pin){loginErr.textContent='מלא שם משתמש וסיסמה.';return}
+    if(registerMode&&!/^[0-9]{4}$/.test(pin)){loginErr.textContent='הסיסמה היא 4 ספרות.';return}
+    loginErr.textContent=registerMode?'נרשם...':'בודק...';
+    try{
+      const response=await fetch(HISTORY_BASE+(registerMode?'/api/ai/site-register':'/api/ai/site-login'),{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:username,pin:pin})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||data.ok!==true){loginErr.textContent=data.error||'הכניסה נכשלה.';return}
+      setSiteToken(data.token);loginPass.value='';
+      const state=await siteAiState();
+      if(state==='closed'){loginPanel.hidden=true;addMessage('assistant','נכנסת בהצלחה, אבל העוזר סגור כרגע. נסה שוב מאוחר יותר.');setTimeout(siteAiClosed,2500);return}
+      loginPanel.hidden=true;launcher.hidden=false;
+      addMessage('assistant',siteAdmin?'👑 מחובר כמנהל. העוזר פתוח לך תמיד, גם כשהוא סגור לכולם.':'👋 שלום '+(data.username||username)+', נכנסת בהצלחה. אפשר לשאול!');
+      input.focus();loadMe();
+    }catch(_){loginErr.textContent='אין חיבור לשרת. נסה שוב.'}
+  };
+  byId('xp-login-cancel').onclick=()=>{loginPanel.hidden=true;if(!siteUser)widget.classList.remove('open')};
+  adminBtn.onclick=async()=>{
+    if(!siteUser){openLogin();return}
+    if(!confirm('להתנתק מ-'+siteUser+'?'))return;
+    setSiteToken('');siteAdmin=false;siteUser='';showAccount();
+    widget.classList.remove('open');
+    if((await siteAiState())==='closed')siteAiClosed();
+  };
+  // expresphone.com/#admin opens the login (also when the assistant is closed for everyone)
+  function checkAdminHash(){if(/^#admin$/i.test(location.hash)){launcher.hidden=false;openLogin();history.replaceState(null,'',location.pathname+location.search)}}
+  window.addEventListener('hashchange',checkAdminHash);
+  siteAiState().then(state=>{if(state==='closed'&&loginPanel.hidden)siteAiClosed()});
+  checkAdminHash();
+  launcher.onclick=async()=>{
+    if(widget.classList.contains('open')){widget.classList.remove('open');return}
+    const state=await siteAiState();
+    if(state==='closed'){siteAiClosed();return}
+    if(state==='login'){openLogin();return}
+    widget.classList.toggle('open');if(widget.classList.contains('open')){input.focus();loadMe()}
+  };
   closeBtn.onclick=()=>widget.classList.remove('open');
   send.onclick=ask;stop.onclick=cancel;
   clear.onclick=startNewConversation;

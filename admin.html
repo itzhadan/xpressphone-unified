@@ -99,6 +99,23 @@
     .about-status.ok{background:rgba(34,197,94,.1);color:#86efac;border:1px solid rgba(34,197,94,.25)}
     .about-status.err{background:rgba(255,107,107,.1);color:#fca5a5;border:1px solid rgba(255,107,107,.25)}
 
+    .ai-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:22px 24px;margin-bottom:28px}
+    .ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .ai-head h2{font-size:17px;font-weight:800}
+    .ai-state{font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px}
+    .ai-state.on{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+    .ai-state.off{background:rgba(255,107,107,.1);color:var(--red);border:1px solid rgba(255,107,107,.25)}
+    .ai-toggle{width:100%;padding:14px;border-radius:12px;border:none;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:16px;transition:filter .2s}
+    .ai-toggle:hover{filter:brightness(1.1)}
+    .ai-toggle.close{background:linear-gradient(135deg,#ef4444,#f97316)}
+    .ai-toggle.open{background:linear-gradient(135deg,#22c55e,#0ea5e9)}
+    .ai-note{color:var(--muted2);font-size:12px;line-height:1.6;margin-top:10px}
+    .ai-msg{color:var(--red);font-size:13px;font-weight:600;margin-top:8px;min-height:16px}
+    .ai-login{display:none;margin-top:14px;gap:8px;grid-template-columns:1fr 1fr auto}
+    .ai-login input{padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-family:inherit;font-size:14px;direction:ltr}
+    .ai-login button{padding:11px 16px;border-radius:10px;border:none;background:var(--accent);color:#000;font-weight:800;cursor:pointer}
+    @media(max-width:560px){.ai-login{grid-template-columns:1fr}}
+
     @media(max-width:560px){.form-row{grid-template-columns:1fr}.about-item{align-items:flex-start}.about-controls{flex-direction:column}}
   </style>
 </head>
@@ -147,6 +164,22 @@
   <div class="app-header">
     <h1>🛠️ ניהול האתר — Xpressphone</h1>
     <a href="shop.html" target="_blank">← צפה בחנות</a>
+  </div>
+
+  <!-- AI SWITCH (expresphone.com AI only — not related to Cozy) -->
+  <div class="ai-card">
+    <div class="ai-head">
+      <h2>🤖 עוזר AI באתר</h2>
+      <span class="ai-state" id="ai-state">בודק...</span>
+    </div>
+    <div class="ai-login" id="ai-login">
+      <input id="ai-user" value="leviydan" autocomplete="username" placeholder="שם משתמש">
+      <input id="ai-pass" type="password" autocomplete="current-password" placeholder="סיסמת AI">
+      <button type="button" onclick="aiLogin(document.getElementById('ai-user').value, document.getElementById('ai-pass').value)">כניסה</button>
+    </div>
+    <button class="ai-toggle" id="ai-toggle" onclick="aiToggle()" style="display:none"></button>
+    <div class="ai-note">כשסגור — אין AI באתר לאף אחד, חוץ ממך (leviydan) שתמיד פתוח לך. המתג הזה נפרד מכוזי.</div>
+    <div class="ai-msg" id="ai-msg"></div>
   </div>
 
   <!-- ADD FORM -->
@@ -362,6 +395,7 @@ function doLogin() {
     renderList();
     renderAboutList();
     syncPublishedShopData();
+    aiStart(pinEntry);
   } else {
     for (let i=0;i<4;i++) document.getElementById('d'+i).classList.add('error');
     document.getElementById('login-err').style.display = 'block';
@@ -699,6 +733,73 @@ function showAboutStatus(message, type) {
   const el = document.getElementById('about-status');
   el.textContent = message;
   el.className = `about-status${message ? ' show ' + type : ''}`;
+}
+
+// ===== AI switch for expresphone.com (server: arnonidan.pythonanywhere.com) =====
+const AI_API = 'https://arnonidan.pythonanywhere.com';
+let aiToken = '', aiOn = true;
+try { aiToken = localStorage.getItem('xp_site_token') || ''; } catch (e) {}
+function aiSaveToken(t) {
+  aiToken = t || '';
+  try { t ? localStorage.setItem('xp_site_token', t) : localStorage.removeItem('xp_site_token'); } catch (e) {}
+}
+function aiHeaders(json) {
+  const h = {};
+  if (json) h['Content-Type'] = 'application/json';
+  if (aiToken) h['X-Site-Token'] = aiToken;
+  return h;
+}
+function aiMsg(text) { document.getElementById('ai-msg').textContent = text || ''; }
+function aiPaint(isAdmin) {
+  const state = document.getElementById('ai-state'), btn = document.getElementById('ai-toggle');
+  state.textContent = aiOn ? '🟢 פתוח לכולם' : '🔴 סגור (רק לך פתוח)';
+  state.className = 'ai-state ' + (aiOn ? 'on' : 'off');
+  btn.textContent = aiOn ? '🔴 סגור AI באתר' : '🟢 פתח AI באתר';
+  btn.className = 'ai-toggle ' + (aiOn ? 'close' : 'open');
+  btn.style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('ai-login').style.display = isAdmin ? 'none' : 'grid';
+}
+async function aiLoad() {
+  try {
+    const r = await fetch(AI_API + '/api/ai/site-status?ts=' + Date.now(), {cache:'no-store', credentials:'omit', headers: aiHeaders(false)});
+    const d = await r.json();
+    aiOn = d.global_enabled !== false;
+    const isAdmin = d.site_admin === true;
+    if (aiToken && !isAdmin) aiSaveToken('');
+    aiPaint(isAdmin);
+    return isAdmin;
+  } catch (e) {
+    document.getElementById('ai-state').textContent = '⚠️ אין חיבור';
+    aiMsg('השרת לא זמין כרגע. נסה לרענן.');
+    return false;
+  }
+}
+async function aiLogin(user, pass, quiet) {
+  if (!quiet) aiMsg('בודק...');
+  try {
+    const r = await fetch(AI_API + '/api/ai/site-login', {method:'POST', credentials:'omit', headers: aiHeaders(true), body: JSON.stringify({username: String(user || '').trim(), pin: String(pass || '').trim()})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok || d.role !== 'admin') { if (!quiet) aiMsg(d.error || 'הכניסה נכשלה.'); return false; }
+    aiSaveToken(d.token); aiMsg('');
+    document.getElementById('ai-pass').value = '';
+    return aiLoad();
+  } catch (e) { if (!quiet) aiMsg('אין חיבור לשרת.'); return false; }
+}
+// after the page PIN: connect to the AI server automatically (same code), otherwise show the login fields
+async function aiStart(pin) {
+  if (await aiLoad()) return;
+  await aiLogin('leviydan', pin, true);
+}
+async function aiToggle() {
+  const want = !aiOn;
+  if (!want && !confirm('לסגור את ה-AI באתר לכולם (חוץ ממך)?')) return;
+  aiMsg('שומר...');
+  try {
+    const r = await fetch(AI_API + '/api/ai/site-ai-switch', {method:'POST', credentials:'omit', headers: aiHeaders(true), body: JSON.stringify({enabled: want})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) { aiMsg(d.error || 'לא נשמר.'); if (r.status === 403) { aiSaveToken(''); aiLoad(); } return; }
+    aiOn = d.enabled; aiPaint(true); aiMsg('');
+  } catch (e) { aiMsg('אין חיבור לשרת.'); }
 }
 </script>
 </body>
