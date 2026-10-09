@@ -1,6 +1,6 @@
 # בונה את האפליקציה אוטומטית ב-GitHub בכל push (או ידנית מלשונית Actions)
 # Android: קובץ APK להתקנה ישירה + AAB להעלאה ל-Google Play
-# iOS: בדיקת בנייה (להעלאה ל-App Store צריך חתימה של Apple — ראו המדריך)
+# iOS: IPA לא חתום — חותמים אחר כך בעצמכם
 name: Build apps
 on:
   workflow_dispatch:
@@ -38,8 +38,16 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx cap sync ios
-      - name: Build for simulator (no signing)
+      - name: Build unsigned IPA
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -20
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = ${GITHUB_RUN_NUMBER};/g" ios/App/App.xcodeproj/project.pbxproj
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -30
+          mkdir -p build/ipa/Payload
+          cp -R build/dd/Build/Products/Release-iphoneos/App.app build/ipa/Payload/
+          cd build/ipa && zip -qry Xpressphone-unsigned.ipa Payload && ls -lh Xpressphone-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xpressphone-ios-unsigned
+          path: build/ipa/Xpressphone-unsigned.ipa
