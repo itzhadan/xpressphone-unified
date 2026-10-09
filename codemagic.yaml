@@ -3,7 +3,8 @@
 #  3 תהליכים (Workflows):
 #   1. android-test  → APK להתקנה ישירה על אנדרואיד. לא צריך שום הגדרה.
 #   2. android-store → AAB חתום ל-Google Play  (צריך מפתח חתימה)
-#   3. ios-store     → IPA חתום + העלאה ל-TestFlight (צריך חשבון Apple Developer)
+#   3. ios-unsigned  → IPA לא חתום — חותמים אחר כך בעצמכם (למשל zsign בלינוקס)
+#   4. ios-store     → IPA חתום + העלאה ל-TestFlight (צריך חשבון Apple Developer)
 # ─────────────────────────────────────────────────────────────
 
 definitions:
@@ -74,7 +75,39 @@ workflows:
       #   track: internal
       #   submit_as_draft: true
 
-  # ── 3. App Store / TestFlight ──
+  # ── 3. iOS לא חתום ──
+  ios-unsigned:
+    name: iOS — IPA לא חתום
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment: *env_ios
+    scripts:
+      - *npm
+      - name: סנכרון קוד ל-iOS
+        script: npx cap sync ios
+      - name: בניית IPA לא חתום
+        script: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $((BUILD_NUMBER + 1));/g" ios/App/App.xcodeproj/project.pbxproj
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -40
+          APP=build/dd/Build/Products/Release-iphoneos/App.app
+          test -d "$APP"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          cd build/ipa && zip -qry Xpressphone-unsigned.ipa Payload
+          ls -lh Xpressphone-unsigned.ipa
+    artifacts:
+      - build/ipa/*.ipa
+    publishing:
+      email:
+        recipients:
+          - itzhadan@gmail.com
+        notify: { success: true, failure: true }
+
+  # ── 4. App Store / TestFlight ──
   ios-store:
     name: iOS — App Store
     instance_type: mac_mini_m2
