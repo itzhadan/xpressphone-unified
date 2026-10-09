@@ -1,0 +1,208 @@
+// חשבון משתמש + העוזר החכם — מתחבר לאותם שרתים של האתר
+import { CONFIG } from './config.js';
+import { storage } from './native.js';
+
+const A = CONFIG.accountUrl, AI = CONFIG.aiUrl;
+
+// fetch רגיל של ה-WebView (תומך ב-streaming). כש-CapacitorHttp פעיל, window.fetch עובר דרך הטלפון (בלי CORS)
+const webFetch = window.CapacitorWebFetch || window.fetch.bind(window);
+const nativeFetch = window.fetch.bind(window);
+
+function visitorId() {
+  let id = storage.get('xp_visitor_id', '');
+  if (!id || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
+    storage.set('xp_visitor_id', id);
+  }
+  return id;
+}
+export const VISITOR = visitorId();
+
+// ── מצב חשבון ──
+const subs = [];
+export const account = {
+  token: storage.get('xp_site_token', ''),
+  user: storage.get('xp_site_user', ''),
+  admin: false,
+  aiEnabled: true,
+  get loggedIn() { return !!(this.token && this.user); },
+  onChange(fn) { subs.push(fn); },
+};
+function emit() { subs.forEach((fn) => fn(account)); }
+function setSession(token, user) {
+  account.token = token || ''; account.user = user || '';
+  storage.set('xp_site_token', account.token); storage.set('xp_site_user', account.user);
+  emit();
+}
+
+export function headers(json = true) {
+  const h = {};
+  if (json) h['Content-Type'] = 'application/json';
+  h['X-Visitor-Id'] = VISITOR;
+  if (account.token) h['X-Site-Token'] = account.token;
+  return h;
+}
+
+async function j(path, opts = {}) {
+  const res = await nativeFetch(A + path, { credentials: 'omit', headers: headers(true), ...opts });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) throw new Error(data.error || 'שגיאה בחיבור לשרת');
+  return data;
+}
+
+// בודק מצב: 'ok' | 'login' | 'closed'
+export async function checkStatus() {
+  try {
+    const h = {}; if (account.token) h['X-Site-Token'] = account.token;
+    const r = await nativeFetch(`${A}/api/ai/site-status?ts=${Date.now()}`, { cache: 'no-store', credentials: 'omit', headers: h });
+    const d = await r.json();
+    account.admin = d.site_admin === true;
+    account.aiEnabled = d.enabled !== false;
+    if (account.token && !d.site_user) setSession('', '');           // פג תוקף / נחסם
+    else if (d.site_user && d.site_user !== account.user) setSession(account.token, d.site_user);
+    else emit();
+    if (!account.aiEnabled && !account.admin) return 'closed';
+    return account.loggedIn ? 'ok' : 'login';
+  } catch (e) {
+    return account.loggedIn ? 'ok' : 'login';
+  }
+}
+
+export async function login(username, pin, register = false) {
+  const r = await nativeFetch(A + (register ? '/api/ai/site-register' : '/api/ai/site-login'), {
+    method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, pin }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.ok !== true) throw new Error(d.error || (register ? 'ההרשמה נכשלה' : 'הכניסה נכשלה'));
+  setSession(d.token, d.username || username);
+  await checkStatus();
+  return d;
+}
+// מוחק את החשבון בשרת. אם אין עדיין נקודת קצה כזו בשרת — מחזיר false (והאפליקציה שולחת בקשה בוואטסאפ)
+export async function deleteAccount() {
+  try {
+    const r = await nativeFetch(A + '/api/ai/site-delete', { method: 'POST', credentials: 'omit', headers: headers(true), body: '{}' });
+    const d = await r.json().catch(() => ({}));
+    return r.ok && d.ok === true;
+  } catch (e) { return false; }
+}
+export function logout() { setSession('', ''); account.admin = false; }
+
+// ── שיחות שמורות ──
+export const conv = {
+  list: () => j('/api/ai/conversations'),
+  get: (id) => j('/api/ai/conversations/' + id),
+  create: (model) => j('/api/ai/conversations', { method: 'POST', body: JSON.stringify({ model }) }),
+  del: (id) => j('/api/ai/conversations/' + id, { method: 'DELETE' }),
+  add: (id, role, content, hasImage) => j(`/api/ai/conversations/${id}/messages`, { method: 'POST', body: JSON.stringify({ role, content, has_image: hasImage ? 1 : 0 }) }),
+};
+
+// ── צ'אט עם תשובה זורמת ──
+// מנסה streaming דרך ה-WebView; אם השרת חוסם (CORS) — עובר לבקשה דרך הטלפון ומקבל את התשובה במלואה
+export async function chat(payload, { signal, onDelta }) {
+  const body = JSON.stringify(payload);
+  let res;
+  try {
+    res = await webFetch(AI + '/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal });
+  } catch (e) {
+    if (e.name === 'AbortError') throw e;
+    res = await nativeFetch(AI + '/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal });
+  }
+  if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'שגיאה בחיבור לשרת ה-AI'); }
+  let full = '';
+  if (res.body && res.body.getReader) {
+    const reader = res.body.getReader(), dec = new TextDecoder('utf-8');
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      full += dec.decode(value, { stream: true });
+      onDelta && onDelta(full);
+    }
+    full += dec.decode();
+  } else {
+    full = await res.text();
+  }
+  onDelta && onDelta(full);
+  return full;
+}
+
+// ── קול / וידאו / PDF ──
+async function form(url, fd, opts = {}) {
+  const r = await nativeFetch(url, { method: 'POST', body: fd, ...opts });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 413) throw new Error('הקובץ גדול מדי');
+  if (!r.ok || d.ok === false) throw new Error(d.error || 'הפעולה לא הצליחה');
+  return d;
+}
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function transcribe(blob, filename, seconds, { onStatus, isCancelled } = {}) {
+  const small = seconds == null ? blob.size <= 700000 : seconds <= 100 && blob.size <= 1800000;
+  const fd = new FormData(); fd.append('consent', 'yes'); fd.append('file', blob, filename);
+  if (small) {
+    onStatus && onStatus('מתמלל…');
+    const d = await form(AI + '/api/voice/transcribe-client', fd);
+    const text = String(d.text || '').trim();
+    if (!text) throw new Error('לא התקבל תמלול ברור');
+    return { text, failed: 0 };
+  }
+  onStatus && onStatus('מעלה את ההקלטה…');
+  const started = await form(AI + '/api/voice/jobs', fd);
+  let misses = 0;
+  for (;;) {
+    await pause(3000);
+    if (isCancelled && isCancelled()) return null;
+    let info;
+    try {
+      const r = await nativeFetch(AI + '/api/voice/jobs/' + started.job_id, { cache: 'no-store' });
+      info = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(info.error || 'שגיאה בבדיקת התמלול');
+      misses = 0;
+    } catch (e) {
+      if (/נמצאה|פגה/.test(e.message) || ++misses >= 5) throw e;
+      continue;
+    }
+    if (info.status === 'done') return { text: String(info.text || '').trim(), failed: info.failed || 0 };
+    if (info.status === 'error') throw new Error(info.error || 'התמלול נכשל');
+    onStatus && onStatus(info.total ? `מתמלל ${info.done} מתוך ${info.total}…` : info.status === 'queued' ? 'ממתין בתור…' : 'מכין את ההקלטה…');
+  }
+}
+
+export async function videoPrepare(file, onlyAudio) {
+  const fd = new FormData(); fd.append('file', file, file.name || 'video.mp4');
+  if (onlyAudio) fd.append('only_audio', '1');
+  return form(A + '/api/ai/video_prepare', fd, { headers: headers(false), credentials: 'omit' });
+}
+export async function transcribeMedia(blob, name) {
+  const fd = new FormData(); fd.append('file', blob, name);
+  return form(A + '/api/ai/transcribe_media', fd, { headers: headers(false), credentials: 'omit' });
+}
+export async function speak(text, lang) {
+  const r = await nativeFetch(A + '/api/ai/speak', { method: 'POST', headers: headers(true), credentials: 'omit', body: JSON.stringify({ text, lang }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.ok !== true) throw new Error(d.error || 'יצירת קובץ השמע לא הצליחה');
+  return d;
+}
+export async function pdfPlan(file, instruction) {
+  const fd = new FormData(); fd.append('file', file); fd.append('consent', 'yes'); fd.append('instruction', instruction);
+  const r = await nativeFetch(AI + '/api/pdf/plan', { method: 'POST', body: fd });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'לא ניתן לעבד את הקובץ כרגע');
+  if (!Array.isArray(d.edits) || !d.edits.length) throw new Error('לא התקבלו החלפות לאישור');
+  return d;
+}
+export async function pdfApply(file, edits) {
+  const fd = new FormData(); fd.append('file', file); fd.append('consent', 'yes'); fd.append('confirmed', 'yes'); fd.append('edits', JSON.stringify(edits));
+  let r;
+  try { r = await webFetch(AI + '/api/pdf/apply', { method: 'POST', body: fd }); }
+  catch (e) { r = await nativeFetch(AI + '/api/pdf/apply', { method: 'POST', body: fd }); }
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'לא ניתן לעבד את הקובץ כרגע'); }
+  return r.blob();
+}
+
+export function b64ToBlob(b64, type) {
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
+}

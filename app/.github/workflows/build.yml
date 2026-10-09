@@ -1,0 +1,75 @@
+# בונה את האפליקציה אוטומטית ב-GitHub בכל push (או ידנית מלשונית Actions)
+# Android: קובץ APK להתקנה ישירה + AAB להעלאה ל-Google Play
+# iOS: IPA לא חתום — חותמים אחר כך בעצמכם
+name: Build apps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Build APK + AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xpressphone-android
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Build unsigned IPA
+        run: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = ${GITHUB_RUN_NUMBER};/g" ios/App/App.xcodeproj/project.pbxproj
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -30
+          mkdir -p build/ipa/Payload
+          cp -R build/dd/Build/Products/Release-iphoneos/App.app build/ipa/Payload/
+          cd build/ipa && zip -qry Xpressphone-unsigned.ipa Payload && ls -lh Xpressphone-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xpressphone-ios-unsigned
+          path: build/ipa/Xpressphone-unsigned.ipa
+
+  # שומר את הקבצים המוכנים בענף "builds" (כדי שאפשר יהיה להוריד אותם גם עם git)
+  publish:
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - name: Push files to "builds" branch
+        run: |
+          mkdir pub && cd pub
+          find ../out -type f \( -name '*.apk' -o -name '*.ipa' \) -exec cp {} . \;
+          mv app-debug.apk Xpressphone.apk 2>/dev/null || true
+          ls -lh
+          git init -q -b builds
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          echo "Build #${GITHUB_RUN_NUMBER} from ${GITHUB_SHA::7}" > README.txt
+          git add -A && git commit -qm "Build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds

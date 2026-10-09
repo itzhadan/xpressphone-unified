@@ -1,0 +1,263 @@
+{
+ "new": [
+  {
+   "id": "n101",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung A07 4/64GB",
+   "sub": "Total Phone",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 709
+  },
+  {
+   "id": "n102",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung A07 4/128GB",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 769
+  },
+  {
+   "id": "n103",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung A17 4/128GB",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 909
+  },
+  {
+   "id": "n104",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung A26 6/128GB",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 1219
+  },
+  {
+   "id": "n105",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung A37 6/128GB",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 1539
+  },
+  {
+   "id": "n106",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung A57 8/256GB",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 1929
+  },
+  {
+   "id": "n107",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung S25 FE 8/256GB",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 2539
+  },
+  {
+   "id": "n108",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung S26 12/256GB",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 3109
+  },
+  {
+   "id": "n109",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung S26 Ultra 12/256GB",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 4349
+  },
+  {
+   "id": "n110",
+   "section": "📱 Samsung — חדש יבואן רשמי",
+   "icon": "📱",
+   "name": "Samsung S26 Ultra 16/1TB",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 5849
+  },
+  {
+   "id": "n201",
+   "section": "🟠 Xiaomi / Redmi / Poco — המילטון רשמי",
+   "icon": "📱",
+   "name": "Redmi Note 15 Pro 8/256GB",
+   "sub": "NFC · המילטון",
+   "warranty": "🛡️ המילטון · 2 שנה",
+   "price": 1344
+  },
+  {
+   "id": "n202",
+   "section": "🟠 Xiaomi / Redmi / Poco — המילטון רשמי",
+   "icon": "📱",
+   "name": "Poco X8 Pro 5G 8/256GB",
+   "sub": "המילטון",
+   "warranty": "🛡️ המילטון · 2 שנה",
+   "price": 1639
+  },
+  {
+   "id": "n203",
+   "section": "🟠 Xiaomi / Redmi / Poco — המילטון רשמי",
+   "icon": "📱",
+   "name": "Xiaomi 15T 12/256GB",
+   "sub": "המילטון",
+   "warranty": "🛡️ המילטון · 2 שנה",
+   "price": 1959
+  },
+  {
+   "id": "n204",
+   "section": "🟠 Xiaomi / Redmi / Poco — המילטון רשמי",
+   "icon": "📱",
+   "name": "Xiaomi 17 12/512GB",
+   "sub": "המילטון",
+   "warranty": "🛡️ המילטון · 2 שנה",
+   "price": 3759
+  },
+  {
+   "id": "n301",
+   "section": "📟 טאבלטים",
+   "icon": "📟",
+   "name": "Samsung Tab A11 8.7\" 8/128GB",
+   "sub": "WiFi",
+   "warranty": "🛡️ Total Phone",
+   "price": 889
+  },
+  {
+   "id": "n302",
+   "section": "📟 טאבלטים",
+   "icon": "📟",
+   "name": "Samsung Tab A11 LTE 8/128GB",
+   "sub": "LTE",
+   "warranty": "🛡️ Total Phone",
+   "price": 1009
+  },
+  {
+   "id": "n303",
+   "section": "📟 טאבלטים",
+   "icon": "📟",
+   "name": "Samsung Tab S10 Lite 8/128GB",
+   "sub": "Total Phone",
+   "warranty": "🛡️ Total Phone",
+   "price": 1479
+  },
+  {
+   "id": "n304",
+   "section": "📟 טאבלטים",
+   "icon": "📟",
+   "name": "Teclast P30T 10.1\" 4/128GB",
+   "sub": "כולל כיסוי מקלדת",
+   "warranty": "🛡️ יבואן רשמי ח.י",
+   "price": 919
+  },
+  {
+   "id": "n305",
+   "section": "📟 טאבלטים",
+   "icon": "👦",
+   "name": "WEBEE טאבלט ילדים TAB 8",
+   "sub": "4/64GB · כולל כיסוי",
+   "warranty": "🛡️ יבואן רשמי ח.י",
+   "price": 809
+  },
+  {
+   "id": "n402",
+   "section": "🎧 שעונים, אוזניות וטלפונים",
+   "icon": "🎧",
+   "name": "AirPods 4",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 859
+  },
+  {
+   "id": "n403",
+   "section": "🎧 שעונים, אוזניות וטלפונים",
+   "icon": "🎧",
+   "name": "AirPods 4 ANC",
+   "sub": "יבואן רשמי",
+   "warranty": "🛡️ יבואן רשמי",
+   "price": 1079
+  },
+  {
+   "id": "n501",
+   "section": "🎧 שעונים, אוזניות וטלפונים",
+   "icon": "📞",
+   "name": "Nokia 105 4G",
+   "sub": "יבואן רשמי ח.י",
+   "warranty": "🛡️ יבואן רשמי ח.י",
+   "price": 534
+  },
+  {
+   "id": "n502",
+   "section": "🎧 שעונים, אוזניות וטלפונים",
+   "icon": "📞",
+   "name": "Nokia 2660 Flip",
+   "sub": "יבואן רשמי ח.י",
+   "warranty": "🛡️ יבואן רשמי ח.י",
+   "price": 639
+  }
+ ],
+ "used": [
+  {
+   "id": "u1787959613165",
+   "name": "גלקסי S22 256",
+   "price": 1000,
+   "condition": "מעולה",
+   "notes": "מגיע עם כבל וקופסא",
+   "status": "available",
+   "image": "img/used/1787959613165.jpg",
+   "added": "29.8.2026"
+  },
+  {
+   "id": "u1787959376229",
+   "name": "איפון 14 128",
+   "price": 1300,
+   "condition": "מעולה",
+   "notes": "ללא שריטות מצב חדש לעולם לא היה בתיקון 89 בריאות סוללה",
+   "status": "available",
+   "image": "img/used/1787959376229.jpg",
+   "added": "29.8.2026"
+  },
+  {
+   "id": "u1782269967547",
+   "name": "iphone 16 256",
+   "price": 2690,
+   "condition": "מעולה",
+   "notes": "90 בריאות סוללה מגיע עם מגן וכבל חדש אחריות 6 חודש העברה 50 אחוז",
+   "status": "available",
+   "image": "img/used/1782269967547.jpg",
+   "added": "24.6.2026"
+  },
+  {
+   "id": "u1782269497663",
+   "name": "s21 128 5g",
+   "price": 1200,
+   "condition": "מעולה",
+   "notes": "אחריות 3 חודש העברת נתונים ללא עלות במכשיר זה כולל כיסוי מגן ומדבקת סילקון",
+   "status": "available",
+   "image": "img/used/1782269497663.jpg",
+   "added": "24.6.2026"
+  },
+  {
+   "id": "u1782218653957",
+   "name": "איפון 16 פרו 256",
+   "price": 2689,
+   "condition": "מעולה",
+   "notes": "",
+   "status": "available",
+   "image": null,
+   "added": "23.6.2026"
+  }
+ ]
+}
