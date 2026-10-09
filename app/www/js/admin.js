@@ -32,7 +32,7 @@ const saveLocal = () => { storage.set('xp_admin_inv', inv); storage.set('xp_admi
 const b64 = (str) => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
 const gh = (path, opts = {}) => {
   const p = pub();
-  return nativeFetch(`https://api.github.com/repos/${p.repo}/${path}`, {
+  return nativeFetch(`https://api.github.com/repos/${p.repo}${path ? "/" + path : ""}`, {
     ...opts, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${p.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
   });
 };
@@ -336,13 +336,24 @@ function openPublishSettings(onChange) {
     </div>
     <div class="sheet-actions two"><button class="btn soft" id="ps-export">${icon('download')} ייצוא קובץ</button><button class="btn primary" id="ps-save">שמירה ובדיקה</button></div>`, { cls: 'tall' });
   $('#ps-save', s.el).onclick = async () => {
-    const np = { repo: $('#ps-repo', s.el).value.trim(), branch: $('#ps-branch', s.el).value.trim() || 'main', path: $('#ps-path', s.el).value.trim() || CONFIG.siteRepoPath, token: $('#ps-token', s.el).value.trim() };
+    const clean = (v) => v.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+    const np = { repo: clean($('#ps-repo', s.el).value), branch: $('#ps-branch', s.el).value.trim() || 'main', path: clean($('#ps-path', s.el).value) || CONFIG.siteRepoPath, token: $('#ps-token', s.el).value.replace(/\s+/g, '') };
+    // המאגרים אוחדו — תיקון אוטומטי של שם המאגר והנתיב הישנים
+    if (!np.repo || /\/xpressphone-site$/i.test(np.repo)) np.repo = CONFIG.siteRepo;
+    if (np.repo === CONFIG.siteRepo && np.path === 'shop-data.json') np.path = CONFIG.siteRepoPath;
+    $('#ps-repo', s.el).value = np.repo; $('#ps-path', s.el).value = np.path;
     storage.set('xp_admin_pub', np);
     const err = $('#ps-err', s.el); err.textContent = 'בודק…'; err.style.color = 'var(--muted)';
     try {
+      if (!np.token) throw new Error('חסר טוקן — הדביקו את הטוקן מ-GitHub');
+      const rr = await gh('');
+      if (rr.status === 401) throw new Error('הטוקן לא תקין (אולי הועתק חלקית או פג תוקפו) — צרו טוקן חדש');
+      if (rr.status === 404 || rr.status === 403) throw new Error(`הטוקן לא רואה את המאגר ${np.repo} — ביצירת הטוקן בחרו ב-Repository access את xpressphone-unified`);
+      if (!rr.ok) throw new Error('שגיאה בחיבור ל-GitHub (' + rr.status + ')');
       const r = await gh(`contents/${np.path}?ref=${encodeURIComponent(np.branch)}`);
-      if (r.status === 404) throw new Error('לא נמצא המאגר או הקובץ — בדקו את השם');
-      if (!r.ok) throw new Error('הטוקן לא תקין או בלי הרשאה למאגר');
+      if (r.status === 404) throw new Error(`המאגר תקין, אבל הקובץ ${np.path} לא נמצא בענף ${np.branch}`);
+      if (r.status === 403) throw new Error('לטוקן אין הרשאת Contents — בחרו Contents: Read and write');
+      if (!r.ok) throw new Error('הטוקן לא תקין או בלי הרשאה למאגר (' + r.status + ')');
       haptic.success(); toast('מחובר לאתר ✓', 'ok'); s.close(); onChange && onChange();
     } catch (e) { err.style.color = 'var(--bad)'; err.textContent = e.message; haptic.warn(); }
   };
