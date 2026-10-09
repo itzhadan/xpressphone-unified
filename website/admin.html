@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ניהול האתר | Xpressphone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#05070f;--surface:#0e1526;--surf2:#131d30;--border:rgba(255,255,255,.07);--border2:rgba(0,212,255,.2);--accent:#00d4ff;--text:#eef2ff;--muted:#6b7fa8;--muted2:#9aadcc;--green:#22c55e;--red:#ff6b6b;--yellow:#facc15}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',system-ui,Arial;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px}
+    a{text-decoration:none;color:inherit}
+
+
+    #login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:999}
+    .login-glow{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(0,212,255,.12) 0%,transparent 65%);pointer-events:none}
+    .login-card{position:relative;z-index:1;background:var(--surface);border:1px solid var(--border2);border-radius:28px;padding:44px 36px;width:100%;max-width:360px;text-align:center;box-shadow:0 32px 80px rgba(0,0,0,.5)}
+    .login-logo{margin-bottom:20px}
+    .login-logo-ring{width:80px;height:80px;border-radius:24px;background:linear-gradient(135deg,rgba(0,212,255,.15),rgba(167,139,250,.1));border:1px solid rgba(0,212,255,.3);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto;box-shadow:0 0 40px rgba(0,212,255,.15)}
+    .login-brand{font-size:20px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px}
+    .login-subtitle{font-size:12px;color:var(--muted);margin-bottom:32px;letter-spacing:.3px}
+    .pin-dots{display:flex;gap:16px;justify-content:center;margin-bottom:28px}
+    .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border2);background:transparent;transition:all .15s}
+    .dot.filled{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(0,212,255,.5)}
+    .dot.error{background:var(--red);border-color:var(--red);animation:shake .3s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+    .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .num-btn{padding:18px;border-radius:14px;background:var(--surf2);border:1px solid var(--border);color:var(--text);font-size:20px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+    .num-btn:hover{background:rgba(0,212,255,.08);border-color:var(--border2);transform:scale(1.04)}
+    .num-btn:active{transform:scale(.96)}
+    .clear-btn{color:var(--muted);font-size:18px}
+    .enter-btn{background:var(--accent);color:#000;border-color:var(--accent);font-size:18px}
+    .enter-btn:hover{background:rgba(0,212,255,.85)}
+    .login-err{color:var(--red);font-size:13px;font-weight:600;display:none;margin-top:4px}
+
+
+    #app{display:none;max-width:760px;margin:0 auto}
+    .app-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+    .app-header h1{font-size:22px;font-weight:900;letter-spacing:-.5px}
+    .app-header a{font-size:13px;color:var(--accent)}
+
+    .add-form{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:28px;margin-bottom:28px}
+    .add-form h2{font-size:17px;font-weight:800;margin-bottom:20px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    .form-row.single{grid-template-columns:1fr}
+    .field label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+    .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s}
+    .field input:focus,.field select,.field textarea:focus{border-color:var(--accent)}
+    .field select option{background:#0e1526;color:#eef2ff}
+    .field textarea{min-height:70px;resize:vertical}
+    .image-picker{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.035);border:1px dashed rgba(0,212,255,.25);border-radius:14px;padding:12px}
+    .image-preview{width:82px;height:82px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:24px;flex-shrink:0}
+    .image-preview img{width:100%;height:100%;object-fit:cover;display:block}
+    .image-actions{flex:1;min-width:0}
+    .image-actions input{padding:10px;background:rgba(255,255,255,.04)}
+    .image-actions small{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.4}
+    .price-calc{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--muted);margin-top:4px}
+    .price-calc strong{color:var(--accent);font-size:16px}
+    .add-btn{width:100%;padding:14px;border-radius:12px;background:var(--green);border:none;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:16px;transition:filter .2s,transform .15s}
+    .add-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+    .inventory{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px}
+    .inventory h2{font-size:17px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .inv-count{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);color:var(--accent);font-size:12px;padding:2px 8px;border-radius:999px}
+    .inv-empty{text-align:center;color:var(--muted);padding:32px;font-size:14px}
+    .inv-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+    .inv-item:last-child{border-bottom:none}
+    .inv-emoji{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+    .inv-info{flex:1;min-width:0}
+    .inv-info strong{display:block;font-size:14px;font-weight:700;margin-bottom:2px}
+    .inv-info span{font-size:12px;color:var(--muted)}
+    .inv-price{font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap}
+    .inv-delete{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.2);color:var(--red);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s;white-space:nowrap}
+    .inv-delete:hover{background:rgba(255,107,107,.2)}
+    .inv-status{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;display:inline-block;margin-top:4px}
+    .s-available{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+    .s-sold{background:rgba(255,107,107,.1);color:var(--red);border:1px solid rgba(255,107,107,.2)}
+    .s-reserved{background:rgba(250,204,21,.1);color:var(--yellow);border:1px solid rgba(250,204,21,.2)}
+
+    .export-btn{margin-top:16px;padding:11px 20px;border-radius:10px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;transition:background .2s}
+    .export-btn:hover{background:rgba(0,212,255,.15)}
+    .about-manager{background:var(--surface);border:1px solid rgba(167,139,250,.3);border-radius:20px;padding:28px;margin-top:28px}
+    .about-manager h2{font-size:17px;font-weight:800;margin-bottom:8px}
+    .manager-note{color:var(--muted2);font-size:13px;line-height:1.7;margin-bottom:20px}
+    .about-list{display:grid;gap:12px;margin-top:18px}
+    .about-item{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025)}
+    .about-thumb{width:72px;height:72px;border-radius:10px;object-fit:cover;background:#090d1a;flex-shrink:0}
+    .about-info{flex:1;min-width:0}
+    .about-info strong,.about-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .about-info strong{font-size:14px;margin-bottom:4px}
+    .about-info span{font-size:12px;color:var(--muted)}
+    .about-controls{display:flex;gap:6px}
+    .icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);color:var(--text);cursor:pointer;font-size:16px}
+    .icon-btn.danger{color:var(--red);border-color:rgba(255,107,107,.25)}
+    .download-about{width:100%;margin-top:18px;padding:14px;border-radius:12px;background:#a78bfa;border:none;color:#070912;font-weight:900;font-size:15px;cursor:pointer}
+    .download-about:disabled{opacity:.55;cursor:wait}
+    .about-status{display:none;margin-top:12px;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.5}
+    .about-status.show{display:block}
+    .about-status.ok{background:rgba(34,197,94,.1);color:#86efac;border:1px solid rgba(34,197,94,.25)}
+    .about-status.err{background:rgba(255,107,107,.1);color:#fca5a5;border:1px solid rgba(255,107,107,.25)}
+
+    .ai-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:22px 24px;margin-bottom:28px}
+    .ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .ai-head h2{font-size:17px;font-weight:800}
+    .ai-state{font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px}
+    .ai-state.on{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+    .ai-state.off{background:rgba(255,107,107,.1);color:var(--red);border:1px solid rgba(255,107,107,.25)}
+    .ai-toggle{width:100%;padding:14px;border-radius:12px;border:none;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:16px;transition:filter .2s}
+    .ai-toggle:hover{filter:brightness(1.1)}
+    .ai-toggle.close{background:linear-gradient(135deg,#ef4444,#f97316)}
+    .ai-toggle.open{background:linear-gradient(135deg,#22c55e,#0ea5e9)}
+    .ai-note{color:var(--muted2);font-size:12px;line-height:1.6;margin-top:10px}
+    .ai-msg{color:var(--red);font-size:13px;font-weight:600;margin-top:8px;min-height:16px}
+    .ai-login{display:none;margin-top:14px;gap:8px;grid-template-columns:1fr 1fr auto}
+    .ai-login input{padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-family:inherit;font-size:14px;direction:ltr}
+    .ai-login button{padding:11px 16px;border-radius:10px;border:none;background:var(--accent);color:#000;font-weight:800;cursor:pointer}
+    @media(max-width:560px){.ai-login{grid-template-columns:1fr}}
+    .st-card{background:var(--surface);border:1px solid rgba(167,139,250,.3);border-radius:20px;padding:22px 24px;margin-bottom:28px}
+    .st-tabs{display:flex;gap:6px;margin:14px 0 12px}
+    .st-tab{flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surf2);color:var(--muted2);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+    .st-tab.on{background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.45);color:var(--text)}
+    .st-row{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+    .st-row:last-child{border-bottom:none}
+    .st-row.head{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.5px;padding-top:0}
+    .st-row b{font-size:16px;font-variant-numeric:tabular-nums}
+    .st-name{font-weight:700}
+    .st-name small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:2px}
+    .st-ok{color:var(--green)} .st-bad{color:var(--red)} .st-fb{color:var(--yellow)}
+    .st-empty{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+    .st-errors{margin-top:12px;font-size:12px;color:var(--muted2);line-height:1.7}
+    .st-errors div{border-top:1px solid var(--border);padding-top:6px;margin-top:6px}
+    .st-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .st-links a,.st-links button{flex:1;min-width:140px;text-align:center;padding:11px;border-radius:10px;border:1px solid rgba(167,139,250,.35);background:rgba(167,139,250,.08);color:#c4b5fd;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+
+    @media(max-width:560px){.form-row{grid-template-columns:1fr}.about-item{align-items:flex-start}.about-controls{flex-direction:column}}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-glow"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-ring">
+        <span>🔐</span>
+      </div>
+    </div>
+    <div class="login-brand">Xpressphone INC</div>
+    <div class="login-subtitle">ניהול מערכת · כניסה מורשים בלבד</div>
+
+    <div class="pin-dots" id="pin-dots">
+      <div class="dot" id="d0"></div>
+      <div class="dot" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+    </div>
+
+    <div class="numpad">
+      <button class="num-btn" onclick="addDigit(1)">1</button>
+      <button class="num-btn" onclick="addDigit(2)">2</button>
+      <button class="num-btn" onclick="addDigit(3)">3</button>
+      <button class="num-btn" onclick="addDigit(4)">4</button>
+      <button class="num-btn" onclick="addDigit(5)">5</button>
+      <button class="num-btn" onclick="addDigit(6)">6</button>
+      <button class="num-btn" onclick="addDigit(7)">7</button>
+      <button class="num-btn" onclick="addDigit(8)">8</button>
+      <button class="num-btn" onclick="addDigit(9)">9</button>
+      <button class="num-btn clear-btn" onclick="clearPin()">⌫</button>
+      <button class="num-btn" onclick="addDigit(0)">0</button>
+      <button class="num-btn enter-btn" onclick="doLogin()">✓</button>
+    </div>
+
+    <div class="login-err" id="login-err">קוד שגוי — נסה שוב</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="app-header">
+    <h1>🛠️ ניהול האתר — Xpressphone</h1>
+    <a href="shop.html" target="_blank">← צפה בחנות</a>
+  </div>
+
+  <!-- AI SWITCH (expresphone.com AI only — not related to Cozy) -->
+  <div class="ai-card">
+    <div class="ai-head">
+      <h2>🤖 עוזר AI באתר</h2>
+      <span class="ai-state" id="ai-state">בודק...</span>
+    </div>
+    <div class="ai-login" id="ai-login">
+      <input id="ai-user" value="leviydan" autocomplete="username" placeholder="שם משתמש">
+      <input id="ai-pass" type="password" autocomplete="current-password" placeholder="סיסמת AI">
+      <button type="button" onclick="aiLogin(document.getElementById('ai-user').value, document.getElementById('ai-pass').value)">כניסה</button>
+    </div>
+    <button class="ai-toggle" id="ai-toggle" onclick="aiToggle()" style="display:none"></button>
+    <div class="ai-note">כשסגור — אין AI באתר לאף אחד, חוץ ממך (leviydan) שתמיד פתוח לך. המתג הזה נפרד מכוזי.</div>
+    <div class="ai-msg" id="ai-msg"></div>
+  </div>
+
+  <!-- AI USAGE STATS (from the AI server on the Linux PC) -->
+  <div class="st-card">
+    <div class="ai-head">
+      <h2>📊 שימוש במודלים</h2>
+      <span class="ai-note" id="st-updated" style="margin:0"></span>
+    </div>
+    <div class="st-tabs">
+      <button class="st-tab on" data-range="today" onclick="statsRange(this)">היום</button>
+      <button class="st-tab" data-range="week" onclick="statsRange(this)">7 ימים</button>
+      <button class="st-tab" data-range="month" onclick="statsRange(this)">החודש</button>
+    </div>
+    <div id="st-table"><div class="st-empty">טוען...</div></div>
+    <div class="st-errors" id="st-errors"></div>
+    <div class="st-links">
+      <a href="https://ollama.com/settings" target="_blank" rel="noopener">☁️ מכסת Ollama (כמה % ניצלתי)</a>
+      <button type="button" onclick="statsLoad()">🔄 רענן</button>
+    </div>
+    <div class="ai-note">ספירה בלבד — השאלות והתשובות עצמן לא נשמרות. "גיבוי" = מודל 1 נפל ומודל 2 ענה במקומו.</div>
+  </div>
+
+  <!-- ADD FORM -->
+  <div class="add-form">
+    <h2>➕ הוסף פריט חדש</h2>
+
+    <div class="form-row">
+      <div class="field">
+        <label>סוג פריט</label>
+        <select id="f-type" onchange="updateEmoji()">
+          <option value="used">📱 יד 2 — מכשיר למכירה</option>
+          <option value="phone">📱 טלפון יד שניה</option>
+          <option value="tablet">📟 טאבלט יד שניה</option>
+          <option value="part">🔧 חלק חילוף</option>
+          <option value="accessory">🎧 אביזר</option>
+          <option value="service">⚙️ שירות תיקון</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>שם המוצר</label>
+        <input type="text" id="f-name" placeholder="לדוגמה: iPhone 13 128GB שחור">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>מחיר חלק / עלות (₪)</label>
+        <input type="number" id="f-cost" placeholder="0" oninput="calcPrice()">
+      </div>
+      <div class="field">
+        <label>מחיר ללקוח (₪)</label>
+        <input type="number" id="f-price" placeholder="מחושב אוטומטית" oninput="manualPrice()">
+        <div class="price-calc" id="price-preview">הזן עלות — המחיר יחושב אוטומטית</div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>מצב המוצר</label>
+        <select id="f-condition">
+          <option value="מעולה">✨ מעולה</option>
+          <option value="טוב מאוד">👍 טוב מאוד</option>
+          <option value="טוב">👌 טוב</option>
+          <option value="חדש">🆕 חדש</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>סטטוס</label>
+        <select id="f-status">
+          <option value="available">✅ זמין</option>
+          <option value="reserved">⏳ שמור</option>
+          <option value="sold">❌ נמכר</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="field">
+        <label>תמונה מהמכשיר / גלריה</label>
+        <div class="image-picker">
+          <div class="image-preview" id="image-preview">📷</div>
+          <div class="image-actions">
+            <input type="file" id="f-image" accept="image/*" capture="environment" onchange="handleImage(event)">
+            <small>אפשר לצלם מהסמארטפון או לבחור תמונה מהגלריה. מומלץ תמונה ברורה של המכשיר.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="field">
+        <label>הערות (אופציונלי)</label>
+        <textarea id="f-notes" placeholder="לדוגמה: סוללה 91%, ללא שריטות, עם קופסה מקורית"></textarea>
+      </div>
+    </div>
+
+    <button class="add-btn" onclick="addItem()">✅ הוסף לחנות עכשיו</button>
+  </div>
+
+  <!-- INVENTORY LIST -->
+  <div class="inventory">
+    <h2>
+      📦 מלאי קיים
+      <span class="inv-count" id="inv-count">0 פריטים</span>
+    </h2>
+    <div id="inv-list"><div class="inv-empty">עדיין אין פריטים — הוסף את הראשון למעלה 👆</div></div>
+    <button class="export-btn" onclick="exportToShop()">🔄 עדכן תצוגה במכשיר הזה</button>
+    <button class="export-btn" onclick="downloadShopData()">⬇️ הורד קובץ לחנות Netlify</button>
+  </div>
+
+  <div class="about-manager">
+    <h2>🖼️ הוספת תמונות לדף אודות</h2>
+    <p class="manager-note">הוסף תמונות, סדר אותן והורד קובץ <strong>about.html</strong> מוכן. לאחר מכן מעלים את הקובץ ל-GitHub ועושים Commit.</p>
+
+    <div class="form-row">
+      <div class="field">
+        <label>כותרת לתמונה</label>
+        <input type="text" id="about-title" placeholder="לדוגמה: המעבדה שלנו">
+      </div>
+      <div class="field">
+        <label>תיאור קצר</label>
+        <input type="text" id="about-description" placeholder="לדוגמה: ציוד מקצועי ותיקונים ברמת רכיב">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>תג קטן (אופציונלי)</label>
+        <input type="text" id="about-badge" placeholder="לדוגמה: Xpressphone INC">
+      </div>
+      <div class="field">
+        <label>צבע הכותרת</label>
+        <input type="color" id="about-color" value="#00d4ff" style="height:46px;padding:5px">
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="field">
+        <label>בחירת תמונה</label>
+        <div class="image-picker">
+          <div class="image-preview" id="about-image-preview">📷</div>
+          <div class="image-actions">
+            <input type="file" id="about-image" accept="image/*" onchange="handleAboutImage(event)">
+            <small>התמונה תוקטן ותוטמע ישירות בתוך about.html, ללא תיקיית תמונות נוספת.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="add-btn" onclick="addAboutImage()">✅ הוסף לגלריית אודות</button>
+    <div class="about-list" id="about-list"></div>
+
+    <button class="download-about" id="download-about-btn" onclick="downloadAboutHtml()">⬇️ הורד about.html מוכן ל-GitHub</button>
+    <input type="file" id="about-source-file" accept=".html,text/html" hidden onchange="useSelectedAboutFile(event)">
+    <div class="about-status" id="about-status"></div>
+  </div>
+</div>
+
+<script>
+const PIN = "8899"; // שנה את זה לקוד שלך!
+
+const EMOJI = {used:'📱', phone:'📱', tablet:'📟', part:'🔧', accessory:'🎧', service:'⚙️'};
+const LABOR = 289;
+
+let items = JSON.parse(localStorage.getItem('xp_inventory') || '[]');
+let aboutImages = JSON.parse(localStorage.getItem('xp_about_images') || '[]');
+
+let pinEntry = '';
+let selectedImage = '';
+let selectedAboutImage = '';
+
+function normalizeShopItems(value) {
+  return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : [];
+}
+
+function shopItemKey(item) {
+  return String(item.id || `${item.name || ''}-${item.price || ''}-${item.added || ''}`);
+}
+
+function mergeShopItems(localItems, publishedItems) {
+  const merged = new Map();
+  normalizeShopItems(publishedItems).forEach(item => merged.set(shopItemKey(item), item));
+  normalizeShopItems(localItems).forEach(item => merged.set(shopItemKey(item), item));
+  return Array.from(merged.values()).sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+}
+
+async function loadPublishedShopData() {
+  try {
+    const response = await fetch('/shop-data.json?admin_merge=' + Date.now(), {cache: 'no-store'});
+    if (!response.ok) return [];
+    return normalizeShopItems(await response.json());
+  } catch (err) {
+    return [];
+  }
+}
+
+async function syncPublishedShopData() {
+  const publishedItems = await loadPublishedShopData();
+  if (!publishedItems.length) return;
+  const before = items.length;
+  items = mergeShopItems(items, publishedItems);
+  if (items.length !== before) {
+    save();
+    renderList();
+  }
+}
+
+function addDigit(d) {
+  if (pinEntry.length >= 4) return;
+  pinEntry += d;
+  updateDots();
+  if (pinEntry.length === 4) setTimeout(doLogin, 200);
+}
+
+function clearPin() {
+  pinEntry = pinEntry.slice(0,-1);
+  updateDots();
+  document.getElementById('login-err').style.display = 'none';
+}
+
+function updateDots() {
+  for (let i=0;i<4;i++) {
+    const d = document.getElementById('d'+i);
+    d.classList.toggle('filled', i < pinEntry.length);
+    d.classList.remove('error');
+  }
+}
+
+function doLogin() {
+  if (pinEntry === PIN) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    renderList();
+    renderAboutList();
+    syncPublishedShopData();
+    aiStart(pinEntry);
+    statsLoad();
+    if (!window._statsTimer) window._statsTimer = setInterval(() => { if (!document.hidden) statsLoad(); }, 60000);
+  } else {
+    for (let i=0;i<4;i++) document.getElementById('d'+i).classList.add('error');
+    document.getElementById('login-err').style.display = 'block';
+    setTimeout(() => { pinEntry = ''; updateDots(); }, 600);
+  }
+}
+
+function updateEmoji() { calcPrice(); }
+
+function handleImage(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    alert('נא לבחור קובץ תמונה');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function() {
+    selectedImage = reader.result;
+    document.getElementById('image-preview').innerHTML = `<img src="${selectedImage}" alt="תצוגה מקדימה">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function calcPrice() {
+  const cost = parseFloat(document.getElementById('f-cost').value) || 0;
+  const type = document.getElementById('f-type').value;
+  let price, note;
+  if (type === 'used' || type === 'phone' || type === 'tablet') {
+    price = cost; // יד שניה — מחיר ישיר
+    note = `מחיר מכירה: <strong>₪${price}</strong>`;
+  } else if (type === 'service' || type === 'part') {
+    price = cost + LABOR;
+    note = `עלות חלק ₪${cost} + עבודה ₪${LABOR} = <strong>₪${price}</strong>`;
+  } else {
+    price = cost;
+    note = `מחיר: <strong>₪${price}</strong>`;
+  }
+  document.getElementById('f-price').value = price || '';
+  document.getElementById('price-preview').innerHTML = cost ? note : 'הזן עלות — המחיר יחושב אוטומטית';
+}
+
+function manualPrice() {
+  document.getElementById('price-preview').innerHTML = `מחיר ידני: <strong>₪${document.getElementById('f-price').value}</strong>`;
+}
+
+function addItem() {
+  const name  = document.getElementById('f-name').value.trim();
+  const price = parseFloat(document.getElementById('f-price').value);
+  const type  = document.getElementById('f-type').value;
+  if (!name) { alert('נא להזין שם מוצר'); return; }
+  if (!price || price <= 0) { alert('נא להזין מחיר תקין'); return; }
+
+  const item = {
+    id: Date.now(),
+    type,
+    category: type === 'used' || type === 'phone' || type === 'tablet' ? 'used' : 'shop',
+    emoji: EMOJI[type],
+    name,
+    image: selectedImage,
+    cost: parseFloat(document.getElementById('f-cost').value) || 0,
+    price,
+    condition: document.getElementById('f-condition').value,
+    status: document.getElementById('f-status').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    added: new Date().toLocaleDateString('he-IL')
+  };
+
+  items.unshift(item);
+  save();
+  renderList();
+  clearForm();
+  alert(`✅ "${name}" נוסף לחנות!`);
+}
+
+function deleteItem(id) {
+  if (!confirm('למחוק פריט זה?')) return;
+  items = items.filter(i => i.id !== id);
+  save();
+  renderList();
+}
+
+function toggleStatus(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  const cycle = {available:'reserved', reserved:'sold', sold:'available'};
+  item.status = cycle[item.status];
+  save();
+  renderList();
+}
+
+function save() {
+  localStorage.setItem('xp_inventory', JSON.stringify(items));
+  localStorage.setItem('xp_shop_data', JSON.stringify(items));
+}
+
+function clearForm() {
+  ['f-name','f-cost','f-price','f-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-image').value = '';
+  selectedImage = '';
+  document.getElementById('image-preview').innerHTML = '📷';
+  document.getElementById('price-preview').innerHTML = 'הזן עלות — המחיר יחושב אוטומטית';
+}
+
+const STATUS_LABEL = {available:'זמין', reserved:'שמור', sold:'נמכר'};
+const STATUS_CLASS  = {available:'s-available', reserved:'s-reserved', sold:'s-sold'};
+
+function renderList() {
+  const el = document.getElementById('inv-list');
+  document.getElementById('inv-count').textContent = `${items.length} פריטים`;
+  if (!items.length) {
+    el.innerHTML = '<div class="inv-empty">עדיין אין פריטים — הוסף את הראשון למעלה 👆</div>';
+    return;
+  }
+  el.innerHTML = items.map(i => `
+    <div class="inv-item">
+      <div class="inv-emoji">${i.image ? `<img src="${i.image}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px">` : i.emoji}</div>
+      <div class="inv-info">
+        <strong>${i.name}</strong>
+        <span>${i.condition} · נוסף: ${i.added}${i.notes ? ' · ' + i.notes : ''}</span>
+        <span class="inv-status ${STATUS_CLASS[i.status]}" onclick="toggleStatus(${i.id})" style="cursor:pointer" title="לחץ לשינוי סטטוס">
+          ${STATUS_LABEL[i.status]}
+        </span>
+      </div>
+      <div class="inv-price">₪${i.price}</div>
+      <button class="inv-delete" onclick="deleteItem(${i.id})">🗑️ מחק</button>
+    </div>
+  `).join('');
+}
+
+function exportToShop() {
+  save();
+  alert('✅ התצוגה במכשיר הזה עודכנה. כדי לפרסם ב-Netlify לכולם, הורד shop-data.json והעלה אותו לאתר.');
+}
+
+async function downloadShopData() {
+  const publishedItems = await loadPublishedShopData();
+  items = mergeShopItems(items, publishedItems);
+  save();
+  renderList();
+  const data = JSON.stringify(items, null, 2);
+  const blob = new Blob([data], {type: 'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'shop-data.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function handleAboutImage(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    alert('נא לבחור קובץ תמונה');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function() {
+    const img = new Image();
+    img.onload = function() {
+      const maxSide = 1600;
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      selectedAboutImage = canvas.toDataURL('image/jpeg', .86);
+      document.getElementById('about-image-preview').innerHTML = `<img src="${selectedAboutImage}" alt="תצוגה מקדימה">`;
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function addAboutImage() {
+  const title = document.getElementById('about-title').value.trim();
+  if (!title) { alert('נא להזין כותרת לתמונה'); return; }
+  if (!selectedAboutImage) { alert('נא לבחור תמונה'); return; }
+
+  aboutImages.push({
+    id: Date.now(),
+    title,
+    description: document.getElementById('about-description').value.trim(),
+    badge: document.getElementById('about-badge').value.trim(),
+    color: document.getElementById('about-color').value || '#00d4ff',
+    image: selectedAboutImage
+  });
+  saveAboutImages();
+  renderAboutList();
+  clearAboutForm();
+}
+
+function clearAboutForm() {
+  ['about-title','about-description','about-badge'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('about-image').value = '';
+  document.getElementById('about-color').value = '#00d4ff';
+  document.getElementById('about-image-preview').innerHTML = '📷';
+  selectedAboutImage = '';
+}
+
+function saveAboutImages() {
+  try {
+    localStorage.setItem('xp_about_images', JSON.stringify(aboutImages));
+  } catch (error) {
+    alert('אין מספיק מקום בדפדפן לשמירת התמונות. הורד את about.html ואז מחק תמונות ישנות מהרשימה.');
+  }
+}
+
+function renderAboutList() {
+  const el = document.getElementById('about-list');
+  if (!aboutImages.length) {
+    el.innerHTML = '<div class="inv-empty">עדיין לא נוספו תמונות חדשות לאודות</div>';
+    return;
+  }
+  el.innerHTML = aboutImages.map((item, index) => `
+    <div class="about-item">
+      <img class="about-thumb" src="${item.image}" alt="">
+      <div class="about-info">
+        <strong style="color:${safeColor(item.color)}">${escapeHtml(item.title)}</strong>
+        <span>${escapeHtml(item.description || 'ללא תיאור')}</span>
+      </div>
+      <div class="about-controls">
+        <button class="icon-btn" onclick="moveAboutImage(${index},-1)" title="העבר למעלה">↑</button>
+        <button class="icon-btn" onclick="moveAboutImage(${index},1)" title="העבר למטה">↓</button>
+        <button class="icon-btn danger" onclick="deleteAboutImage(${item.id})" title="מחק">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function moveAboutImage(index, direction) {
+  const next = index + direction;
+  if (next < 0 || next >= aboutImages.length) return;
+  [aboutImages[index], aboutImages[next]] = [aboutImages[next], aboutImages[index]];
+  saveAboutImages();
+  renderAboutList();
+}
+
+function deleteAboutImage(id) {
+  if (!confirm('למחוק את התמונה מרשימת אודות?')) return;
+  aboutImages = aboutImages.filter(item => item.id !== id);
+  saveAboutImages();
+  renderAboutList();
+}
+
+function escapeHtml(value) {
+  return String(value || '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;'
+  })[char]);
+}
+
+function safeColor(value) {
+  return /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#00d4ff';
+}
+
+function buildAboutSlides() {
+  return aboutImages.map(item => {
+    const color = safeColor(item.color);
+    return `
+      <div class="cert-slide" style="min-width:100%;padding:24px 20px 28px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:16px">
+        <div style="text-align:center">
+          <div style="font-size:17px;font-weight:900;color:${color};margin-bottom:4px">${escapeHtml(item.title)}</div>
+          ${item.description ? `<div style="font-size:13px;color:#9aadcc;margin-bottom:8px">${escapeHtml(item.description)}</div>` : ''}
+          ${item.badge ? `<div style="display:inline-block;background:${color};color:#000;font-weight:900;font-size:11px;padding:4px 12px;border-radius:999px">${escapeHtml(item.badge)}</div>` : ''}
+        </div>
+        <div style="width:100%;max-width:720px;border-radius:14px;overflow:hidden;border:2px solid ${color}44;box-shadow:0 8px 32px rgba(0,0,0,.4)">
+          <img src="${item.image}" alt="${escapeHtml(item.title)}" style="width:100%;height:auto;display:block;object-fit:contain;max-height:520px;background:#0e1526" loading="lazy">
+        </div>
+      </div>`;
+  }).join('\n');
+}
+
+async function downloadAboutHtml() {
+  const button = document.getElementById('download-about-btn');
+  button.disabled = true;
+  button.textContent = 'מכין את הקובץ...';
+  showAboutStatus('', '');
+  try {
+    const response = await fetch('about.html?admin_export=' + Date.now(), {cache:'no-store'});
+    if (!response.ok) throw new Error('לא ניתן לקרוא את about.html');
+    exportAboutSource(await response.text());
+  } catch (error) {
+    resetAboutButton();
+    showAboutStatus('לא הצלחתי לקרוא אוטומטית את about.html. בחר אותו מהמחשב, וההורדה תמשיך מיד.', 'err');
+    document.getElementById('about-source-file').click();
+  }
+}
+
+function useSelectedAboutFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => exportAboutSource(reader.result);
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function exportAboutSource(source) {
+  const start = '<!-- XP_ABOUT_GALLERY_START -->';
+  const end = '<!-- XP_ABOUT_GALLERY_END -->';
+  const startIndex = source.indexOf(start);
+  const endIndex = source.indexOf(end);
+  if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) {
+    resetAboutButton();
+    showAboutStatus('בקובץ about.html חסר אזור הניהול. העלה קודם את קובץ about.html החדש שקיבלת יחד עם admin.html.', 'err');
+    return;
+  }
+
+  const managedBlock = `${start}\n${buildAboutSlides()}\n      ${end}`;
+  const html = source.slice(0, startIndex) + managedBlock + source.slice(endIndex + end.length);
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'about.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  resetAboutButton();
+  showAboutStatus('הקובץ about.html הורד בהצלחה. כעת העלה אותו ל-GitHub ובצע Commit.', 'ok');
+}
+
+function resetAboutButton() {
+  const button = document.getElementById('download-about-btn');
+  button.disabled = false;
+  button.textContent = '⬇️ הורד about.html מוכן ל-GitHub';
+}
+
+function showAboutStatus(message, type) {
+  const el = document.getElementById('about-status');
+  el.textContent = message;
+  el.className = `about-status${message ? ' show ' + type : ''}`;
+}
+
+// ===== AI switch for expresphone.com (server: arnonidan.pythonanywhere.com) =====
+const AI_API = 'https://arnonidan.pythonanywhere.com';
+let aiToken = '', aiOn = true;
+try { aiToken = localStorage.getItem('xp_site_token') || ''; } catch (e) {}
+function aiSaveToken(t) {
+  aiToken = t || '';
+  try { t ? localStorage.setItem('xp_site_token', t) : localStorage.removeItem('xp_site_token'); } catch (e) {}
+}
+function aiHeaders(json) {
+  const h = {};
+  if (json) h['Content-Type'] = 'application/json';
+  if (aiToken) h['X-Site-Token'] = aiToken;
+  return h;
+}
+function aiMsg(text) { document.getElementById('ai-msg').textContent = text || ''; }
+function aiPaint(isAdmin) {
+  const state = document.getElementById('ai-state'), btn = document.getElementById('ai-toggle');
+  state.textContent = aiOn ? '🟢 פתוח לכולם' : '🔴 סגור (רק לך פתוח)';
+  state.className = 'ai-state ' + (aiOn ? 'on' : 'off');
+  btn.textContent = aiOn ? '🔴 סגור AI באתר' : '🟢 פתח AI באתר';
+  btn.className = 'ai-toggle ' + (aiOn ? 'close' : 'open');
+  btn.style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('ai-login').style.display = isAdmin ? 'none' : 'grid';
+}
+async function aiLoad() {
+  try {
+    const r = await fetch(AI_API + '/api/ai/site-status?ts=' + Date.now(), {cache:'no-store', credentials:'omit', headers: aiHeaders(false)});
+    const d = await r.json();
+    aiOn = d.global_enabled !== false;
+    const isAdmin = d.site_admin === true;
+    if (aiToken && !isAdmin) aiSaveToken('');
+    aiPaint(isAdmin);
+    return isAdmin;
+  } catch (e) {
+    document.getElementById('ai-state').textContent = '⚠️ אין חיבור';
+    aiMsg('השרת לא זמין כרגע. נסה לרענן.');
+    return false;
+  }
+}
+async function aiLogin(user, pass, quiet) {
+  if (!quiet) aiMsg('בודק...');
+  try {
+    const r = await fetch(AI_API + '/api/ai/site-login', {method:'POST', credentials:'omit', headers: aiHeaders(true), body: JSON.stringify({username: String(user || '').trim(), pin: String(pass || '').trim()})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok || d.role !== 'admin') { if (!quiet) aiMsg(d.error || 'הכניסה נכשלה.'); return false; }
+    aiSaveToken(d.token); aiMsg('');
+    document.getElementById('ai-pass').value = '';
+    return aiLoad();
+  } catch (e) { if (!quiet) aiMsg('אין חיבור לשרת.'); return false; }
+}
+// after the page PIN: connect to the AI server automatically (same code), otherwise show the login fields
+async function aiStart(pin) {
+  if (await aiLoad()) return;
+  await aiLogin('leviydan', pin, true);
+}
+async function aiToggle() {
+  const want = !aiOn;
+  if (!want && !confirm('לסגור את ה-AI באתר לכולם (חוץ ממך)?')) return;
+  aiMsg('שומר...');
+  try {
+    const r = await fetch(AI_API + '/api/ai/site-ai-switch', {method:'POST', credentials:'omit', headers: aiHeaders(true), body: JSON.stringify({enabled: want})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) { aiMsg(d.error || 'לא נשמר.'); if (r.status === 403) { aiSaveToken(''); aiLoad(); } return; }
+    aiOn = d.enabled; aiPaint(true); aiMsg('');
+  } catch (e) { aiMsg('אין חיבור לשרת.'); }
+}
+
+// ===== AI usage stats (ai.expresphone.com/api/stats) =====
+const STATS_API = 'https://ai.expresphone.com/api/stats';
+const MODEL_LABEL = {
+  'deepseek-v4.1-flash': ['⚡ DeepSeek 4.1 Flash', 'מודל 1 · ענן'],
+  'kimi-k3': ['🧠 Kimi K3', 'מודל 2 · ענן · הכי חכם'],
+  'deepseek-v4-flash': ['DeepSeek 4 Flash (ישן)', 'הוצא משימוש'],
+  'qwen3.5:4b': ['👁️ Qwen 3.5', 'מקומי'],
+  'hf.co/dicta-il/DictaLM-3.0-Nemotron-12B-Instruct-GGUF:Q4_K_M': ['🖥️ DictaLM', 'מקומי'],
+  'gemma3:4b': ['Gemma 3', 'מקומי · חיפוש'],
+};
+let statsData = null, statsWhich = 'today';
+function statsFmt(n) { n = Number(n) || 0; return n >= 1000000 ? (n / 1000000).toFixed(1) + 'M' : n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n); }
+function statsRange(btn) {
+  document.querySelectorAll('.st-tab').forEach(b => b.classList.toggle('on', b === btn));
+  statsWhich = btn.dataset.range; statsRender();
+}
+function statsRender() {
+  const box = document.getElementById('st-table');
+  if (!statsData) return;
+  const rows = Object.entries(statsData[statsWhich] || {}).sort((a, b) => (b[1].answers + b[1].failures) - (a[1].answers + a[1].failures));
+  if (!rows.length) { box.innerHTML = '<div class="st-empty">אין עדיין שימוש בתקופה הזאת</div>'; }
+  else {
+    box.innerHTML = '<div class="st-row head"><span>מודל</span><span>תשובות</span><span>נפילות</span><span>גיבוי</span></div>' +
+      rows.map(([model, r]) => {
+        const label = MODEL_LABEL[model] || (model.startsWith('gemini') ? ['🖼️ Gemini', 'תמונות'] : [model, '']);
+        return `<div class="st-row">
+          <span class="st-name">${escapeHtml(label[0])}<small>${escapeHtml(label[1])}${(r.in || r.out) ? ' · ' + statsFmt((r.in || 0) + (r.out || 0)) + ' טוקנים' : ''}</small></span>
+          <b class="st-ok">${statsFmt(r.answers)}</b>
+          <b class="${r.failures ? 'st-bad' : ''}">${statsFmt(r.failures)}</b>
+          <b class="${r.fallbacks ? 'st-fb' : ''}">${statsFmt(r.fallbacks)}</b>
+        </div>`;
+      }).join('');
+  }
+  const errs = (statsData.errors || []).slice(0, 5);
+  document.getElementById('st-errors').innerHTML = errs.length
+    ? '<strong>⚠️ נפילות אחרונות:</strong>' + errs.map(e => `<div>${escapeHtml(new Date(e.time).toLocaleString('he-IL'))} · ${escapeHtml((MODEL_LABEL[e.model] || [e.model])[0])} · ${escapeHtml(e.error)}</div>`).join('')
+    : '';
+}
+async function statsLoad() {
+  const stamp = document.getElementById('st-updated');
+  try {
+    const r = await fetch(STATS_API + '?ts=' + Date.now(), {cache: 'no-store', credentials: 'omit'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    statsData = await r.json();
+    stamp.textContent = 'עודכן ' + new Date().toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'});
+    statsRender();
+  } catch (e) {
+    stamp.textContent = '';
+    document.getElementById('st-table').innerHTML = '<div class="st-empty">⚠️ שרת ה-AI לא עונה כרגע (או שעוד לא עודכן ai_proxy.py החדש)</div>';
+  }
+}
+</script>
+</body>
+</html>

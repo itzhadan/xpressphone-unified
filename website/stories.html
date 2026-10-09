@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>מאגר טכנולוגי | Xpressphone INC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#05070f;--bg2:#090d1a;--surface:#0e1526;--border:rgba(255,255,255,.08);--accent:#00d4ff;--text:#eef2ff;--muted:#6b7fa8;--muted2:#9aadcc}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,system-ui,Arial;background:var(--bg);color:var(--text);min-height:100vh}
+    a{text-decoration:none;color:inherit}
+    .hdr{position:sticky;top:0;z-index:100;background:rgba(5,7,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .hdr-in{max-width:1200px;margin:auto;padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .logo-link{display:flex;align-items:center;gap:9px;font-weight:900}
+    .logo-img{width:34px;height:34px;border-radius:8px;object-fit:contain;background:#fff;padding:3px}
+    .mainnav{display:flex;gap:6px;align-items:center;overflow-x:auto}
+    .nav-a{padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;border:1px solid transparent}
+    .nav-a:hover,.nav-active{color:var(--accent);background:rgba(255,255,255,.06);border-color:rgba(0,212,255,.28)}
+    .hero{padding:44px 20px 26px;text-align:center;background:linear-gradient(180deg,var(--bg2),var(--bg))}
+    .hero h1{font-size:clamp(28px,5vw,46px);font-weight:900;margin-bottom:10px}
+    .hero p{color:var(--muted2);line-height:1.7}
+    .wrap{max-width:1120px;margin:auto;padding:24px 20px 70px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+    .card{display:flex;flex-direction:column;gap:12px;min-height:220px;background:linear-gradient(180deg,#10192b,#0a1020);border:1px solid var(--border);border-radius:16px;padding:20px;transition:transform .18s,border-color .18s}
+    .card:hover{transform:translateY(-3px);border-color:rgba(0,212,255,.35)}
+    .tags{display:flex;gap:6px;flex-wrap:wrap}
+    .tag{font-size:11px;font-weight:800;color:#08111f;background:var(--accent);border-radius:999px;padding:4px 9px}
+    .date{font-size:12px;color:var(--muted)}
+    .card h2{font-size:18px;line-height:1.35}
+    .card p{color:var(--muted2);font-size:14px;line-height:1.7}
+    .read{margin-top:auto;color:var(--accent);font-weight:900}
+    .footer{text-align:center;color:var(--muted);padding:28px 20px;border-top:1px solid var(--border);font-size:13px}
+    @media(max-width:700px){.nav-a{font-size:11px;padding:5px 9px}.logo-link span{font-size:12px}}
+  
+/* Unified nav safety */
+.hdr-in{min-width:0}
+.mainnav{overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mainnav::-webkit-scrollbar{display:none}
+</style>
+  <link rel="stylesheet" href="cart-shared.css">
+</head>
+<body>
+<header class="hdr"><div class="hdr-in">
+  <a href="index.html" class="logo-link"><img src="icon-192.png" class="logo-img" alt=""><span>Xpressphone INC</span></a>
+  <nav class="mainnav">
+      <a href="index.html" class="nav-a" style="--nc:#00d4ff">בית</a>
+      <a href="fix.html" class="nav-a" style="--nc:#00d4ff">Fix</a>
+      <a href="school.html" class="nav-a" style="--nc:#00d4ff">School</a>
+      <a href="stories.html" class="nav-a nav-active" style="--nc:#00d4ff">מאגר טכנולוגי</a>
+      <a href="prices.html" class="nav-a" style="--nc:#00d4ff">מחירון</a>
+      <a href="shop.html" class="nav-a" style="--nc:#00d4ff">🛒 חנות</a>
+      <a href="gadgets.html" class="nav-a" style="--nc:#00d4ff">גאדג׳טים</a>
+      <a href="bot.html" class="nav-a" style="--nc:#00d4ff">בוט</a>
+      <a href="about.html" class="nav-a" style="--nc:#00d4ff">אודות</a>
+    </nav>
+</div></header>
+<section class="hero"><h1>מאגר טכנולוגי</h1><p>סיפורים מהמעבדה, תקלות אמיתיות, אבחון ותובנות מעולם הסלולר.</p></section>
+<main class="wrap"><div class="grid">
+  <a class="card" href="2025-11-01-cable.html"><div class="tags"><span class="tag">חשמל</span><span class="tag">אבחון</span></div><div class="date">01/11/2025</div><h2>נשיפת הכבל השרוף</h2><p>כשמים שורפים מתכת ואיך מונעים מתקלה קטנה להפוך לסיכון.</p><span class="read">קרא עוד ←</span></a>
+  <a class="card" href="corrosion-cleaning-story.html"><div class="tags"><span class="tag">קורוזיה</span><span class="tag">מים</span></div><div class="date">מעבדה</div><h2>ניקוי קורוזיה</h2><p>מה באמת קורה אחרי רטיבות, ומה אפשר להציל בזמן.</p><span class="read">קרא עוד ←</span></a>
+  <a class="card" href="iphone-recovery-lab-notes.html"><div class="tags"><span class="tag">שחזור</span><span class="tag">iPhone</span></div><div class="date">מעבדה</div><h2>שחזור iPhone</h2><p>מקרה שחזור מורכב ומה למדנו ממנו על מדיה, גיבויים וסבלנות.</p><span class="read">קרא עוד ←</span></a>
+  <a class="card" href="2025-12-26-apple-samsung-biometric-pnp.html"><div class="tags"><span class="tag">אבטחה</span><span class="tag">ביומטריה</span></div><div class="date">26/12/2025</div><h2>ביומטריה ו-P מול NP</h2><p>טביעת אצבע, DNA, ומה הקשר בין אימות קל לזיוף קשה.</p><span class="read">קרא עוד ←</span></a>
+  <a class="card" href="2025-12-26-cloud-forms-system.html"><div class="tags"><span class="tag">ענן</span><span class="tag">טפסים</span></div><div class="date">26/12/2025</div><h2>מערכת טפסים בענן</h2><p>טופס באייפון, PDF מסודר, שמירה בענן וגישה מכל מקום.</p><span class="read">קרא עוד ←</span></a>
+  <a class="card" href="2025-12-27-cloud-forms-system-2.html"><div class="tags"><span class="tag">אוטומציה</span><span class="tag">עסקים</span></div><div class="date">27/12/2025</div><h2>מערכת טפסים מתקדמת</h2><p>המשך המערכת: סדר, תיעוד, ושליטה טובה יותר בעבודה.</p><span class="read">קרא עוד ←</span></a>
+</div></main>
+<footer class="footer">© 2025 Xpressphone INC · <a href="tel:0547474646">054-747-4646</a></footer>
+<script src="cart-shared.js"></script>
+</body>
+</html>

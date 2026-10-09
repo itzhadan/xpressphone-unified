@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#05070f">
+<title>Xpressphone INC</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#05070f;--surf:#0e1526;--surf2:#131d30;--border:rgba(255,255,255,.08);--cyan:#00d4ff;--purple:#a78bfa;--green:#22c55e;--wa:#25d366;--text:#eef2ff;--muted:#9aadcc}
+html,body{height:100%;height:-webkit-fill-available}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;position:fixed;width:100%;top:0;left:0}
+button,input{font-family:inherit;color:inherit}
+
+/* HEADER */
+#hdr{height:54px;background:rgba(5,7,15,.97);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:8px}
+.logo img{width:30px;height:30px;border-radius:8px}
+.logo-txt{font-size:13px;font-weight:900;color:var(--text)}
+#cart-btn{position:relative;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text)}
+#cart-badge{position:absolute;top:-8px;right:-8px;background:var(--cyan);color:#000;border-radius:999px;min-width:20px;height:20px;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 4px}
+
+/* PAGES */
+#pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:none;padding-bottom:80px}
+.page.active{display:block}
+
+/* BOTTOM NAV */
+#bnav{height:58px;background:rgba(9,13,26,.98);border-top:1px solid var(--border);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:none;cursor:pointer;color:#6b7fa8;font-size:9px;font-weight:700;transition:color .15s;padding:0}
+.nb.on{color:var(--cyan)}
+.nb svg{width:22px;height:22px;stroke-width:2;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+/* HERO */
+.pg-hero{padding:18px 16px 14px;text-align:center;border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--surf),var(--bg))}
+.pg-hero h2{font-size:19px;font-weight:900;margin-bottom:4px}
+.pg-hero p{color:var(--muted);font-size:12px}
+
+/* HOME */
+.hero{padding:28px 16px 16px;text-align:center}
+.hero h1{font-size:28px;font-weight:900;line-height:1.15;margin-bottom:10px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{color:var(--muted);font-size:14px;line-height:1.6}
+.home-btns{display:flex;flex-direction:column;gap:10px;padding:16px}
+.hbtn{border-radius:14px;padding:16px 20px;font-size:15px;font-weight:900;border:none;cursor:pointer;display:flex;align-items:center;gap:10px}
+.hbtn:active{filter:brightness(.85)}
+.hbtn.wa{background:var(--wa);color:#fff}
+.hbtn.tel{background:#2aabee;color:#fff}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px}
+.qcard{background:var(--surf);border:1px solid var(--border);border-radius:16px;padding:16px;cursor:pointer}
+.qcard:active{filter:brightness(1.2)}
+.qcard-icon{font-size:28px;margin-bottom:8px}
+.qcard-title{font-size:13px;font-weight:800}
+.qcard-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* PRODUCT CARDS */
+.slabel{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.5px;padding:14px 16px 6px;text-transform:uppercase}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 12px 10px;width:100%}
+.pcard{background:var(--surf);border:1px solid var(--border);border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.pbadge{position:absolute;top:8px;right:8px;background:var(--green);color:#000;border-radius:6px;font-size:9px;font-weight:900;padding:2px 6px}
+.pemoji{font-size:34px}
+.pname{font-size:12px;font-weight:800;text-align:center;line-height:1.3;color:var(--text)}
+.pprice{font-size:16px;font-weight:900;color:var(--cyan);text-align:center}
+.pprice small{font-size:9px;color:var(--muted);display:block;font-weight:400}
+.addbtn{width:100%;background:var(--cyan);border:none;border-radius:10px;padding:10px;cursor:pointer;color:#000;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;gap:5px;transition:filter .15s}
+.addbtn:active{filter:brightness(.8)}
+.addbtn svg{width:14px;height:14px;stroke-width:2.5;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+/* GADGETS */
+.g-search-wrap{padding:12px 16px 6px;position:relative}
+.g-search-wrap input{width:100%;background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:11px 16px 11px 42px;color:var(--text);font-size:14px;outline:none}
+.g-search-wrap .si{position:absolute;left:28px;top:50%;transform:translateY(-50%);font-size:17px;pointer-events:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:7px 14px;border-radius:999px;border:1px solid rgba(167,139,250,.2);background:transparent;color:#6b7fa8;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chip.on{background:rgba(167,139,250,.15);color:var(--purple);border-color:rgba(167,139,250,.5)}
+
+/* PRICES PAGE */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 12px 0}
+.svc{background:var(--surf2);border:1px solid var(--border);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.svc-i{font-size:28px}
+.svc-n{font-size:12px;font-weight:800;text-align:center;line-height:1.3}
+.svc-p{font-size:15px;font-weight:900;color:var(--cyan)}
+.p-search-wrap{margin:12px 16px 6px;position:relative}
+.p-search-wrap input{width:100%;background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:11px 16px 11px 42px;color:var(--text);font-size:14px;outline:none}
+.p-search-wrap .si{position:absolute;left:28px;top:50%;transform:translateY(-50%);font-size:17px;pointer-events:none}
+.bchips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+.bchips::-webkit-scrollbar{display:none}
+.bchip{flex-shrink:0;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:transparent;color:#6b7fa8;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bchip.on{background:rgba(0,212,255,.1);color:var(--cyan);border-color:rgba(0,212,255,.3)}
+.plist{padding:0 12px}
+.pitem{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.pitem-info{flex:1;min-width:0}
+.pitem-name{font-size:13px;font-weight:800;line-height:1.3}
+.pitem-brand{font-size:10px;color:var(--muted);margin-top:2px}
+.pitem-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pitem-price{font-size:16px;font-weight:900;color:var(--cyan);white-space:nowrap}
+.add-icon-btn{background:var(--cyan);border:none;border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.add-icon-btn:active{filter:brightness(.8)}
+.add-icon-btn svg{width:16px;height:16px;stroke-width:2.5;fill:none;stroke:#000;stroke-linecap:round;stroke-linejoin:round}
+
+/* CART DRAWER */
+#cart-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;backdrop-filter:blur(4px)}
+#cart-dr{position:fixed;bottom:-100%;left:0;right:0;max-height:92vh;background:#0d1321;border-top:1px solid var(--border);border-radius:20px 20px 0 0;z-index:600;display:flex;flex-direction:column;transition:bottom .3s cubic-bezier(.4,0,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}
+#cart-dr.open{bottom:0}
+.cart-handle{width:36px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin:12px auto 6px}
+.cart-hd{padding:10px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.cart-hd h3{font-size:17px;font-weight:900}
+.cart-cls{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.cart-body{overflow-y:auto;flex:1;padding:0 16px}
+.citem{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ce{font-size:26px;width:34px;text-align:center}
+.ci{flex:1;min-width:0}
+.ci-n{font-size:13px;font-weight:700;line-height:1.3}
+.ci-p{font-size:13px;color:var(--cyan);font-weight:800;margin-top:2px}
+.cq{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.cq button{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cq-n{font-size:13px;font-weight:700;min-width:20px;text-align:center}
+.cdel{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,80,80,.3);background:rgba(255,80,80,.08);color:#ff6b6b;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.cart-ft{padding:14px 16px 10px;border-top:1px solid var(--border)}
+
+/* COUPON */
+.cpn-wrap{background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.cpn-label{font-size:11px;font-weight:800;color:var(--purple);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.cpn-row{display:flex;gap:8px}
+.cpn-row input{flex:1;background:#090d1a;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;outline:none}
+.cpn-row input:focus{border-color:var(--purple)}
+.cpn-row button{background:var(--purple);color:#10081f;border:none;border-radius:10px;padding:10px 16px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
+#cpn-msg{font-size:12px;margin-top:8px;min-height:16px;font-weight:700}
+
+/* PAYMENT */
+.pay-section{margin-top:10px}
+.pay-label{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:12px 14px;background:var(--surf);border-radius:12px}
+.total-row span{font-size:14px;font-weight:700;color:var(--muted)}
+.total-row strong{font-size:22px;font-weight:900;color:var(--cyan)}
+#disc-row{display:none;justify-content:space-between;font-size:13px;color:var(--green);font-weight:700;margin-bottom:8px;padding:0 4px}
+.pay-btns{display:flex;flex-direction:column;gap:8px}
+.pay-btn{width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.pay-btn:active{filter:brightness(.85)}
+.pay-btn.wa{background:var(--wa);color:#fff}
+.pay-btn.cardcom{background:#1a3a6b;color:#fff;border:1px solid rgba(255,255,255,.2)}
+.pay-btn.paypal{background:#0070ba;color:#fff}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+
+/* TOAST */
+#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(20px);background:#0e1526;border:1px solid rgba(0,212,255,.3);color:var(--text);padding:10px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:900;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;max-width:85vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="logo">
+    <img src="icon-192.png" onerror="this.style.display='none'" alt="">
+    <span class="logo-txt">Xpressphone INC</span>
+  </div>
+  <button id="cart-btn" onclick="cartOpen()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+    <span id="cart-badge">0</span>
+  </button>
+</header>
+
+<div id="pages">
+
+  <!-- HOME -->
+  <div id="pg-home" class="page active">
+    <div class="hero">
+      <h1>תיקון מהיר.<br><em>עבודה נקייה.</em></h1>
+      <p>מעל 15 שנות ניסיון · שירות עד הבית · מודיעין והסביבה</p>
+    </div>
+    <div class="home-btns">
+      <button class="hbtn wa" onclick="window.open('https://wa.me/972547474646?text=שלום, רוצה לפתוח פנייה','_blank')">💬 פתיחת פנייה בוואטסאפ</button>
+      <button class="hbtn tel" onclick="window.location='tel:0547474646'">📞 054-747-4646</button>
+    </div>
+    <div class="qgrid">
+      <div class="qcard" onclick="go('shop')"><div class="qcard-icon">🛒</div><div class="qcard-title">חנות</div><div class="qcard-sub">מכשירים</div></div>
+      <div class="qcard" onclick="go('prices')"><div class="qcard-icon">💰</div><div class="qcard-title">מחירון</div><div class="qcard-sub">תיקונים</div></div>
+      <div class="qcard" onclick="go('gadgets')"><div class="qcard-icon">🎮</div><div class="qcard-title">גאדג׳טים</div><div class="qcard-sub">123 מוצרים</div></div>
+      <div class="qcard" onclick="window.open('https://waze.com/ul?q=קרן היסוד 4 מעלות','_blank')"><div class="qcard-icon">📍</div><div class="qcard-title">ניווט</div><div class="qcard-sub">מודיעין</div></div>
+    </div>
+  </div>
+
+  <!-- SHOP -->
+  <div id="pg-shop" class="page">
+    <div class="pg-hero"><h2>🛒 חנות מכשירים</h2><p>יבואן רשמי · יד שנייה · הנחה 50% לכל רוכש</p></div>
+    <div id="shop-inner"></div>
+  </div>
+
+  <!-- GADGETS -->
+  <div id="pg-gadgets" class="page">
+    <div class="pg-hero"><h2>🎮 גאדג׳טים ואביזרים</h2><p>123 מוצרים · מחירים כוללים הכל</p></div>
+    <div class="g-search-wrap"><span class="si">🔍</span><input id="g-q" oninput="rG()" placeholder="חפש גאדג׳ט..."></div>
+    <div class="chips" id="g-chips"></div>
+    <div class="pgrid" id="g-grid" style="padding-bottom:20px"></div>
+  </div>
+
+  <!-- PRICES -->
+  <div id="pg-prices" class="page">
+    <div class="pg-hero"><h2>💰 מחירון תיקונים</h2><p>עדכני · כולל חלק ועבודה</p></div>
+    <div class="svc-grid" id="svc-grid"></div>
+    <div class="p-search-wrap"><span class="si">🔍</span><input id="p-q" oninput="rP()" placeholder="חפש דגם... iPhone 15, Samsung S23..."></div>
+    <div class="bchips" id="b-chips"></div>
+    <div class="plist" id="p-list"></div>
+  </div>
+
+</div>
+
+<nav id="bnav">
+  <button class="nb on" id="nb-home" onclick="go('home')">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>בית
+  </button>
+  <button class="nb" id="nb-shop" onclick="go('shop')">
+    <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>חנות
+  </button>
+  <button class="nb" id="nb-gadgets" onclick="go('gadgets')">
+    <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="17" cy="12" r="1"/></svg>גאדג׳טים
+  </button>
+  <button class="nb" id="nb-prices" onclick="go('prices')">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>מחירון
+  </button>
+</nav>
+
+<!-- CART -->
+<div id="cart-ov" onclick="cartClose()"></div>
+<div id="cart-dr">
+  <div class="cart-handle"></div>
+  <div class="cart-hd">
+    <h3>🛒 עגלת קניות</h3>
+    <button class="cart-cls" onclick="cartClose()">✕</button>
+  </div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-ft">
+
+    <!-- COUPON -->
+    <div class="cpn-wrap">
+      <div class="cpn-label">🎟️ קוד קופון</div>
+      <div class="cpn-row">
+        <input id="cpn-in" placeholder="הכנס קוד קופון..." onkeydown="if(event.key==='Enter')cpn()">
+        <button onclick="cpn()">החל</button>
+      </div>
+      <div id="cpn-msg"></div>
+    </div>
+
+    <!-- DISCOUNT ROW -->
+    <div id="disc-row">
+      <span>🏷️ הנחת קופון</span><span id="disc-v"></span>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="total-row">
+      <span>סה"כ לתשלום</span>
+      <strong id="cart-total">₪0</strong>
+    </div>
+
+    <!-- PAYMENT BUTTONS -->
+        <div class="pay-btns">
+      <button class="pay-btn" onclick="checkout('grow')" style="background:linear-gradient(135deg,#6c3dd4,#a855f7);color:#fff;margin-bottom:8px">
+        💳 תשלום עם Grow
+      </button>
+      <button class="pay-btn" onclick="checkout('robin')" style="background:linear-gradient(135deg,#1a3a6b,#2563eb);color:#fff">
+        💳 תשלום עם Robinpay
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const PHONES=[{"id": 101, "name": "Samsung A07 4/64GB", "price": 709, "emoji": "📱"}, {"id": 102, "name": "Samsung A07 4/128GB", "price": 769, "emoji": "📱"}, {"id": 103, "name": "Samsung A17 4/128GB", "price": 909, "emoji": "📱"}, {"id": 104, "name": "Samsung A26 6/128GB", "price": 1219, "emoji": "📱"}, {"id": 105, "name": "Samsung A37 6/128GB", "price": 1539, "emoji": "📱"}, {"id": 106, "name": "Samsung A57 8/256GB", "price": 1929, "emoji": "📱"}, {"id": 107, "name": "Samsung S25 FE 8/256GB", "price": 2539, "emoji": "📱"}, {"id": 108, "name": "Samsung S26 12/256GB", "price": 3109, "emoji": "📱"}, {"id": 109, "name": "Samsung S26 Ultra 12/256GB", "price": 4349, "emoji": "📱"}, {"id": 110, "name": "Samsung S26 Ultra 16/1TB", "price": 5849, "emoji": "📱"}, {"id": 201, "name": "Redmi Note 15 Pro 8/256GB", "price": 1344, "emoji": "📱"}, {"id": 202, "name": "Poco X8 Pro 5G 8/256GB", "price": 1639, "emoji": "📱"}, {"id": 203, "name": "Xiaomi 15T 12/256GB", "price": 1959, "emoji": "📱"}, {"id": 204, "name": "Xiaomi 17 12/512GB", "price": 3759, "emoji": "📱"}, {"id": 301, "name": "Samsung Tab A11 8.7 8/128GB WiFi", "price": 889, "emoji": "📟"}, {"id": 302, "name": "Samsung Tab A11 LTE 8/128GB", "price": 1009, "emoji": "📟"}, {"id": 303, "name": "Samsung Tab S10 Lite 8/128GB", "price": 1479, "emoji": "📟"}, {"id": 304, "name": "Teclast P30T 10.1 4/128GB", "price": 919, "emoji": "📟"}, {"id": 305, "name": "WEBEE טאבלט ילדים TAB 8", "price": 809, "emoji": "👦"}, {"id": 401, "name": "Amazfit BIP MAX", "price": 894, "emoji": "⌚"}, {"id": 402, "name": "AirPods 4", "price": 859, "emoji": "🎧"}, {"id": 403, "name": "AirPods 4 ANC", "price": 1079, "emoji": "🎧"}, {"id": 501, "name": "Nokia 105 4G", "price": 534, "emoji": "📞"}, {"id": 502, "name": "Nokia 2660 Flip", "price": 639, "emoji": "📞"}, {"id": 601, "name": "iPhone 14 Pro Max 256GB (יד 2)", "price": 1800, "emoji": "📱"}, {"id": 602, "name": "iPhone 15 128GB (יד 2)", "price": 1500, "emoji": "📱"}, {"id": 603, "name": "Samsung S21 (יד 2)", "price": 950, "emoji": "📱"}, {"id": 1781595145046, "name": "s22 5g 128", "price": 1430, "emoji": "📱"}, {"id": 1781639932511, "name": "איפון 16p 256", "price": 2800, "emoji": "📱"}];
+const GADGETS=[{"cat": "charge", "name": "מטען 15.5W Type C", "price": 60}, {"cat": "charge", "name": "מטען 20W iPhone/Type C", "price": 100}, {"cat": "charge", "name": "מטען 25W iPhone/Type C", "price": 140}, {"cat": "charge", "name": "ראש טעינה 15.5W", "price": 56}, {"cat": "charge", "name": "ראש טעינה 18W", "price": 56}, {"cat": "charge", "name": "ראש טעינה 20W", "price": 80}, {"cat": "charge", "name": "ראש טעינה 65W", "price": 240}, {"cat": "charge", "name": "מטען רכב 15W iPhone/Type C", "price": 60}, {"cat": "charge", "name": "מטען רכב Micro USB 2.1A", "price": 48}, {"cat": "charge", "name": "מטען רכב 60W Type C+Lightning", "price": 140}, {"cat": "charge", "name": "מטען 25W מקורי Samsung (ראש+כבל)", "price": 220}, {"cat": "charge", "name": "ראש טעינה 25W מקורי Samsung", "price": 140}, {"cat": "charge", "name": "מטען 45W מהיר Samsung", "price": 300}, {"cat": "charge", "name": "ראש טעינה 65W טריו Samsung", "price": 480}, {"cat": "charge", "name": "מטען רכב 45W Samsung", "price": 220}, {"cat": "charge", "name": "MagSafe 15W לכל מכשירי Apple", "price": 240}, {"cat": "cable", "name": "כבל USB to iPhone 1.2M 2.1A", "price": 24}, {"cat": "cable", "name": "כבל Type C to iPhone 1.2M 2.1A", "price": 40}, {"cat": "cable", "name": "כבל USB to Type C 1.2M 2.1A", "price": 24}, {"cat": "cable", "name": "כבל Type C to Type C 1.2M 2.1A", "price": 40}, {"cat": "cable", "name": "כבל USB to Micro 1.2M 2.1A", "price": 20}, {"cat": "cable", "name": "כבל 2M iPhone/Type C/Micro", "price": 40}, {"cat": "cable", "name": "כבל 3M Micro/Type C/Lightning", "price": 48}, {"cat": "cable", "name": "כבל Type C מקורי Samsung", "price": 72}, {"cat": "cable", "name": "כבל 3 ב-1 Type C+Micro+Lightning", "price": 60}, {"cat": "cable", "name": "כבל HDMI 1.8M", "price": 56}, {"cat": "cable", "name": "כבל HDMI 3M", "price": 72}, {"cat": "cable", "name": "כבל HDMI 5M", "price": 92}, {"cat": "cable", "name": "כבל 100W Type C to Type C 1.8M", "price": 100}, {"cat": "cable", "name": "כבל 240W Type C to Type C 1.8M", "price": 100}, {"cat": "protect", "name": "מגן מסך זכוכית רגיל", "price": 12}, {"cat": "protect", "name": "מגן מסך זכוכית Full Cover", "price": 48}, {"cat": "protect", "name": "מגן מסך זכוכית Private", "price": 60}, {"cat": "protect", "name": "מגן מסך לאייפד/טאבלט", "price": 80}, {"cat": "protect", "name": "מגן מסך למצלמת iPhone", "price": 40}, {"cat": "protect", "name": "מגן מסך סיליקון PET 2", "price": 40}, {"cat": "protect", "name": "מגן מצלמה ועדשות לאייפון", "price": 60}, {"cat": "misc", "name": "מגן זכוכית למצלמה אחורית Samsung", "price": 40}, {"cat": "protect", "name": "מגן מסך זכוכית Apple Watch", "price": 80}, {"cat": "charge", "name": "כיסוי MagSafe שקוף לאייפון", "price": 100}, {"cat": "charge", "name": "כיסוי MagSafe שקוף + מגן מצלמה", "price": 100}, {"cat": "charge", "name": "כיסוי MagSafe נצנץ עם רגלית", "price": 100}, {"cat": "charge", "name": "כיסוי RGB MagSafe", "price": 100}, {"cat": "case", "name": "כיסוי קומבו נצנץ קשיח C2", "price": 64}, {"cat": "case", "name": "כיסוי קומבו שקוף קשיח C3", "price": 64}, {"cat": "case", "name": "כיסוי שחור חזק", "price": 60}, {"cat": "charge", "name": "כיסוי שחור חזק MagSafe", "price": 100}, {"cat": "case", "name": "כיסוי קומבו קשיח", "price": 48}, {"cat": "case", "name": "כיסוי קומבו מסיב C1", "price": 52}, {"cat": "case", "name": "כיסוי שקוף גורילה קשיח", "price": 40}, {"cat": "case", "name": "כיסוי סיליקון TPU נצנץ", "price": 52}, {"cat": "case", "name": "כיסוי קריסטל לאייפון", "price": 60}, {"cat": "case", "name": "כיסוי ספר איכותי N1", "price": 52}, {"cat": "case", "name": "כיסוי ספר אוניברסלי N2", "price": 52}, {"cat": "case", "name": "כיסוי לאייפד/טאבלט UV", "price": 100}, {"cat": "case", "name": "כיסוי Smart לאייפד", "price": 200}, {"cat": "case", "name": "כיסוי קומבו קשיח לאייפד", "price": 200}, {"cat": "audio", "name": "אוזניות AUX איכותיות עם שליטה", "price": 60}, {"cat": "audio", "name": "אוזניות Type C איכותיות", "price": 60}, {"cat": "audio", "name": "אוזניות Xiaomi Piston Type C", "price": 100}, {"cat": "audio", "name": "אוזניות Samsung AGK Type C", "price": 120}, {"cat": "audio", "name": "אוזניות כפתור Samsung Z1", "price": 48}, {"cat": "audio", "name": "אוזניות אלחוטיות Air One", "price": 200}, {"cat": "audio", "name": "אוזניות אלחוטיות ANC", "price": 320}, {"cat": "audio", "name": "אוזניות ASPOR סטייל AirPods", "price": 360}, {"cat": "audio", "name": "אוזניות ASPOR A620 ANC", "price": 400}, {"cat": "audio", "name": "אוזניות עצם בלוטוס Aspor", "price": 360}, {"cat": "audio", "name": "אוזניות קשת ANC H005", "price": 400}, {"cat": "audio", "name": "אוזניות גיימינג K8 RGB", "price": 400}, {"cat": "audio", "name": "אוזניות גיימינג X25 RGB", "price": 360}, {"cat": "mount", "name": "מעמד מגנט לדשבורד H0", "price": 100}, {"cat": "mount", "name": "מעמד מגנט למזגן H1", "price": 100}, {"cat": "mount", "name": "מעמד מגנט מסתובב 360 H2", "price": 120}, {"cat": "mount", "name": "מעמד אנקונדה לדשבורד H5", "price": 120}, {"cat": "mount", "name": "מעמד מגנט לדשבורד H8", "price": 120}, {"cat": "mount", "name": "מעמד מגנט תושבת כוס", "price": 140}, {"cat": "mount", "name": "מעמד טעינה אלחוטי לדשבורד", "price": 280}, {"cat": "charge", "name": "מעמד MagSafe לדשבורד", "price": 200}, {"cat": "mount", "name": "מעמד גמיש לפלאפון", "price": 80}, {"cat": "mount", "name": "מעמד לאייפד/טאבלט", "price": 80}, {"cat": "mount", "name": "מעמד לאופניים ממתכת", "price": 120}, {"cat": "charge", "name": "פאוור בנק MagSafe 10000mAh", "price": 400}, {"cat": "power", "name": "פאוור בנק 10000mAh", "price": 260}, {"cat": "power", "name": "פאוור בנק 10000mAh עם LED", "price": 320}, {"cat": "power", "name": "פאוור בנק 20000mAh", "price": 360}, {"cat": "power", "name": "פאוור בנק 30000mAh", "price": 520}, {"cat": "net", "name": "מגדיל טווח WiFi עד 1200MB", "price": 440}, {"cat": "net", "name": "ראוטר 4G Nano-SIM", "price": 800}, {"cat": "misc", "name": "נתב נייד 4G עם סוללה", "price": 640}, {"cat": "net", "name": "סטיק מודם סלולרי", "price": 480}, {"cat": "net", "name": "רכזת USB 3.0 4 פורטים", "price": 160}, {"cat": "net", "name": "רכזת USB 3.0 7 פורטים", "price": 200}, {"cat": "net", "name": "רכזת Type C to HDTV 6 ב-1", "price": 280}, {"cat": "speaker", "name": "רמקול בלוטוס קומפקטי GD-128", "price": 400}, {"cat": "speaker", "name": "רמקול בלוטוס GD-132 עם LED", "price": 400}, {"cat": "speaker", "name": "רמקול בלוטוס GD-123 עם LED", "price": 320}, {"cat": "speaker", "name": "רמקול בידורית 8\" RGB + מיקרופון", "price": 800}, {"cat": "speaker", "name": "רמקול קריוקי 8\" + 2 מיקרופונים", "price": 1800}, {"cat": "speaker", "name": "רמקול בידורית 10\" RGB + מיקרופון", "price": 2800}, {"cat": "speaker", "name": "רמקול בידורית 12\" RGB + שלט", "price": 2000}, {"cat": "tablet", "name": "טאבלט לילדים 8\" 4GB/64GB", "price": 1800}, {"cat": "tablet", "name": "טאבלט לילדים 10\" 4GB/64GB", "price": 2200}, {"cat": "tablet", "name": "טאבלט + מקלדת בלוטוס 10.1\" 4G", "price": 2320}, {"cat": "tablet", "name": "טאבלט + מקלדת 10.51\" 6GB/128GB", "price": 2880}, {"cat": "tablet", "name": "טאבלט + מקלדת 10.95\" 6GB/128GB", "price": 3000}, {"cat": "tablet", "name": "טאבלט + מקלדת 11.97\" 8GB/128GB", "price": 3400}, {"cat": "selfie", "name": "מקל סלפי + חצובה + שלט בלוטוס", "price": 240}, {"cat": "selfie", "name": "חצובה עם שלט בלוטוס עד 1.30M", "price": 280}, {"cat": "selfie", "name": "חצובה עם שלט בלוטוס עד 1.80M", "price": 280}, {"cat": "misc", "name": "תאורת רינג ידנית", "price": 320}, {"cat": "charge", "name": "תאורת MagSafe לגב האייפון", "price": 400}, {"cat": "selfie", "name": "מיקרופון דש Type C + Lightning", "price": 360}, {"cat": "misc", "name": "שלט בלוטוס למצלמות", "price": 40}, {"cat": "misc", "name": "שעון חכם KUMI KU7", "price": 1000}, {"cat": "misc", "name": "כרטיס זיכרון 32GB SanDisk", "price": 156}, {"cat": "misc", "name": "כרטיס זיכרון 64GB SanDisk", "price": 180}, {"cat": "misc", "name": "כרטיס זיכרון 128GB SanDisk", "price": 260}, {"cat": "misc", "name": "דיסק On Key 16GB SanDisk", "price": 116}, {"cat": "misc", "name": "מצלמת אבטחה אלחוטית 1080P", "price": 540}, {"cat": "misc", "name": "עט Apple iPad דור 2", "price": 800}, {"cat": "misc", "name": "CarPlay לרכב", "price": 600}, {"cat": "misc", "name": "מתאם Type C to AUX", "price": 100}, {"cat": "misc", "name": "משדר FM לרכב עם USB+Type C", "price": 200}];
+const PRICES=[{"brand": "apple", "model": "iphone 4g 4s 5g 5c 5s 5se", "name": "iPhone 4G / 4S / 5G / 5C / 5S / 5SE", "price": 339}, {"brand": "apple", "model": "iphone 6g 6s", "name": "iPhone 6G / 6S", "price": 339}, {"brand": "apple", "model": "iphone 6 plus", "name": "iPhone 6+", "price": 349}, {"brand": "apple", "model": "iphone 6s plus", "name": "iPhone 6S+", "price": 354}, {"brand": "apple", "model": "iphone 7g", "name": "iPhone 7G", "price": 344}, {"brand": "apple", "model": "iphone 8g se 2020 se 2022", "name": "iPhone 8G / SE2020 / SE2022", "price": 344}, {"brand": "apple", "model": "iphone 7 plus 8 plus", "name": "iPhone 7+ / 8+", "price": 354}, {"brand": "apple", "model": "iphone x", "name": "iPhone X", "price": 344}, {"brand": "apple", "model": "iphone xs", "name": "iPhone XS", "price": 344}, {"brand": "apple", "model": "iphone xr", "name": "iPhone XR", "price": 344}, {"brand": "apple", "model": "iphone xs max", "name": "iPhone XS MAX", "price": 359}, {"brand": "apple", "model": "iphone 11", "name": "iPhone 11", "price": 339}, {"brand": "apple", "model": "iphone 11 pro", "name": "iPhone 11 Pro", "price": 349}, {"brand": "apple", "model": "iphone 11 pro max", "name": "iPhone 11 Pro Max", "price": 364}, {"brand": "apple", "model": "iphone 12 mini", "name": "iPhone 12 Mini", "price": 389}, {"brand": "apple", "model": "iphone 12 12 pro", "name": "iPhone 12 / 12 Pro", "price": 369}, {"brand": "apple", "model": "iphone 12 pro max", "name": "iPhone 12 Pro Max", "price": 399}, {"brand": "apple", "model": "iphone 13 mini", "name": "iPhone 13 Mini", "price": 409}, {"brand": "apple", "model": "iphone 13", "name": "iPhone 13", "price": 379}, {"brand": "apple", "model": "iphone 13 pro", "name": "iPhone 13 Pro", "price": 389}, {"brand": "apple", "model": "iphone 13 pro max", "name": "iPhone 13 Pro Max", "price": 409}, {"brand": "apple", "model": "iphone 14", "name": "iPhone 14", "price": 389}, {"brand": "apple", "model": "iphone 14 plus", "name": "iPhone 14 Plus", "price": 389}, {"brand": "apple", "model": "iphone 14 pro", "name": "iPhone 14 Pro", "price": 399}, {"brand": "apple", "model": "iphone 14 pro max", "name": "iPhone 14 Pro Max", "price": 429}, {"brand": "apple", "model": "iphone 15", "name": "iPhone 15", "price": 399}, {"brand": "apple", "model": "iphone 15 plus", "name": "iPhone 15 Plus", "price": 399}, {"brand": "apple", "model": "iphone 15 pro", "name": "iPhone 15 Pro", "price": 399}, {"brand": "apple", "model": "iphone 15 pro max", "name": "iPhone 15 Pro Max", "price": 409}, {"brand": "apple", "model": "iphone 16e", "name": "iPhone 16E", "price": 399}, {"brand": "apple", "model": "iphone 16", "name": "iPhone 16", "price": 459}, {"brand": "apple", "model": "iphone 16 plus", "name": "iPhone 16 Plus", "price": 439}, {"brand": "apple", "model": "iphone 16 pro", "name": "iPhone 16 Pro", "price": 479}, {"brand": "apple", "model": "iphone 16 pro max", "name": "iPhone 16 Pro Max", "price": 489}, {"brand": "apple", "model": "iphone 17", "name": "iPhone 17", "price": 539}, {"brand": "apple", "model": "iphone 17 pro", "name": "iPhone 17 Pro", "price": 569}, {"brand": "apple", "model": "iphone 17 pro max", "name": "iPhone 17 Pro Max", "price": 579}, {"brand": "apple", "model": "iphone 13 oled", "name": "iPhone 13", "price": 489}, {"brand": "apple", "model": "iphone 13 pro oled", "name": "iPhone 13 Pro", "price": 509}, {"brand": "apple", "model": "iphone 14 oled", "name": "iPhone 14", "price": 509}, {"brand": "apple", "model": "iphone 14 pro oled", "name": "iPhone 14 Pro", "price": 529}, {"brand": "apple", "model": "iphone 15 oled", "name": "iPhone 15", "price": 509}, {"brand": "apple", "model": "iphone 15 pro oled", "name": "iPhone 15 Pro", "price": 509}, {"brand": "apple", "model": "iphone 16 oled", "name": "iPhone 16", "price": 499}, {"brand": "apple", "model": "iphone 16 plus oled", "name": "iPhone 16 Plus", "price": 609}, {"brand": "apple", "model": "iphone 16 pro oled", "name": "iPhone 16 Pro", "price": 589}, {"brand": "apple", "model": "iphone 16 pro max oled", "name": "iPhone 16 Pro Max", "price": 1249}, {"brand": "apple", "model": "iphone 17 oled", "name": "iPhone 17", "price": 659}, {"brand": "apple", "model": "iphone 17 pro oled", "name": "iPhone 17 Pro", "price": 679}, {"brand": "apple", "model": "iphone 17 pro max oled", "name": "iPhone 17 Pro Max", "price": 679}, {"brand": "apple", "model": "iphone 15 service pack", "name": "iPhone 15", "price": 1919}, {"brand": "apple", "model": "iphone 15 pro service pack", "name": "iPhone 15 Pro", "price": 2029}, {"brand": "apple", "model": "iphone 16 service pack", "name": "iPhone 16", "price": 2129}, {"brand": "apple", "model": "iphone 16 pro service pack", "name": "iPhone 16 Pro", "price": 2019}, {"brand": "apple", "model": "iphone 16 pro max service pack", "name": "iPhone 16 Pro Max", "price": 2129}, {"brand": "apple", "model": "iphone 17 service pack", "name": "iPhone 17", "price": 2049}, {"brand": "apple", "model": "iphone 17 air service pack", "name": "iPhone 17 Air", "price": 2329}, {"brand": "apple", "model": "iphone 17 pro service pack", "name": "iPhone 17 Pro", "price": 2019}, {"brand": "apple", "model": "iphone 17 pro max service pack", "name": "iPhone 17 Pro Max", "price": 2229}, {"brand": "samsung", "model": "samsung s2 s3 s4 mini", "name": "S2 / S3 / S3 Mini / S4 Mini", "price": 379}, {"brand": "samsung", "model": "samsung s4 9500 9505", "name": "S4 9500/9505", "price": 429}, {"brand": "samsung", "model": "samsung s5 g900", "name": "S5 G900", "price": 439}, {"brand": "samsung", "model": "samsung s23 fe s711", "name": "S23 FE S711", "price": 669}, {"brand": "samsung", "model": "samsung s23 ultra s918", "name": "S23 Ultra S918", "price": 1589}, {"brand": "samsung", "model": "samsung s24 s921", "name": "S24 S921", "price": 659}, {"brand": "samsung", "model": "samsung s24 fe s721", "name": "S24 FE S721", "price": 539}, {"brand": "samsung", "model": "samsung s24 plus s926", "name": "S24 Plus S926", "price": 1259}, {"brand": "samsung", "model": "samsung s24 ultra s928", "name": "S24 Ultra S928", "price": 1419}, {"brand": "samsung", "model": "samsung s25 s931", "name": "S25 S931", "price": 639}, {"brand": "samsung", "model": "samsung s25 fe s731", "name": "S25 FE S731", "price": 609}, {"brand": "samsung", "model": "samsung s25 plus s936", "name": "S25 Plus S936", "price": 1249}, {"brand": "samsung", "model": "samsung s25 edge s937", "name": "S25 Edge S937", "price": 1609}, {"brand": "samsung", "model": "samsung s25 ultra s938", "name": "S25 Ultra S938", "price": 1419}, {"brand": "samsung", "model": "samsung s26 s942", "name": "S26 S942", "price": 1189}, {"brand": "samsung", "model": "samsung s26 plus s947", "name": "S26 Plus S947", "price": 1319}, {"brand": "samsung", "model": "samsung s26 ultra s948", "name": "S26 Ultra S948", "price": 1539}, {"brand": "samsung", "model": "samsung z flip 3 f711", "name": "Z Flip 3 F711", "price": 1729}, {"brand": "samsung", "model": "samsung z flip 4 f721", "name": "Z Flip 4 F721", "price": 1969}, {"brand": "samsung", "model": "samsung z flip 5 f731", "name": "Z Flip 5 F731", "price": 1789}, {"brand": "samsung", "model": "samsung z flip 6 f741", "name": "Z Flip 6 F741", "price": 1759}, {"brand": "samsung", "model": "samsung z flip 7 f766", "name": "Z Flip 7 F766", "price": 1919}, {"brand": "samsung", "model": "samsung z fold 3 f926", "name": "Z Fold 3 F926", "price": 2049}, {"brand": "samsung", "model": "samsung z fold 4 f936", "name": "Z Fold 4 F936", "price": 2629}, {"brand": "samsung", "model": "samsung z fold 5 f946", "name": "Z Fold 5 F946", "price": 2609}, {"brand": "samsung", "model": "samsung z fold 6 f956", "name": "Z Fold 6 F956", "price": 2759}, {"brand": "samsung", "model": "samsung z fold 7 f966", "name": "Z Fold 7 F966", "price": 2969}, {"brand": "samsung", "model": "samsung a12 a125", "name": "A12 A125", "price": 439}, {"brand": "samsung", "model": "samsung a13 a135", "name": "A13 A135/A137", "price": 489}, {"brand": "samsung", "model": "samsung a15 a155", "name": "A15 A155/A156", "price": 469}, {"brand": "samsung", "model": "samsung a22 a225", "name": "A22 4G A225", "price": 489}, {"brand": "samsung", "model": "samsung a32 a325", "name": "A32 4G A325", "price": 569}, {"brand": "samsung", "model": "samsung a33 a336", "name": "A33 5G A336", "price": 569}, {"brand": "samsung", "model": "samsung a34 5g a346", "name": "A34 5G A346", "price": 639}, {"brand": "samsung", "model": "samsung a35 5g a356", "name": "A35 5G A356", "price": 579}, {"brand": "samsung", "model": "samsung a36 5g a336", "name": "A36 5G", "price": 609}, {"brand": "samsung", "model": "samsung a51 a515", "name": "A51 A515", "price": 569}, {"brand": "samsung", "model": "samsung a52 a52s", "name": "A52 / A52S", "price": 609}, {"brand": "samsung", "model": "samsung a53 a536", "name": "A53 5G A536", "price": 609}, {"brand": "samsung", "model": "samsung a54 a546", "name": "A54 5G A546", "price": 609}, {"brand": "samsung", "model": "samsung a55 a556", "name": "A55 5G A556", "price": 629}, {"brand": "samsung", "model": "samsung a56 a566", "name": "A56 5G A566", "price": 609}, {"brand": "samsung", "model": "samsung a71 a715", "name": "A71 A715", "price": 659}, {"brand": "samsung", "model": "samsung a80 a805", "name": "A80 A805", "price": 639}, {"brand": "xiaomi", "model": "xiaomi 11 lite 5g", "name": "Xiaomi 11 Lite 5G/NE", "price": 569}, {"brand": "xiaomi", "model": "xiaomi 11t 11t pro", "name": "Xiaomi 11T / 11T Pro", "price": 619}, {"brand": "xiaomi", "model": "xiaomi 12t 12t pro", "name": "Xiaomi 12T / 12T Pro", "price": 539}, {"brand": "xiaomi", "model": "xiaomi 13t 13t pro", "name": "Xiaomi 13T / 13T Pro", "price": 639}, {"brand": "xiaomi", "model": "xiaomi 14t 14t pro", "name": "Xiaomi 14T / 14T Pro", "price": 569}, {"brand": "xiaomi", "model": "xiaomi 15t 15t pro", "name": "Xiaomi 15T / 15T Pro", "price": 649}, {"brand": "xiaomi", "model": "redmi note 10 10s", "name": "Redmi Note 10 / 10S", "price": 469}, {"brand": "xiaomi", "model": "redmi note 11 11s", "name": "Redmi Note 11 / 11S", "price": 549}, {"brand": "xiaomi", "model": "redmi note 12 pro", "name": "Redmi Note 12 Pro 5G", "price": 539}, {"brand": "xiaomi", "model": "redmi note 13 pro", "name": "Redmi Note 13 Pro 5G", "price": 489}, {"brand": "xiaomi", "model": "redmi note 14 pro", "name": "Redmi Note 14 Pro 5G", "price": 609}, {"brand": "xiaomi", "model": "redmi note 15 pro", "name": "Redmi Note 15 Pro 5G", "price": 579}, {"brand": "xiaomi", "model": "poco f3 5g", "name": "Poco F3 5G", "price": 479}, {"brand": "xiaomi", "model": "poco f4", "name": "Poco F4", "price": 539}, {"brand": "xiaomi", "model": "poco f5", "name": "Poco F5", "price": 479}, {"brand": "xiaomi", "model": "poco x5 pro 5g", "name": "Poco X5 Pro 5G", "price": 539}, {"brand": "xiaomi", "model": "poco x6 pro 5g", "name": "Poco X6 Pro 5G", "price": 569}, {"brand": "xiaomi", "model": "poco x7 pro 5g", "name": "Poco X7 Pro 5G", "price": 629}, {"brand": "google", "model": "google pixel 6", "name": "Google Pixel 6", "price": 669}, {"brand": "google", "model": "google pixel 7", "name": "Google Pixel 7", "price": 1289}, {"brand": "google", "model": "google pixel 7 pro", "name": "Google Pixel 7 Pro", "price": 1509}, {"brand": "google", "model": "google pixel 8", "name": "Google Pixel 8", "price": 1469}, {"brand": "google", "model": "google pixel 8 pro", "name": "Google Pixel 8 Pro", "price": 1419}, {"brand": "google", "model": "google pixel 9", "name": "Google Pixel 9", "price": 1259}, {"brand": "google", "model": "google pixel 9 pro", "name": "Google Pixel 9 Pro", "price": 1389}, {"brand": "google", "model": "google pixel 9 pro xl", "name": "Google Pixel 9 Pro XL", "price": 1589}, {"brand": "google", "model": "google pixel 10 pro", "name": "Google Pixel 10 Pro", "price": 1659}, {"brand": "oneplus", "model": "oneplus 9", "name": "OnePlus 9", "price": 1219}, {"brand": "oneplus", "model": "oneplus 10 pro", "name": "OnePlus 10 Pro", "price": 1569}, {"brand": "oneplus", "model": "oneplus 11", "name": "OnePlus 11", "price": 1759}, {"brand": "oneplus", "model": "oneplus 12", "name": "OnePlus 12", "price": 1249}, {"brand": "oneplus", "model": "oneplus 13", "name": "OnePlus 13", "price": 1389}, {"brand": "oneplus", "model": "oneplus nord ce 2", "name": "Nord CE 2 / Reno 7", "price": 679}, {"brand": "huawei", "model": "huawei p20 pro", "name": "P20 Pro", "price": 1319}, {"brand": "huawei", "model": "huawei p30", "name": "P30", "price": 679}, {"brand": "huawei", "model": "huawei p30 pro", "name": "P30 Pro", "price": 1389}, {"brand": "huawei", "model": "huawei mate 20 pro", "name": "Mate 20 Pro", "price": 1369}, {"brand": "lg", "model": "lg v30 h930", "name": "V30 / V30+ H930", "price": 1199}, {"brand": "lg", "model": "lg velvet", "name": "Velvet", "price": 1259}, {"brand": "realme", "model": "realme 9 pro plus", "name": "Realme 9 Pro Plus", "price": 669}, {"brand": "realme", "model": "realme 10", "name": "Realme 10", "price": 669}, {"brand": "realme", "model": "realme gt 5g", "name": "Realme GT 5G", "price": 629}, {"brand": "realme", "model": "realme gt 2", "name": "Realme GT 2", "price": 579}, {"brand": "oppo", "model": "oppo reno 5 4g", "name": "Reno 5 4G", "price": 629}, {"brand": "oppo", "model": "oppo a78", "name": "A78", "price": 589}, {"brand": "oppo", "model": "oppo a94", "name": "A94", "price": 669}, {"brand": "asus", "model": "asus rog phone 5", "name": "ROG Phone 5", "price": 639}, {"brand": "asus", "model": "asus rog phone 6", "name": "ROG Phone 6", "price": 1219}, {"brand": "asus", "model": "asus rog phone 7", "name": "ROG Phone 7", "price": 639}, {"brand": "lenovo", "model": "lenovo tab m10", "name": "Tab M10 TB-X505", "price": 539}, {"brand": "lenovo", "model": "lenovo tab p11", "name": "Tab P11 TB-J606", "price": 569}, {"brand": "lenovo", "model": "lenovo tab m11", "name": "Tab M11 TB-330", "price": 579}, {"brand": "new", "model": "samsung a07 4 64gb", "name": "Samsung A07 4/64GB", "price": 1189}, {"brand": "new", "model": "samsung a07 4 128gb", "name": "Samsung A07 4/128GB", "price": 1209}, {"brand": "new", "model": "samsung a07 128 רשמי", "name": "Samsung A07 4/128GB", "price": 1249}, {"brand": "new", "model": "samsung a17 128 רשמי", "name": "Samsung A17 4/128GB", "price": 1389}, {"brand": "new", "model": "samsung a26 128 רשמי", "name": "Samsung A26 6/128GB", "price": 1699}, {"brand": "new", "model": "samsung a37 128 רשמי", "name": "Samsung A37 6/128GB", "price": 2019}, {"brand": "new", "model": "samsung a57 8 128 רשמי", "name": "Samsung A57 8/128GB", "price": 2259}, {"brand": "new", "model": "samsung a57 8 256 רשמי", "name": "Samsung A57 8/256GB", "price": 2409}, {"brand": "new", "model": "samsung s25 fe 8 256", "name": "Samsung S25 FE 8/256GB", "price": 3019}, {"brand": "new", "model": "samsung s26 12 256", "name": "Samsung S26 12/256GB", "price": 3589}, {"brand": "new", "model": "samsung s26 12 512", "name": "Samsung S26 12/512GB", "price": 4219}, {"brand": "new", "model": "samsung s26 plus 12 256", "name": "Samsung S26 Plus 12/256GB", "price": 4029}, {"brand": "new", "model": "samsung s26 plus 12 512", "name": "Samsung S26 Plus 12/512GB", "price": 4639}, {"brand": "new", "model": "samsung s26 ultra 12 256", "name": "Samsung S26 Ultra 12/256GB", "price": 4829}, {"brand": "new", "model": "samsung s26 ultra 12 512", "name": "Samsung S26 Ultra 12/512GB", "price": 5279}, {"brand": "new", "model": "samsung s26 ultra 16 1tb", "name": "Samsung S26 Ultra 16/1TB", "price": 6329}, {"brand": "new", "model": "samsung tab a11 8 128 wifi", "name": "Tab A11 8.7\" X133 8/128GB", "price": 1369}, {"brand": "new", "model": "samsung tab a11 lte 4 64", "name": "Tab A11 LTE 8.7\" X135 4/64GB", "price": 1389}, {"brand": "new", "model": "samsung tab a11 lte 8 128", "name": "Tab A11 LTE 8.7\" X135 8/128GB", "price": 1489}, {"brand": "new", "model": "samsung tab s10 lite 8 128", "name": "Tab S10 Lite X400 8/128GB", "price": 1959}, {"brand": "new", "model": "samsung tab a11 plus wifi 6 128", "name": "Tab A11 Plus WiFi 6/128GB", "price": 1619}, {"brand": "new", "model": "samsung tab a11 plus lte 8 256", "name": "Tab A11 Plus LTE 8/256GB", "price": 1889}, {"brand": "new", "model": "redmi a7 pro 4 128", "name": "Redmi A7 Pro 4/128GB", "price": 1251}, {"brand": "new", "model": "redmi 15 8 256", "name": "Redmi 15 8/256GB", "price": 1409}, {"brand": "new", "model": "redmi 15 5g 8 256", "name": "Redmi 15 5G 8/256GB", "price": 1509}, {"brand": "new", "model": "redmi 15c nfc 4 128", "name": "Redmi 15C NFC 4/128GB", "price": 1309}, {"brand": "new", "model": "redmi 15c nfc 8 256", "name": "Redmi 15C NFC 8/256GB", "price": 1419}, {"brand": "new", "model": "redmi 15c 5g nfc 4 128", "name": "Redmi 15C 5G NFC 4/128GB", "price": 1384}, {"brand": "new", "model": "redmi 15c 5g nfc 8 256", "name": "Redmi 15C 5G NFC 8/256GB", "price": 1464}, {"brand": "new", "model": "redmi note 15 nfc 8 256", "name": "Redmi Note 15 NFC 8/256GB", "price": 1619}, {"brand": "new", "model": "redmi note 15 pro nfc 8 256", "name": "Redmi Note 15 Pro NFC 8/256GB", "price": 1824}, {"brand": "new", "model": "redmi note 15 pro nfc 12 512", "name": "Redmi Note 15 Pro NFC 12/512GB", "price": 2045}, {"brand": "new", "model": "redmi note 15 pro 5g 8 512", "name": "Redmi Note 15 Pro 5G NFC 8/512GB", "price": 2114}, {"brand": "new", "model": "redmi note 15 pro plus 5g 12 512", "name": "Redmi Note 15 Pro+ 5G 12/512GB", "price": 2589}, {"brand": "new", "model": "poco c81 pro 4 64", "name": "Poco C81 Pro 4/64GB", "price": 1214}, {"brand": "new", "model": "poco m8 5g 8 256", "name": "Poco M8 5G 8/256GB", "price": 1689}, {"brand": "new", "model": "poco m8 5g 8 512", "name": "Poco M8 5G 8/512GB", "price": 1816}, {"brand": "new", "model": "poco x8 pro 5g 8 256", "name": "Poco X8 Pro 5G 8/256GB", "price": 2119}, {"brand": "new", "model": "poco x8 pro 5g 12 512", "name": "Poco X8 Pro 5G 12/512GB", "price": 2359}, {"brand": "new", "model": "poco x8 pro max 5g 12 256", "name": "Poco X8 Pro Max 5G 12/256GB", "price": 2619}, {"brand": "new", "model": "poco x8 pro max 5g 12 512", "name": "Poco X8 Pro Max 5G 12/512GB", "price": 2789}, {"brand": "new", "model": "xiaomi 15t 12 256", "name": "Xiaomi 15T 12/256GB", "price": 2439}, {"brand": "new", "model": "xiaomi 15t 12 512", "name": "Xiaomi 15T 12/512GB", "price": 2749}, {"brand": "new", "model": "xiaomi 15t pro 12 512", "name": "Xiaomi 15T Pro 12/512GB", "price": 3319}, {"brand": "new", "model": "xiaomi 17 12 512", "name": "Xiaomi 17 12/512GB", "price": 4239}, {"brand": "new", "model": "xiaomi 17 ultra 16 512", "name": "Xiaomi 17 Ultra 16/512GB", "price": 5539}, {"brand": "new", "model": "xiaomi 17 ultra 16 1tb", "name": "Xiaomi 17 Ultra 16/1TB", "price": 5989}, {"brand": "new", "model": "xiaomi 17t 12 256", "name": "Xiaomi 17T 12/256GB", "price": 2719}, {"brand": "new", "model": "xiaomi 17t 12 512", "name": "Xiaomi 17T 12/512GB", "price": 2889}, {"brand": "new", "model": "xiaomi 17t pro 12 512", "name": "Xiaomi 17T Pro 12/512GB", "price": 3459}, {"brand": "new", "model": "nokia 105 4g", "name": "Nokia 105 4G", "price": 534}, {"brand": "new", "model": "nokia 110 4g", "name": "Nokia 110 4G", "price": 554}, {"brand": "new", "model": "nokia 215 4g 2024", "name": "Nokia 215 4G 2024", "price": 609}, {"brand": "new", "model": "nokia 225 4g 2024", "name": "Nokia 225 4G 2024", "price": 629}, {"brand": "new", "model": "nokia 235 4g 2024", "name": "Nokia 235 4G 2024", "price": 659}, {"brand": "new", "model": "nokia 2660 flip", "name": "Nokia 2660 Flip", "price": 639}, {"brand": "new", "model": "nokia 8210", "name": "Nokia 8210", "price": 659}, {"brand": "new", "model": "easyphone np-01", "name": "EasyPhone NP-01", "price": 629}, {"brand": "new", "model": "easyphone np-50", "name": "EasyPhone NP-50", "price": 554}, {"brand": "new", "model": "easytab senior", "name": "EasyTAB Senior", "price": 1259}, {"brand": "new", "model": "easytab a9 4g 6 128 11", "name": "EasyTAB A9 4G 6/128GB 11\"", "price": 1359}, {"brand": "new", "model": "amazfit bip max שעון חכם", "name": "Amazfit BIP MAX שעון חכם", "price": 1374}, {"brand": "new", "model": "teclast p30t 10.1 4 128 מקלדת", "name": "Teclast P30T 10.1\" 4/128GB", "price": 1399}, {"brand": "new", "model": "webee טאבלט ילדים tab 8 4 64", "name": "WEBEE טאבלט ילדים TAB 8 4/64GB", "price": 1289}, {"brand": "new", "model": "airpods 3 pro dcs", "name": "AirPods 3 Pro DCS", "price": 1789}, {"brand": "new", "model": "airpods 4 רשמי", "name": "AirPods 4", "price": 1339}, {"brand": "new", "model": "airpods 4 anc רשמי", "name": "AirPods 4 ANC", "price": 1559}, {"brand": "new", "model": "xiaomi tv stick eu", "name": "Xiaomi TV Stick EU", "price": 534}, {"brand": "new", "model": "xiaomi tv box s 3nd gen", "name": "Xiaomi TV BOX S 3nd Gen", "price": 599}];
+const SERVICES=[
+  {name:'ניקוי קורוזיה / לחות',price:249,emoji:'💧'},
+  {name:'החלפת שקע טעינה',price:250,emoji:'🔌'},
+  {name:'החלפת חיישן',price:289,emoji:'📡'},
+  {name:'החלפת מסרק / רמקול',price:389,emoji:'🔊'},
+  {name:'העברת נתונים',price:299,emoji:'📲'}
+];
+const CI={charge:'⚡',cable:'🔌',protect:'🛡️','case':'📱',audio:'🎧',mount:'🚗',power:'🔋',net:'🌐',speaker:'🔊',tablet:'📟',selfie:'📸',misc:'🎮'};
+const CN={charge:'מטענים',cable:'כבלים',protect:'מגני מסך','case':'כיסויים',audio:'אוזניות',mount:'מעמדים',power:'פאוור בנק',net:'רשת',speaker:'רמקולים',tablet:'טאבלטים',selfie:'סלפי',misc:'שונות'};
+const BI={apple:'🍎',samsung:'📱',xiaomi:'🟠',google:'🔵',oneplus:'1️⃣',huawei:'🌸',lg:'🔷',realme:'🔴',oppo:'🟢',asus:'⚡',lenovo:'💻',new:'✨'};
+const BN={apple:'Apple',samsung:'Samsung',xiaomi:'Xiaomi',google:'Google',oneplus:'OnePlus',huawei:'Huawei',lg:'LG',realme:'Realme',oppo:'Oppo',asus:'Asus',lenovo:'Lenovo',new:'חדשים'};
+
+const CSSVG=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>`;
+
+// NAV
+const built={shop:false,gadgets:false,prices:false};
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('active');
+  const nb=document.getElementById('nb-'+p);
+  if(nb)nb.classList.add('on');
+  document.getElementById('pg-'+p).scrollTop=0;
+  if(p==='shop'&&!built.shop)buildShop();
+  if(p==='gadgets'&&!built.gadgets)buildGadgets();
+  if(p==='prices'&&!built.prices)buildPrices();
+}
+
+// CART
+let cart=[];
+try{cart=JSON.parse(localStorage.getItem('xp_cart')||'[]');}catch(e){}
+let cpnCode=null;
+const CPNS={'XP10':10,'XP20':20,'XPRESS':15};
+
+function add(name,price,emoji){
+  const ex=cart.find(i=>i.name===name);
+  if(ex)ex.q++;
+  else cart.push({name,price:+price,emoji:emoji||'📦',q:1});
+  save();toast('✅ נוסף: '+name);
+}
+function save(){localStorage.setItem('xp_cart',JSON.stringify(cart));badge();}
+function badge(){
+  const n=cart.reduce((s,i)=>s+i.q,0);
+  const b=document.getElementById('cart-badge');
+  b.textContent=n;b.style.display=n?'flex':'none';
+}
+function cartOpen(){rCart();document.getElementById('cart-dr').classList.add('open');document.getElementById('cart-ov').style.display='block';}
+function cartClose(){document.getElementById('cart-dr').classList.remove('open');document.getElementById('cart-ov').style.display='none';}
+function qtyC(i,d){cart[i].q+=d;if(cart[i].q<=0)cart.splice(i,1);save();rCart();}
+function delC(i){cart.splice(i,1);save();rCart();}
+function disc(){if(!cpnCode)return 0;return Math.round(cart.reduce((s,i)=>s+i.price*i.q,0)*(CPNS[cpnCode]||0)/100);}
+function cpn(){
+  const c=(document.getElementById('cpn-in').value||'').trim().toUpperCase();
+  const m=document.getElementById('cpn-msg');
+  if(CPNS[c]){cpnCode=c;m.style.color='#22c55e';m.textContent='✅ '+CPNS[c]+'% הנחה הוחלה!';}
+  else{cpnCode=null;m.style.color='#ff6b6b';m.textContent='❌ קוד קופון לא תקין';}
+  rCart();
+}
+function rCart(){
+  const b=document.getElementById('cart-body');
+  if(!cart.length){b.innerHTML='<div class="empty">העגלה ריקה 🛒<br><small style="color:var(--muted);font-size:12px;margin-top:6px;display:block">הוסף פריטים מהחנות או המחירון</small></div>';
+  }else{
+    b.innerHTML=cart.map((it,i)=>`
+      <div class="citem">
+        <div class="ce">${it.emoji}</div>
+        <div class="ci"><div class="ci-n">${it.name}</div><div class="ci-p">₪${it.price.toLocaleString()}</div></div>
+        <div class="cq">
+          <button onclick="qtyC(${i},-1)">−</button>
+          <span class="cq-n">${it.q}</span>
+          <button onclick="qtyC(${i},1)">+</button>
+          <button class="cdel" onclick="delC(${i})">✕</button>
+        </div>
+      </div>`).join('');
+  }
+  const d=disc(),tot=cart.reduce((s,i)=>s+i.price*i.q,0)-d;
+  document.getElementById('cart-total').textContent='₪'+tot.toLocaleString();
+  const dr=document.getElementById('disc-row');
+  dr.style.display=d?'flex':'none';
+  if(d)document.getElementById('disc-v').textContent='−₪'+d.toLocaleString();
+}
+function checkout(method){
+  if(!cart.length){toast('העגלה ריקה!');return;}
+  const d=disc(),tot=cart.reduce((s,i)=>s+i.price*i.q,0)-d;
+  const lines=cart.map(i=>i.emoji+' '+i.name+' x'+i.q+' = ₪'+(i.price*i.q).toLocaleString()).join('\n');
+  const msg='שלום, הזמנה חדשה:\n\n'+lines+(cpnCode?'\nקופון: '+cpnCode+' (−₪'+d.toLocaleString()+')':'')+'\n\nסה"כ: ₪'+tot.toLocaleString();
+  if(method==='grow')window.open('https://pay.grow.link/dae741c6a28dc265a22dbe67fc92729f-MTk2NDA3NQ','_blank');
+  else if(method==='robin'){var robinUrl='https://api.robinpay.co.il/cardcom/public-load/6e7822a9-a447-4427-ad82-d6bc0f990379?amount='+tot+'&order_id=XP'+Date.now();window.open(robinUrl,'_blank');}
+  
+}
+
+// TOAST
+let tt;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000);}
+
+// SHOP
+function buildShop(){
+  built.shop=true;
+  const g={};
+  PHONES.forEach(p=>{
+    const b=p.name.includes('Samsung')?'Samsung':p.name.includes('iPhone')||p.name.includes('Apple')?'Apple':p.name.includes('Xiaomi')||p.name.includes('Redmi')?'Xiaomi':p.name.includes('iPad')?'iPad':'אחר';
+    if(!g[b])g[b]=[];g[b].push(p);
+  });
+  const BIC={Samsung:'📱',Apple:'🍎',Xiaomi:'🟠',iPad:'📟',אחר:'📲'};
+  let h='';
+  Object.entries(g).forEach(([b,ps])=>{
+    h+=`<div class="slabel">${BIC[b]||'📱'} ${b}</div><div class="pgrid">`;
+    ps.forEach(p=>{
+      const nm=p.name.replace(/'/g,"\\'");
+      h+=`<div class="pcard">
+        <div class="pbadge">חדש</div>
+        <div class="pemoji">${p.emoji}</div>
+        <div class="pname">${p.name}</div>
+        <div class="pprice">₪${p.price.toLocaleString()}<small>כולל הכל</small></div>
+        <button class="addbtn" onclick="add('${nm}',${p.price},'${p.emoji}')">${CSSVG} הוסף לעגלה</button>
+      </div>`;
+    });
+    h+='</div>';
+  });
+  document.getElementById('shop-inner').innerHTML=h;
+}
+
+// GADGETS
+let gCat='all';
+function buildGadgets(){
+  built.gadgets=true;
+  const cats=['all',...Object.keys(CI)];
+  document.getElementById('g-chips').innerHTML=cats.map(c=>`<button class="chip${c==='all'?' on':''}" onclick="gCat='${c}';document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));this.classList.add('on');document.getElementById('g-q').value='';rG()">${c==='all'?'🎮 הכל':CI[c]+' '+CN[c]}</button>`).join('');
+  rG();
+}
+function rG(){
+  const q=document.getElementById('g-q').value.toLowerCase();
+  const f=GADGETS.filter(g=>(gCat==='all'||g.cat===gCat)&&(!q||g.name.toLowerCase().includes(q)));
+  if(!f.length){document.getElementById('g-grid').innerHTML='<div class="empty" style="grid-column:span 2">לא נמצא 🔍</div>';return;}
+  const gg=document.getElementById('g-grid');gg.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 12px 10px;width:100%';gg.innerHTML=f.map(g=>{
+    const nm=g.name.replace(/'/g,"\\'"),ico=CI[g.cat]||'📦';
+    return `<div class="pcard">
+      <div class="pemoji">${ico}</div>
+      <div class="pname">${g.name}</div>
+      <div class="pprice">₪${g.price.toLocaleString()}<small>כולל הכל</small></div>
+      <button class="addbtn" onclick="add('${nm}',${g.price},'${ico}')">${CSSVG} הוסף</button>
+    </div>`;
+  }).join('');
+}
+
+// PRICES
+let bCat='all';
+function buildPrices(){
+  built.prices=true;
+  document.getElementById('svc-grid').innerHTML=SERVICES.map(s=>`
+    <div class="svc">
+      <div class="svc-i">${s.emoji}</div>
+      <div class="svc-n">${s.name}</div>
+      <div class="svc-p">₪${s.price}</div>
+      <button class="addbtn" style="width:100%;margin-top:4px" onclick="add('${s.name}',${s.price},'${s.emoji}')">${CSSVG} הוסף</button>
+    </div>`).join('');
+  const brands=['all',...Object.keys(BI).filter(b=>PRICES.some(p=>p.brand===b))];
+  document.getElementById('b-chips').innerHTML=brands.map(b=>`<button class="bchip${b==='all'?' on':''}" onclick="bCat='${b}';document.querySelectorAll('.bchip').forEach(x=>x.classList.remove('on'));this.classList.add('on');document.getElementById('p-q').value='';rP()">${b==='all'?'🔍 הכל':(BI[b]||'')+' '+(BN[b]||b)}</button>`).join('');
+  rP();
+}
+function rP(){
+  const q=document.getElementById('p-q').value.toLowerCase();
+  const f=PRICES.filter(p=>(bCat==='all'||p.brand===bCat)&&(!q||p.model.includes(q)||p.name.toLowerCase().includes(q)));
+  document.getElementById('p-list').innerHTML=f.length?f.map(p=>`
+    <div class="pitem">
+      <div class="pitem-info">
+        <div class="pitem-name">${p.name}</div>
+        <div class="pitem-brand">${BI[p.brand]||''} ${BN[p.brand]||p.brand}</div>
+      </div>
+      <div class="pitem-right">
+        <div class="pitem-price">₪${p.price.toLocaleString()}</div>
+        <button class="add-icon-btn" onclick="add('החלפת מסך ${p.name}',${p.price},'📱')">${CSSVG}</button>
+      </div>
+    </div>`).join(''):'<div class="empty">לא נמצא 🔍</div>';
+}
+
+badge();
+</script>
+</body>
+</html>

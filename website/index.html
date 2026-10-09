@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xpressphone INC · מעבדת תיקון סלולר ניידת</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #05070f;
+      --bg2:     #090d1a;
+      --surface: #0e1526;
+      --surf2:   #131d30;
+      --border:  rgba(255,255,255,0.07);
+      --border2: rgba(0,212,255,0.2);
+      --accent:  #00d4ff;
+      --text:    #eef2ff;
+      --muted:   #6b7fa8;
+      --muted2:  #9aadcc;
+      --green:   #22c55e;
+      --wa:      #25d366;
+      --paypal:  #f5a623;
+      --tg:      #2aabee;
+      --yellow:  #facc15;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',system-ui,Arial;background:var(--bg);color:var(--text);overflow-x:hidden}
+    a{text-decoration:none;color:inherit}
+
+    /* HEADER */
+    .hdr{position:sticky;top:0;z-index:100;background:rgba(5,7,15,.82);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .hdr-in{max-width:1120px;margin:auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;letter-spacing:-.3px}
+    .logo img{width:44px;height:44px;border-radius:8px;object-fit:contain;background:#fff;padding:3px}
+    .logo span{font-size:11px;font-weight:400;color:var(--muted);display:block}
+    .nav{display:flex;gap:2px}
+    .nav a{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);transition:all .18s}
+    .nav a:hover{color:var(--text);background:var(--surface)}
+    .nav a.active{color:var(--accent);background:rgba(0,212,255,.07)}
+    .hdr-pay{padding:8px 18px;border-radius:10px;background:var(--accent);color:#000;font-weight:700;font-size:13px;transition:filter .2s,transform .15s;white-space:nowrap}
+    .hdr-pay:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+    /* HERO */
+    .hero{position:relative;overflow:hidden;min-height:88vh;display:flex;align-items:center;padding:80px 24px 60px}
+    .hero::before{content:'';position:absolute;top:-120px;right:-80px;width:600px;height:600px;background:radial-gradient(circle,rgba(0,212,255,.13) 0%,transparent 65%);pointer-events:none}
+    .hero::after{content:'';position:absolute;bottom:-80px;left:8%;width:400px;height:400px;background:radial-gradient(circle,rgba(100,60,255,.08) 0%,transparent 65%);pointer-events:none}
+    .hero-in{max-width:1120px;margin:auto;width:100%;position:relative;z-index:1}
+    .badge-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.22);font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.4px;text-transform:uppercase;margin-bottom:28px}
+    .h1{font-size:clamp(40px,6.5vw,74px);font-weight:900;line-height:1.05;letter-spacing:-2.5px;margin-bottom:22px}
+    .h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .sub{font-size:18px;color:var(--muted2);line-height:1.65;max-width:500px;margin-bottom:38px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:52px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:700;transition:filter .18s,transform .15s,box-shadow .18s;cursor:pointer;border:none}
+    .btn:hover{filter:brightness(1.1);transform:translateY(-2px)}
+    .b-prime{background:var(--accent);color:#000;box-shadow:0 4px 24px rgba(0,212,255,.25)}
+    .b-prime:hover{box-shadow:0 8px 32px rgba(0,212,255,.35)}
+    .b-wa{background:var(--wa);color:#fff}
+    .b-tg{background:var(--tg);color:#fff}
+    .b-pp{background:var(--paypal);color:#000}
+    .b-pay{background:var(--yellow);color:#000}
+    .b-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+    .stats{display:flex;gap:40px;flex-wrap:wrap;padding:28px 0;border-top:1px solid var(--border)}
+    .s-num{font-size:34px;font-weight:900;color:var(--accent);letter-spacing:-1.5px;line-height:1}
+    .s-lbl{font-size:12px;color:var(--muted);margin-top:5px;font-weight:500}
+
+    /* SECTIONS */
+    .sec{padding:80px 24px}
+    .sec-in{max-width:1120px;margin:auto}
+    .sec-bg{background:var(--bg2)}
+    .eyebrow{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+    .sec-title{font-size:clamp(26px,3.5vw,40px);font-weight:800;letter-spacing:-1px;line-height:1.15;margin-bottom:14px}
+    .sec-desc{color:var(--muted2);font-size:16px;line-height:1.65;max-width:540px}
+
+    /* SERVICE CARDS */
+    .svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:44px}
+    .svc-card{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;transition:border-color .25s,transform .2s,box-shadow .25s}
+    .svc-card::before{content:'';position:absolute;inset:0;border-radius:20px;background:linear-gradient(135deg,rgba(0,212,255,.04),transparent 60%);opacity:0;transition:opacity .25s}
+    .svc-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.3)}
+    .svc-card:hover::before{opacity:1}
+    .svc-icon{width:52px;height:52px;border-radius:14px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.15);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px}
+    .svc-card h3{font-size:20px;font-weight:800;margin-bottom:10px;letter-spacing:-.5px}
+    .svc-card p{color:var(--muted2);font-size:14px;line-height:1.65;margin-bottom:18px}
+    .svc-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--accent);transition:gap .2s}
+    .svc-card:hover .svc-link{gap:10px}
+
+    /* STORY CARDS */
+    .story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:44px}
+    .story-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;transition:border-color .22s,transform .2s;display:flex;flex-direction:column}
+    .story-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+    .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+    .tag{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--border);font-size:11px;color:var(--muted);font-weight:600}
+    .s-date{font-size:11px;color:var(--muted);margin-bottom:8px}
+    .story-card h3{font-size:15px;font-weight:700;line-height:1.4;margin-bottom:8px;letter-spacing:-.2px}
+    .story-card p{color:var(--muted);font-size:13px;line-height:1.6;flex:1;margin-bottom:16px}
+    .s-read{font-size:12px;font-weight:700;color:var(--accent)}
+
+    /* PAYMENT */
+    .pay-card{background:linear-gradient(135deg,var(--surface),var(--surf2));border:1px solid var(--border2);border-radius:24px;padding:48px;text-align:center;position:relative;overflow:hidden;margin-top:44px}
+    .pay-card::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:500px;height:300px;background:radial-gradient(ellipse,rgba(0,212,255,.08),transparent 70%);pointer-events:none}
+    .pay-card h2{font-size:28px;font-weight:900;letter-spacing:-1px;margin-bottom:10px}
+    .pay-card p{color:var(--muted2);margin-bottom:28px;font-size:15px;line-height:1.6}
+    .pay-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+    .pm{display:flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;font-size:14px;font-weight:700;transition:filter .18s,transform .15s}
+    .pm:hover{filter:brightness(1.12);transform:translateY(-2px)}
+    .pm-card{background:var(--yellow);color:#000}
+    .pm-pp{background:#003087;color:#fff}
+    .pm-wa{background:var(--wa);color:#fff}
+
+    /* CONTACT */
+    .cta-strip{background:linear-gradient(135deg,rgba(0,212,255,.05),rgba(100,60,255,.04));border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .cta-in{max-width:1120px;margin:auto;padding:48px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+    .cta-text h2{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+    .cta-text p{color:var(--muted2);font-size:14px}
+    .cta-btns{display:flex;gap:10px;flex-wrap:wrap}
+
+    /* FOOTER */
+    .footer{padding:32px 24px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+    .footer a{color:var(--accent)}
+
+    @media(max-width:680px){
+      .nav a:not(.active){display:none}
+      .hero{min-height:auto;padding:56px 20px 44px}
+      .stats{gap:22px}
+      .pay-card{padding:28px 20px}
+      .cta-in{flex-direction:column;align-items:flex-start}
+      .sec{padding:56px 20px}
+    }
+  
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:200;background:rgba(5,7,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08)}
+.hdr-in{max-width:1200px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo-link{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0}
+.logo-img{width:34px;height:34px;border-radius:8px;object-fit:contain;background:#fff;padding:3px}
+.logo-txt{font-size:14px;font-weight:800;color:#eef2ff;letter-spacing:-.3px;white-space:nowrap}
+.mainnav{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+.nav-a{padding:6px 13px;border-radius:999px;font-size:13px;font-weight:600;color:#6b7fa8;text-decoration:none;white-space:nowrap;border:1px solid transparent;transition:all .18s}
+.nav-a:hover{color:#eef2ff;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+.nav-active{color:var(--nc)!important;background:rgba(255,255,255,.06);border-color:var(--nc)!important}
+@media(max-width:700px){
+  .mainnav{gap:3px}
+  .nav-a{padding:5px 9px;font-size:11px}
+  .logo-txt{font-size:12px}
+}
+
+/* ── Mobile App Banner ── */
+#mobile-app-bar{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  padding:12px 16px 20px;
+  background:linear-gradient(to top,rgba(5,7,15,1) 60%,rgba(5,7,15,0));
+  pointer-events:none;
+}
+#mobile-app-bar a{
+  pointer-events:all;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:15px 20px;
+  background:linear-gradient(135deg,#00d4ff,#0099cc);
+  color:#000;font-weight:900;font-size:16px;
+  border-radius:16px;
+  box-shadow:0 4px 24px rgba(0,212,255,.45);
+  text-decoration:none;
+  letter-spacing:-.2px;
+}
+#mobile-app-bar a span.arrow{
+  font-size:18px;transition:transform .2s;
+}
+#mobile-app-bar a:active{transform:scale(.97)}
+
+@media(max-width:700px){
+  #mobile-app-bar{display:block}
+  body{padding-bottom:90px}
+}
+
+
+/* Unified nav safety */
+.hdr-in{min-width:0}
+.mainnav{overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mainnav::-webkit-scrollbar{display:none}
+</style>
+  <link rel="stylesheet" href="cart-shared.css">
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-in">
+    <a href="index.html" class="logo-link">
+      <img src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//2gAMAwEAAgADAAAAIfPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOPPNPPPPPPPPPPPPPPPPPPPPMPPPPPPPPPPPPPPPPPPPPPPDJIDHPPPPPPPPPPPPPPPPPPPIPPPPPPPPPPPPPPPPPPPPPPLLHBOAANMLOIBHNHMGBNLAMMHIFNOBCNIGMEDNPPPPPPPPPPFEGKGDIHPDHDICNOHLHMHJKCHFNLOIBHKEGBHPPPPPPPPPOCPGIGAAFFLOHGDEOJJMLEFCAKKNJIMKPIIGJPPPPPPPPPLDHLPCPGJLPPGIPGMPPAHLOJDDLPHDBDPLDHMLHPPPPPPPPPPPPPOGPPPPPPPPPPPPPPMPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMMPMPNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKBCCAAPLHPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKEPFANNAFPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPKGEALLDEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP/2gAMAwEAAgADAAAAEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOPFOBIPPPPPPPPPPPPPPPPPPLAPPPPPPPPPPPPPPPPPPPPPPFAKPPMPNPNNMPMPNNPPMMNMKHONMNOPNNOPPNPPPPPPPPPPHONGFJKILLNANINCIBHKEAOAMANDKGIDFKICGMPPPPPPPPPPNKJPNNLAIINHILBMANCCBICGKLCHPLKKKPKMKPPPPPPPPPBKNHHIPJBKLFJNOCBBDBEJJBPPALFDFFKJMNDCPPPPPPPPOMBPANJOLGJLLKFDLNAMBFOMKEPEELCOIPELOABPPPPPPPPPPPPPANPPPPPPPPPPPPPPANPPPPPPPPPPPPPPPPPPPPPPPPPPPPPLHPPPPPPPPPPPPPPDPPPPPPPPPPPPPNONPMOONPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPJMBKPDLNPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPEFPHFEEPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPGIJGMHKFPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP/xAAUEQEAAAAAAAAAAAAAAAAAAACw/9oACAECAQE/ABXf/8QAFBEBAAAAAAAAAAAAAAAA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" alt="Xpressphone INC" class="logo-img">
+      <span class="logo-txt">Xpressphone INC</span>
+    </a>
+    <nav class="mainnav">
+      <a href="index.html" class="nav-a nav-active" style="--nc:#00d4ff">בית</a>
+      <a href="fix.html" class="nav-a" style="--nc:#00d4ff">Fix</a>
+      <a href="school.html" class="nav-a" style="--nc:#00d4ff">School</a>
+      <a href="stories.html" class="nav-a" style="--nc:#00d4ff">מאגר טכנולוגי</a>
+      <a href="prices.html" class="nav-a" style="--nc:#00d4ff">מחירון</a>
+      <a href="shop.html" class="nav-a" style="--nc:#00d4ff">🛒 חנות</a>
+      <a href="gadgets.html" class="nav-a" style="--nc:#00d4ff">גאדג׳טים</a>
+      <a href="bot.html" class="nav-a" style="--nc:#00d4ff">בוט</a>
+      <a href="about.html" class="nav-a" style="--nc:#00d4ff">אודות</a>
+    </nav>
+  </div>
+</header>
+
+
+
+<section class="hero">
+  <div class="hero-in">
+    <div class="badge-pill">⚡ מעבדה ניידת · מודיעין והסביבה</div>
+    <h1 class="h1">תיקון מהיר.<br><em>עבודה נקייה.</em><br>שירות עד הבית.</h1>
+    <p class="sub">מעל 15 שנות ניסיון בתיקון סלולר, מחשבים וטאבלטים.<br>פתרונות אמיתיים מהשטח — בלי חירטוטים.</p>
+    <div class="actions">
+      <a class="btn b-prime" href="tel:0547474646">📞 חייגו עכשיו</a>
+      <a class="btn b-wa" href="https://wa.me/972547474646" target="_blank">💬 WhatsApp</a>
+      
+      
+      <a class="btn b-tg" href="https://t.me/expresphon_inc_bot" target="_blank">✈️ Telegram</a>
+    </div>
+    <div class="stats">
+      <div><div class="s-num">15+</div><div class="s-lbl">שנות ניסיון</div></div>
+      <div><div class="s-num">24h</div><div class="s-lbl">זמן תגובה ממוצע</div></div>
+      <div><div class="s-num">100%</div><div class="s-lbl">תיקון לפני תשלום</div></div>
+      <div><div class="s-num">3M</div><div class="s-lbl">אחריות על כל תיקון</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-in">
+    <div class="eyebrow">מה אנחנו עושים</div>
+    <h2 class="sec-title">שלושה תחומים,<br>ניסיון אמיתי.</h2>
+    <p class="sec-desc">כל שירות נוצר מתוך עשרות אלפי שעות עבודה בשטח — לא מקורסים ולא ספרים.</p>
+    <div class="svc-grid">
+      <a href="fix.html" class="svc-card">
+        <div class="svc-icon">📱</div>
+        <h3>Fix — תיקונים</h3>
+        <p>סלולר, מחשבים וטאבלטים. כל תיקון מתחיל באבחון מדויק — בלי ניחושים ובלי קיצורי דרך.</p>
+        <span class="svc-link">לדף התיקונים ←</span>
+      </a>
+      <a href="school.html" class="svc-card">
+        <div class="svc-icon">🎓</div>
+        <h3>School — הכשרה</h3>
+        <p>לימודי תיקון סלולר ואלקטרוניקה מהשטח. ידע אמיתי, תרגול על תקלות אמיתיות.</p>
+        <span class="svc-link">לדף ה-School ←</span>
+      </a>
+      <a href="stories.html" class="svc-card">
+        <div class="svc-icon">📡</div>
+        <h3>מאגר טכנולוגי</h3>
+        <p>סיפורים, תקלות ופתרונות מהמעבדה. ידע שנצבר בשטח — לא מתיאוריה.</p>
+        <span class="svc-link">לקריאה ←</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-bg">
+  <div class="sec-in">
+    <div class="eyebrow">מאגר טכנולוגי</div>
+    <h2 class="sec-title">סיפורים מהמעבדה</h2>
+    <p class="sec-desc">כל מקרה הוא שיעור. הנה כמה מהסיפורים שלימדו אותנו הכי הרבה.</p>
+    <div class="story-grid">
+      <a href="2025-11-01-cable.html" class="story-card">
+        <div class="tags"><span class="tag">חשמל</span><span class="tag">אבחון</span></div>
+        <div class="s-date">01/11/2025</div>
+        <h3>נשיפת הכבל השרוף — כשמים שורפים מתכת</h3>
+        <p>כבל טעינה פשוט, קצת מים, והרבה נזק. איך מאבחנים נכון ולא הופכים תקלה קטנה לשריפה.</p>
+        <span class="s-read">קרא עוד →</span>
+      </a>
+      <a href="2025-12-26-apple-samsung-biometric-pnp.html" class="story-card">
+        <div class="tags"><span class="tag">אבטחה</span><span class="tag">ביומטריה</span></div>
+        <div class="s-date">26/12/2025</div>
+        <h3>DNA, טביעת אצבע — ומה הקשר ל‑P מול NP</h3>
+        <p>ביומטריה נראית קסם, אבל מאחוריה מתמטיקה: למה קל לבדוק ולמה קשה לזייף.</p>
+        <span class="s-read">קרא עוד →</span>
+      </a>
+      <a href="2025-12-26-cloud-forms-system.html" class="story-card">
+        <div class="tags"><span class="tag">אוטומציה</span><span class="tag">ענן</span></div>
+        <div class="s-date">26/12/2025</div>
+        <h3>הקמת מערכת מלאה בענן שעובדת מכל מקום</h3>
+        <p>ממלאים באייפון → יוצא PDF מסודר, נשמר בענן, זמין מכל מקום.</p>
+        <span class="s-read">קרא עוד →</span>
+      </a>
+      <a href="iphone-recovery-lab-notes.html" class="story-card">
+        <div class="tags"><span class="tag">שחזור</span><span class="tag">iPhone</span></div>
+        <div class="s-date">מעבדה</div>
+        <h3>אנשים פשוטים, טכנולוגיה מורכבת — פריצת דרך בשחזור iPhone</h3>
+        <p>כשכלי שחזור מחזיר אלפי "סרטונים" של 3 שניות — לפעמים הטריק הוא לתת למכשיר לעשות את הקסם.</p>
+        <span class="s-read">קרא עוד →</span>
+      </a>
+    </div>
+    <div style="text-align:center;margin-top:32px">
+      <a href="stories.html" class="btn b-ghost">לכל הסיפורים ←</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-in">
+
+  </div>
+</section>
+
+<div class="cta-strip">
+  <div class="cta-in">
+    <div class="cta-text">
+      <h2>רוצים לתאם תיקון?</h2>
+      <p>מחכים לכם — בדרך כלל עונים תוך שעות ספורות.</p>
+    </div>
+    <div class="cta-btns">
+      <a class="btn b-prime" href="tel:0547474646">📞 054-747-4646</a>
+      <a class="btn b-wa" href="https://wa.me/972547474646" target="_blank">💬 WhatsApp</a>
+      <a class="btn b-tg" href="https://t.me/expresphon_inc_bot" target="_blank">✈️ Telegram</a>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile App Bar — visible only on mobile -->
+<div id="mobile-app-bar">
+  <a href="app.html">
+    📱 לחץ כאן לפתיחת האפליקציה
+    <span class="arrow">→</span>
+  </a>
+</div>
+
+<footer class="footer">
+  © 2025 Xpressphone INC · <a href="tel:0547474646" style="color:var(--accent)">054-747-4646</a>
+  <br><a href="admin.html" style="color:rgba(255,255,255,.35);font-size:12px;font-weight:600;margin-top:10px;display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.12);border-radius:8px">⚙ ניהול מלאי</a>
+</footer>
+
+
+<!-- Xpressphone AI Widget -->
+<style>
+  #xp-ai-launcher{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border:1px solid rgba(0,212,255,.35);border-radius:50%;background:linear-gradient(135deg,var(--accent),#7c3aed);color:#020617;font-size:27px;cursor:pointer;box-shadow:0 12px 34px rgba(0,212,255,.28);z-index:9999;transition:transform .18s,filter .18s}
+  #xp-ai-launcher:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.08)}
+  #xp-ai-widget{position:fixed;right:22px;bottom:96px;width:min(520px,calc(100vw - 32px));height:min(700px,calc(100vh - 120px));background:rgba(9,13,26,.98);border:1px solid var(--border2);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden;display:none;flex-direction:column;z-index:9998;color:var(--text);backdrop-filter:blur(18px)}
+  #xp-ai-widget.open{display:flex}
+  .xp-head{padding:15px 16px;background:rgba(5,7,15,.96);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px}
+  .xp-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#a78bfa);color:#020617;font-weight:900;font-size:16px}
+  .xp-title{flex:1}.xp-title strong{display:block;font-size:15px}.xp-title span{display:block;color:var(--muted2);font-size:12px;margin-top:3px}
+  .xp-close{width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:20px;cursor:pointer}
+  .xp-toolbar{padding:9px 12px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;background:rgba(14,21,38,.72)}
+  .xp-toolbar select,.xp-toolbar button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px 8px;font-size:12px}
+  .xp-toolbar select{flex:1}.xp-status{color:var(--muted);font-size:11px;white-space:nowrap}
+  #xp-chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+  .xp-msg{max-width:86%;padding:10px 12px;border-radius:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;font-size:14px}
+  .xp-bot{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-right-radius:5px}
+  .xp-user{align-self:flex-end;background:rgba(0,212,255,.13);border:1px solid rgba(0,212,255,.28);border-bottom-left-radius:5px}
+  .xp-thinking{color:var(--muted2);font-style:italic}
+  .xp-compose{padding:12px;background:rgba(5,7,15,.96);border-top:1px solid var(--border)}
+  .xp-input-row{display:flex;gap:8px;align-items:flex-end}
+  #xp-input{flex:1;min-height:46px;max-height:120px;resize:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:13px;padding:11px 12px;outline:none;font-size:14px;direction:rtl;font-family:inherit}
+  #xp-input:focus{border-color:rgba(0,212,255,.5);box-shadow:0 0 0 3px rgba(0,212,255,.06)}
+  #xp-send,#xp-stop{min-width:62px;height:46px;border:0;border-radius:12px;cursor:pointer;font-weight:800;font-family:inherit}
+  #xp-send{background:var(--accent);color:#000}#xp-stop{display:none;background:var(--surf2);color:var(--text);border:1px solid var(--border)}
+  .xp-note{color:var(--muted);font-size:10px;margin-top:7px;text-align:center}
+  #xp-attach{height:46px;min-width:46px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;font-size:21px}
+  #xp-record{height:46px;min-width:46px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;font-size:19px}
+  #xp-record.recording{background:#b91c1c;color:white;border-color:#fb7185}
+  #xp-attach:focus-visible,#xp-remove-image:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #xp-attachment{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted)}
+  #xp-attachment[hidden]{display:none}
+  #xp-attachment img{width:64px;height:64px;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:white}
+  #xp-remove-image{margin-inline-start:auto;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surface);color:var(--text);cursor:pointer}
+  .xp-msg img{display:block;max-width:100%;max-height:200px;border-radius:8px;margin-bottom:6px}
+  @media(max-width:700px){#xp-ai-widget{right:8px;left:8px;bottom:88px;width:auto;height:calc(100vh - 112px);border-radius:18px}#xp-ai-launcher{right:14px;bottom:98px}}
+
+  /* Xpressphone AI — modern UI */
+  #xp-ai-widget{
+    background:linear-gradient(180deg,rgba(8,13,27,.99),rgba(5,9,20,.99));
+    border:1px solid rgba(56,189,248,.24);
+    border-radius:26px;
+    box-shadow:0 28px 90px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.025);
+  }
+  .xp-head{
+    padding:18px 20px;
+    background:linear-gradient(135deg,rgba(15,23,42,.98),rgba(12,18,35,.98));
+  }
+  .xp-logo{
+    width:46px;height:46px;border-radius:15px;
+    box-shadow:0 8px 24px rgba(0,212,255,.20);
+  }
+  .xp-title strong{font-size:17px}
+  .xp-title span{font-size:12px;margin-top:4px}
+  .xp-close{width:38px;height:38px;border-radius:12px}
+
+  .xp-toolbar{padding:11px 14px;gap:10px}
+  .xp-toolbar select,.xp-toolbar button{
+    min-height:38px;border-radius:11px;padding:8px 11px;font-size:13px
+  }
+  .xp-status{font-size:12px}
+
+  #xp-chat{padding:20px;gap:14px}
+  .xp-msg{
+    max-width:82%;padding:13px 15px;border-radius:18px;
+    line-height:1.65;font-size:15px;
+    box-shadow:0 5px 16px rgba(0,0,0,.12)
+  }
+  .xp-bot{border-bottom-right-radius:6px}
+  .xp-user{border-bottom-left-radius:6px}
+
+  .xp-compose{padding:15px 16px 13px}
+  .xp-input-row{gap:9px}
+  #xp-input{
+    min-height:50px;max-height:150px;border-radius:16px;
+    padding:13px 14px;font-size:15px
+  }
+  #xp-send,#xp-stop{
+    min-width:68px;height:50px;border-radius:14px
+  }
+  #xp-attach,#xp-record{
+    height:50px;min-width:50px;border-radius:14px
+  }
+  .xp-note{font-size:11px;line-height:1.5;margin-top:9px}
+
+  @media(max-width:700px){
+    #xp-ai-widget{
+      right:6px;left:6px;bottom:78px;
+      height:calc(100dvh - 92px);
+      border-radius:22px
+    }
+    #xp-chat{padding:14px}
+    .xp-msg{max-width:90%;font-size:14px}
+    .xp-head{padding:13px 14px}
+    .xp-toolbar{padding:8px}
+    .xp-toolbar select{min-width:0}
+    .xp-compose{padding:10px}
+    #xp-send,#xp-stop{min-width:58px}
+  }
+</style>
+
+<style>
+  #xp-history{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(8,13,27,.995),rgba(5,9,20,.995))}
+  #xp-history[hidden]{display:none}
+  #xp-login{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,9,20,.97)}
+  #xp-login[hidden]{display:none}
+  #xp-login form{width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;color:#e8eefc;text-align:center}
+  #xp-login input{padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:16px;direction:ltr;text-align:left}
+  #xp-login button{padding:11px;border-radius:12px;border:0;font-weight:700;cursor:pointer}
+  #xp-login .xp-l-go{background:linear-gradient(135deg,#22c55e,#0ea5e9);color:#fff}
+  #xp-login .xp-l-cancel{background:rgba(255,255,255,.1);color:#e8eefc}
+  #xp-login .xp-l-err{color:#fca5a5;min-height:18px;font-size:14px}
+  #xp-login .xp-l-sub{font-size:13px;opacity:.8}
+  #xp-login .xp-l-switch{background:transparent;color:#7dd3fc;text-decoration:underline}
+  #xp-admin-btn{font-size:15px}
+  .xp-h-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border);background:rgba(5,7,15,.96)}
+  .xp-h-head>button{width:38px;height:38px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:18px;cursor:pointer}
+  .xp-h-title strong{display:block;font-size:16px}
+  .xp-h-title span{display:block;color:var(--muted2);font-size:12px;margin-top:3px}
+  .xp-h-new{padding:12px 14px}
+  #xp-new-conv{width:100%;height:44px;border:0;border-radius:13px;background:var(--accent);color:#000;font-weight:800;font-size:14px;cursor:pointer}
+  #xp-h-list{flex:1;overflow-y:auto;padding:4px 14px 14px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
+  .xp-h-row{display:flex;gap:8px;align-items:stretch}
+  .xp-h-open{flex:1;min-width:0;text-align:right;padding:11px 13px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer}
+  .xp-h-row.active .xp-h-open{border-color:rgba(0,212,255,.5);background:rgba(0,212,255,.08)}
+  .xp-h-open strong{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .xp-h-open span{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+  .xp-h-del{width:42px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer}
+  .xp-h-del:hover{border-color:#fb7185}
+  .xp-h-empty{color:var(--muted2);text-align:center;padding:30px 10px;font-size:14px;line-height:1.6}
+  #xp-history-open{font-size:15px}
+  .xp-intro{white-space:normal}
+  .xp-intro ul{list-style:none;margin:8px 0 2px;padding:0;display:grid;gap:5px;font-size:13px;color:var(--muted2)}
+  .xp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .xp-chip{padding:6px 11px;border-radius:999px;border:1px solid rgba(0,212,255,.35);background:rgba(0,212,255,.08);color:var(--text);font-size:12px;cursor:pointer;font-family:inherit}
+  .xp-chip:hover{background:rgba(0,212,255,.16)}
+</style>
+
+<button id="xp-ai-launcher" aria-label="פתח צ'אט AI">🤖</button>
+<section id="xp-ai-widget" aria-label="Xpressphone AI">
+  <div class="xp-head">
+    <div class="xp-logo">AI</div>
+    <div class="xp-title"><strong>Xpressphone AI</strong><span id="xp-user-label">עוזר חכם · מעבדת סלולר</span></div>
+    <button class="xp-close" id="xp-close" aria-label="סגור">×</button>
+  </div>
+  <div class="xp-toolbar">
+    <button id="xp-history-open" type="button" title="השיחות שלי" aria-label="השיחות שלי">💬</button><button id="xp-admin-btn" type="button" title="כניסה / הרשמה" aria-label="חשבון">🔑</button>
+    <select id="xp-model">
+<option value="auto" selected>✨ אוטומטי · DeepSeek</option>
+<option value="deepseek">⚡ DeepSeek V4.1 Flash · ענן</option>
+<option value="kimi">🧠 Kimi K3 · ענן · הכי חכם</option>
+<option value="dicta">🖥️ DictaLM 12B · מקומי</option>
+<option value="qwen">👁️ Qwen 3.5 4B · תמונות וטקסט</option>
+</select>
+    <button id="xp-clear" type="button" title="שיחה חדשה">＋ חדשה</button><span class="xp-status" id="xp-status">מוכן</span>
+  </div>
+  <div id="xp-chat"><div class="xp-msg xp-bot">שלום 👋 אני העוזר החכם של Xpressphone. אפשר לשאול, לצרף תמונה, להקליט או לתמלל קובץ שמע (עד 20 דקות) ולערוך PDF.</div></div>
+  <div class="xp-compose">
+    <div id="xp-attachment" hidden><img id="xp-image-preview" alt="תצוגה מקדימה של התמונה שנבחרה"><span>התמונה מוכנה · ניתוח במודל ראייה גם במצב Dicta</span><button id="xp-remove-image" type="button">הסר</button></div>
+    <input id="xp-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <input id="xp-audio-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.webm" hidden>
+  <input id="xp-video-file" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.3gp" hidden>
+    <div id="xp-attach-menu" hidden>
+      <button type="button" data-xp-action="image">🖼️ תמונה</button>
+      <button type="button" data-xp-action="record">🎙️ הקלטה עכשיו</button>
+      <button type="button" data-xp-action="audio">🎧 קובץ קול לתמלול</button>
+      <button type="button" data-xp-action="video_transcribe">🎬 תמלול וידאו</button>
+      <button type="button" data-xp-action="video">🎥 שלח וידאו (תמלול + הסבר)</button>
+      <button type="button" data-xp-action="speak">🗣️ דבר בעברית ← קול בשפה אחרת</button>
+      <button type="button" data-xp-action="pdf">📄 PDF</button>
+    </div>
+    <div class="xp-input-row"><button id="xp-attach" type="button" aria-label="צרף תמונה" title="צרף תמונת JPG, PNG או WebP עד 5 MB">📎</button><button id="xp-record" type="button" aria-label="הקלט הודעה קולית" title="הקלט הודעה לתמלול (עד 20 דקות)">🎙</button><textarea id="xp-input" aria-label="שאלה ל-AI" placeholder="כתוב, הקלט או צרף תמונה..." maxlength="12000"></textarea><button id="xp-send">שלח</button><button id="xp-stop">עצור</button></div>
+    <div class="xp-note">תמונה אחת עד 5 MB · הקלטה או קובץ קול עד 20 דקות נשלחים לתמלול ב-Google רק לאחר אישור<br>Enter לשליחה · Shift+Enter לשורה חדשה</div>
+  </div>
+
+  <div id="xp-history" hidden>
+    <div class="xp-h-head">
+      <button id="xp-history-close" type="button" aria-label="חזרה לשיחה">→</button>
+      <div class="xp-h-title"><strong>השיחות שלי</strong><span id="xp-h-user"></span></div>
+    </div>
+    <div class="xp-h-new"><button id="xp-new-conv" type="button">＋ שיחה חדשה</button></div>
+    <div id="xp-h-list" role="list"></div>
+  </div>
+
+  <div id="xp-login" hidden>
+    <form id="xp-login-form" autocomplete="on">
+      <strong id="xp-login-title">🔑 כניסה לעוזר החכם</strong>
+      <span class="xp-l-sub" id="xp-login-sub">כדי להשתמש ב-AI צריך להיכנס. אין לך משתמש? הירשם בשנייה.</span>
+      <input id="xp-login-user" name="username" autocomplete="username" placeholder="שם משתמש" maxlength="20" required>
+      <input id="xp-login-pass" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="סיסמה · 4 ספרות" required>
+      <div class="xp-l-err" id="xp-login-err"></div>
+      <button class="xp-l-go" type="submit" id="xp-login-go">כניסה</button>
+      <button class="xp-l-switch" type="button" id="xp-login-switch">אין לי משתמש · הרשמה</button>
+      <button class="xp-l-cancel" type="button" id="xp-login-cancel">סגור</button>
+    </form>
+  </div>
+</section>
+<script>
+(() => {
+  const OLLAMA_URL='https://ai.expresphone.com';
+  const byId=id=>document.getElementById(id);
+  const launcher=byId('xp-ai-launcher'),widget=byId('xp-ai-widget'),closeBtn=byId('xp-close'),chat=byId('xp-chat'),input=byId('xp-input'),send=byId('xp-send'),stop=byId('xp-stop'),clear=byId('xp-clear'),model=byId('xp-model'),status=byId('xp-status');
+  const attach=byId('xp-attach'),record=byId('xp-record'),fileInput=byId('xp-image-file'),audioFile=byId('xp-audio-file'),attachment=byId('xp-attachment'),preview=byId('xp-image-preview'),removeImage=byId('xp-remove-image');
+  let controller=null,busy=false,pendingImage=null,runId=0,pickId=0,preparing=false,recorder=null,recordStream=null,recordChunks=[],recordTimer=null;
+  const HISTORY_BASE='https://arnonidan.pythonanywhere.com';
+  function getVisitorId(){
+    const fresh=()=>{
+      if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+      const bytes=new Uint8Array(16);(window.crypto||{getRandomValues:a=>a.map(()=>Math.floor(Math.random()*256))}).getRandomValues(bytes);
+      return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+    };
+    try{
+      let id=localStorage.getItem('xp_visitor_id');
+      if(!id||!/^[A-Za-z0-9_-]{16,64}$/.test(id)){id=fresh();localStorage.setItem('xp_visitor_id',id)}
+      return id;
+    }catch(_){return window.__xpVisitorId||(window.__xpVisitorId=fresh())}
+  }
+  const VISITOR_ID=getVisitorId();
+  // Site admin (leviydan): keeps the AI open here even when the Cozy admin switch is off
+  let SITE_TOKEN='';
+  try{SITE_TOKEN=localStorage.getItem('xp_site_token')||''}catch(_){}
+  function setSiteToken(token){SITE_TOKEN=token||'';try{if(SITE_TOKEN)localStorage.setItem('xp_site_token',SITE_TOKEN);else localStorage.removeItem('xp_site_token')}catch(_){}}
+  const GREETING_NEW='שיחה חדשה 👋 זה מה שאני יודע לעשות:';
+  const historyPanel=byId('xp-history'),historyList=byId('xp-h-list'),historyOpen=byId('xp-history-open'),historyClose=byId('xp-history-close'),newConv=byId('xp-new-conv'),userLabel=byId('xp-user-label'),hUser=byId('xp-h-user');
+  const defaultSubtitle=userLabel.textContent;
+  let conversationId=null,convMessages=[],saveQueue=Promise.resolve(),meLoaded=false;
+  async function apiJson(path,options){
+    const headers={'Content-Type':'application/json'};
+    if(VISITOR_ID)headers['X-Visitor-Id']=VISITOR_ID;
+    if(SITE_TOKEN)headers['X-Site-Token']=SITE_TOKEN;
+    const res=await fetch(HISTORY_BASE+path,Object.assign({credentials:VISITOR_ID?'omit':'same-origin',headers:headers},options||{}));
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||data.ok===false)throw new Error(data.error||'שגיאה בשמירת השיחה');
+    return data;
+  }
+  function setUser(data){
+    if(!data||data.ok===false)return;
+    if(data.kind==='user'){
+      const name=data.display_name||data.username;
+      userLabel.textContent='מחובר: '+name;hUser.textContent=name;
+    }else{
+      userLabel.textContent=defaultSubtitle;hUser.textContent='השיחות נשמרות בדפדפן הזה';
+    }
+  }
+  function loadMe(){
+    if(meLoaded)return;meLoaded=true;
+    apiJson('/api/ai/me').then(setUser).catch(()=>{meLoaded=false});
+  }
+  async function ensureConversation(){
+    if(conversationId)return conversationId;
+    try{
+      const data=await apiJson('/api/ai/conversations',{method:'POST',body:JSON.stringify({model:model.value})});
+      conversationId=data.id;return conversationId;
+    }catch(_){return null}
+  }
+  function saveMessage(role,content,hasImage){
+    const id=conversationId;
+    if(!id||!content)return;
+    saveQueue=saveQueue.then(()=>apiJson('/api/ai/conversations/'+id+'/messages',{method:'POST',body:JSON.stringify({role:role,content:content,has_image:hasImage?1:0})})).catch(()=>{});
+  }
+  function startNewConversation(){
+    cancel();++pickId;preparing=false;clearImage();endSpeak();speakMode=false;
+    conversationId=null;convMessages=[];saveQueue=Promise.resolve();
+    chat.replaceChildren();addIntro(GREETING_NEW);setBusy(false);status.textContent='מוכן';
+  }
+  function historyNote(text){
+    const el=document.createElement('div');el.className='xp-h-empty';el.textContent=text;return el;
+  }
+  async function loadHistory(){
+    historyList.replaceChildren(historyNote('טוען שיחות...'));
+    try{
+      const data=await apiJson('/api/ai/conversations');
+      setUser(data);
+      historyList.replaceChildren();
+      if(!data.conversations.length){historyList.appendChild(historyNote('עדיין אין שיחות קודמות.\nהשיחה הנוכחית תישמר אוטומטית אחרי ההודעה הראשונה.'));return}
+      data.conversations.forEach(c=>{
+        const row=document.createElement('div');row.className='xp-h-row'+(c.id===conversationId?' active':'');row.setAttribute('role','listitem');
+        const open=document.createElement('button');open.type='button';open.className='xp-h-open';
+        const title=document.createElement('strong');title.textContent=c.title||'שיחה ללא כותרת';
+        const when=document.createElement('span');when.textContent=c.when||'';
+        open.append(title,when);open.onclick=()=>openConversation(c.id);
+        const del=document.createElement('button');del.type='button';del.className='xp-h-del';del.textContent='🗑';del.title='מחק שיחה';del.setAttribute('aria-label','מחק שיחה');
+        del.onclick=async()=>{
+          if(!confirm('למחוק את השיחה?'))return;
+          try{await apiJson('/api/ai/conversations/'+c.id,{method:'DELETE'});if(c.id===conversationId)startNewConversation();loadHistory()}
+          catch(_){status.textContent='המחיקה נכשלה'}
+        };
+        row.append(open,del);historyList.appendChild(row);
+      });
+    }catch(error){
+      historyList.replaceChildren(historyNote('לא ניתן לטעון שיחות כרגע. נסה שוב בעוד רגע.'));
+    }
+  }
+  async function openConversation(id){
+    cancel();++pickId;preparing=false;clearImage();status.textContent='טוען שיחה...';
+    try{
+      const data=await apiJson('/api/ai/conversations/'+id);
+      conversationId=data.conversation.id;convMessages=[];saveQueue=Promise.resolve();
+      chat.replaceChildren();
+      data.messages.forEach(m=>{
+        const isUser=m.role==='user';
+        const el=addMessage(isUser?'user':'assistant',(m.has_image?'🖼️ ':'')+m.content);
+        if(!isUser)renderAnswer(el,m.content);
+        convMessages.push({role:m.role,content:m.content});
+      });
+      historyPanel.hidden=true;chat.scrollTop=chat.scrollHeight;status.textContent='מוכן';input.focus();
+    }catch(error){status.textContent='טעינת השיחה נכשלה'}
+  }
+  status.setAttribute('role','status');
+  status.setAttribute('aria-live','polite');
+  function renderAnswer(el,text){
+    // Keep model output as text; never interpret it as HTML.
+    el.replaceChildren();
+    const pattern=/\[([^\]\n]+)\]\((https?:\/\/[^\s<>"']+)\)|(https?:\/\/[^\s<>"']+)/g;
+    let last=0;
+    for(const match of text.matchAll(pattern)){
+      el.appendChild(document.createTextNode(text.slice(last,match.index)));
+      let address=match[2]||match[3],suffix='';
+      if(!match[2]){
+        while(/[.,!?;:}\]]$/.test(address) || (address.endsWith(')') && (address.match(/\)/g)||[]).length>(address.match(/\(/g)||[]).length)){
+          suffix=address.slice(-1)+suffix;address=address.slice(0,-1);
+        }
+      }
+      try{
+        const url=new URL(address);
+        if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw new Error('unsafe URL');
+        const link=document.createElement('a');
+        link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+        link.textContent=match[1]||address;link.title=url.href;
+        link.style.color='#29d5ff';link.style.textDecoration='underline';
+        link.style.overflowWrap='anywhere';link.style.unicodeBidi='isolate';
+        if(!match[1])link.dir='ltr';
+        el.appendChild(link);el.appendChild(document.createTextNode(suffix));
+      }catch(_){el.appendChild(document.createTextNode(match[0]))}
+      last=match.index+match[0].length;
+    }
+    el.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function addMessage(role,text,imageUrl){
+    const el=document.createElement('div');
+    el.className='xp-msg '+(role==='user'?'xp-user':'xp-bot');
+    if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.alt='תמונה שנשלחה לניתוח';el.appendChild(img)}
+    el.appendChild(document.createTextNode(text));chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;
+  }
+  function setBusy(value){
+    busy=value;send.disabled=value||preparing||recording;model.disabled=value||recording;attach.disabled=value||recording;record.disabled=value;
+    removeImage.disabled=value;stop.style.display=value?'inline-block':'none';
+  }
+  function clearImage(){
+    pendingImage=null;pendingVideo=null;attachment.hidden=true;preview.removeAttribute('src');fileInput.value='';
+  }
+  function cancel(){
+    ++runId;++voiceRunId;controller?.abort();controller=null;setBusy(false);status.textContent='נעצר';
+  }
+  // ===== Voice: live recording and audio files, up to 20 minutes, always transcribed to Hebrew =====
+  // Short audio (up to ~100 s) is transcribed in one request. Longer audio is uploaded once as a job: the server
+  // splits it, transcribes it piece by piece, and the page polls for the result.
+  const VOICE_MAX_SECONDS=1200,VOICE_FILE_LIMIT=48*1024*1024,LONG_TEXT_LIMIT=11000;
+  let recording=false,recStartedAt=0,recTicker=null,recAutoStop=null,recChunks=[],recMime='',voiceRunId=0;
+  const fmtTime=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  function chipButton(label,handler){
+    const button=document.createElement('button');button.type='button';button.className='xp-chip';button.textContent=label;button.onclick=handler;return button;
+  }
+  function setRecordingUi(on){
+    record.classList.toggle('recording',on);record.textContent=on?'⏹':'🎙';record.title=on?'עצור ושלח לתמלול':'הקלט הודעה לתמלול (עד 20 דקות)';
+    send.disabled=on||busy||preparing;attach.disabled=on||busy;model.disabled=on||busy;
+  }
+  async function transcribeSync(blob,filename){
+    const data=new FormData();data.append('consent','yes');data.append('file',blob,filename);
+    const response=await fetch(OLLAMA_URL+'/api/voice/transcribe-client',{method:'POST',body:data});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||'התמלול לא הצליח.');
+    const text=String(result.text||'').trim();if(!text)throw new Error('לא התקבל תמלול ברור.');
+    return text;
+  }
+  async function transcribeLong(blob,filename,run){
+    const data=new FormData();data.append('consent','yes');data.append('file',blob,filename);
+    status.textContent='מעלה את ההקלטה...';
+    const created=await fetch(OLLAMA_URL+'/api/voice/jobs',{method:'POST',body:data});
+    const started=await created.json().catch(()=>({}));
+    if(!created.ok)throw new Error(started.error||'התמלול לא התחיל.');
+    let misses=0;
+    for(;;){
+      await pause(3000);
+      if(run!==voiceRunId)return null;
+      let info;
+      try{
+        const poll=await fetch(OLLAMA_URL+'/api/voice/jobs/'+started.job_id,{cache:'no-store'});
+        info=await poll.json().catch(()=>({}));
+        if(!poll.ok)throw new Error(info.error||'שגיאה בבדיקת התמלול.');
+        misses=0;
+      }catch(error){
+        if(/נמצאה|פגה/.test(error.message)||++misses>=5)throw error;
+        continue;
+      }
+      if(info.status==='done')return info;
+      if(info.status==='error')throw new Error(info.error||'התמלול נכשל.');
+      status.textContent=info.total?'מתמלל '+info.done+' מתוך '+info.total+'...':(info.status==='queued'?'ממתין בתור...':'מכין את ההקלטה...');
+    }
+  }
+  // seconds: length when known (live recording), otherwise null (a file)
+  async function transcribeAudio(blob,filename,seconds,run){
+    const small=seconds==null?blob.size<=700000:(seconds<=100&&blob.size<=1800000);
+    if(small){status.textContent='מתמלל את ההקלטה...';return {text:await transcribeSync(blob,filename),failed:0}}
+    const info=await transcribeLong(blob,filename,run);
+    return info?{text:String(info.text||'').trim(),failed:info.failed||0}:null;
+  }
+  function showLongTranscript(text){
+    const words=text.split(/\s+/).filter(Boolean).length;
+    const element=addMessage('assistant','📝 התמלול מוכן ('+words+' מילים). הוא ארוך מכדי להיכנס לשורת ההודעה:\n\n'+text);
+    const row=document.createElement('div');row.className='xp-chips';
+    const copy=chipButton('📋 העתק',async()=>{try{await navigator.clipboard.writeText(text);copy.textContent='✅ הועתק'}catch(_){copy.textContent='ההעתקה נחסמה'}});
+    const download=chipButton('⬇️ הורד קובץ',()=>{
+      const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));
+      const link=document.createElement('a');link.href=url;link.download='transcript.txt';document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+    });
+    row.append(copy,download);element.appendChild(row);chat.scrollTop=chat.scrollHeight;
+  }
+  function deliverTranscript(result){
+    const text=result.text.replace(/[ \t]+/g,' ').trim();
+    if(!text)throw new Error('לא התקבל תמלול ברור.');
+    if(text.length<=LONG_TEXT_LIMIT){input.value=text;status.textContent='התמלול מוכן · לחץ שלח';input.focus()}
+    else{showLongTranscript(text);status.textContent='התמלול מוכן'}
+    if(result.failed)addMessage('assistant','שים לב: '+result.failed+' קטעים לא תומללו (מסומנים בתמלול).');
+  }
+  async function chooseAudioFile(file){
+    if(!file||busy||recording)return;
+    if(file.size>VOICE_FILE_LIMIT){addMessage('assistant','קובץ הקול גדול מדי. שלח קובץ עד 48 MB (ועד 20 דקות).');audioFile.value='';return}
+    if(!confirm('האם לאשר שליחת קובץ הקול (עד 20 דקות) לצורך תמלול ותרגום לעברית? הקובץ אינו נשמר.')){audioFile.value='';return}
+    const run=++voiceRunId;setBusy(true);
+    try{
+      const result=await transcribeAudio(file,'voice.'+((file.type||'').includes('ogg')?'ogg':'webm'),null,run);
+      if(result&&run===voiceRunId)deliverTranscript(result);
+    }catch(error){
+      addMessage('assistant',error.message||'תמלול קובץ הקול לא הצליח.');status.textContent='לא הושלם';
+    }finally{audioFile.value='';if(run===voiceRunId)setBusy(false)}
+  }
+  function updateRecordingStatus(){
+    if(!recording)return;
+    status.textContent='מקליט... '+fmtTime((Date.now()-recStartedAt)/1000)+' מתוך '+(speakMode?'3:00':'20:00');
+  }
+  function stopVoiceRecording(){
+    if(!recording)return;
+    clearTimeout(recAutoStop);recAutoStop=null;
+    if(recorder&&recorder.state==='recording')recorder.stop();
+  }
+  async function finishRecording(){
+    const speaking=speakMode;speakMode=false;
+    clearInterval(recTicker);recTicker=null;clearTimeout(recAutoStop);recAutoStop=null;
+    const seconds=(Date.now()-recStartedAt)/1000,blob=new Blob(recChunks,{type:recMime||'audio/webm'});recChunks=[];
+    recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;recorder=null;recording=false;setRecordingUi(false);
+    if(blob.size<1000){status.textContent='לא נקלט קול';return}
+    const run=++voiceRunId;setBusy(true);
+    try{
+      const result=await transcribeAudio(blob,'voice.'+(recMime.includes('ogg')?'ogg':'webm'),seconds,run);
+      if(result&&run===voiceRunId){if(speaking)startSpeak(result.text);else deliverTranscript(result)}
+    }catch(error){addMessage('assistant',error.message||'התמלול לא הצליח.');status.textContent='לא הושלם'}
+    finally{if(run===voiceRunId)setBusy(false)}
+  }
+  async function startVoiceRecording(){
+    if(busy||recording)return;
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){addMessage('assistant','הדפדפן הזה אינו תומך בהקלטה. אפשר להשתמש ב-Chrome או לשלוח הודעה כתובה.');return}
+    if(!confirm(speakMode?'דבר בעברית (עד 3 דקות). אחרי ההקלטה אשאל באיזו שפה ליצור את קובץ השמע. ההקלטה נשלחת ל-Google לתמלול, לתרגום ולהקראה, ואינה נשמרת. להתחיל?':'האם לאשר שליחת ההקלטה (עד 20 דקות) ל-Google לצורך תמלול ותרגום לעברית? ההקלטה אינה נשמרת.')){speakMode=false;return}
+    try{
+      recordStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      recMime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type))||'';
+      const rec=new MediaRecorder(recordStream,recMime?{mimeType:recMime}:undefined);recChunks=[];
+      rec.ondataavailable=event=>{if(event.data&&event.data.size)recChunks.push(event.data)};
+      rec.onerror=()=>addMessage('assistant','לא ניתן להקליט כרגע. נסה שוב.');
+      rec.onstop=finishRecording;
+      recorder=rec;recording=true;recStartedAt=Date.now();rec.start(1000);
+      setRecordingUi(true);recTicker=setInterval(updateRecordingStatus,500);updateRecordingStatus();
+      recAutoStop=setTimeout(stopVoiceRecording,(speakMode?SPEAK_MAX_SECONDS:VOICE_MAX_SECONDS)*1000);
+    }catch(error){
+      speakMode=false;
+      recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;recorder=null;recording=false;clearInterval(recTicker);setRecordingUi(false);
+      addMessage('assistant','לא התקבלה הרשאה למיקרופון. אשר אותה בהגדרות הדפדפן ונסה שוב.');
+    }
+  }
+  async function chooseImage(file){
+    if(!file||busy)return;
+    const selection=++pickId;
+    preparing=true;send.disabled=true;status.textContent='מכין תמונה...';
+    try{
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('יש לבחור JPG, PNG או WebP. אפשר לשלוח צילום מסך במקום HEIC.');
+      if(file.size>5*1024*1024)throw new Error('התמונה גדולה מדי. הגודל המרבי הוא 5 MB.');
+      const url=URL.createObjectURL(file);
+      let img;
+      try{
+        img=await new Promise((resolve,reject)=>{const item=new Image();item.onload=()=>resolve(item);item.onerror=()=>reject(new Error('לא ניתן לקרוא את התמונה.'));item.src=url});
+      }finally{URL.revokeObjectURL(url)}
+      if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>25000000)throw new Error('התמונה גדולה מדי ברזולוציה. שלח צילום קטן יותר.');
+      const scale=Math.min(1,1600/img.naturalWidth,1600/img.naturalHeight);
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const dataUrl=canvas.toDataURL('image/jpeg',0.9);
+      if(selection!==pickId)return;
+      pendingImage=dataUrl;preview.src=dataUrl;attachment.hidden=false;status.textContent='התמונה מוכנה';input.focus();
+    }catch(error){
+      if(selection!==pickId)return;
+      clearImage();addMessage('assistant',error.message);status.textContent='התמונה לא צורפה';
+    }finally{
+      if(selection===pickId){preparing=false;send.disabled=busy}
+    }
+  }
+  // ===== Video (transcript / transcript + what is seen) and "speak Hebrew -> audio in another language" =====
+  const VIDEO_FILE_LIMIT=60*1024*1024,VIDEO_TRANSCRIPT_LIMIT=6000,SPEAK_MAX_SECONDS=180;
+  const videoFile=byId('xp-video-file');
+  let pendingVideo=null,pendingSpeak=null,speakMode=false,videoTranscribeOnly=false;
+  const mediaCred=()=>VISITOR_ID?'omit':'same-origin';
+  function mediaHeaders(json){const h={};if(json)h['Content-Type']='application/json';if(VISITOR_ID)h['X-Visitor-Id']=VISITOR_ID;if(SITE_TOKEN)h['X-Site-Token']=SITE_TOKEN;return h}
+  function base64ToBlob(b64,type){
+    const bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new Blob([bytes],{type:type});
+  }
+  function copyChip(text){
+    const chip=chipButton('📋 העתק',async()=>{try{await navigator.clipboard.writeText(text);chip.textContent='✅ הועתק'}catch(_){chip.textContent='ההעתקה נחסמה'}});
+    return chip;
+  }
+  async function prepareVideo(file,onlyAudio){
+    const data=new FormData();data.append('file',file,file.name||'video.mp4');
+    if(onlyAudio)data.append('only_audio','1');
+    const response=await fetch(HISTORY_BASE+'/api/ai/video_prepare',{method:'POST',body:data,headers:mediaHeaders(false),credentials:mediaCred()});
+    const result=await response.json().catch(()=>({}));
+    if(response.status===413)throw new Error('הסרטון גדול מדי. המגבלה היא 60 MB.');
+    if(!response.ok||result.ok!==true)throw new Error(result.error||'לא הצלחתי לעבד את הסרטון.');
+    return result;
+  }
+  async function chooseVideo(file){
+    const onlyAudio=videoTranscribeOnly;videoTranscribeOnly=false;
+    if(!file||busy||recording){videoFile.value='';return}
+    if(file.size>VIDEO_FILE_LIMIT){addMessage('assistant','הסרטון גדול מדי. שלח סרטון עד 60 MB (ועד 20 דקות).');videoFile.value='';return}
+    const question=onlyAudio
+      ?'האם לאשר שליחת השמע מהסרטון (עד 20 דקות) ל-Google לתמלול ולתרגום לעברית? הסרטון נמחק מהשרת מיד ואינו נשמר.'
+      :'האם לאשר העלאת הסרטון (עד 20 דקות)? יילקחו ממנו 6 תמונות, והשמע יישלח ל-Google לתמלול ולתרגום לעברית. תקבל תמלול והסבר של מה שרואים. הסרטון נמחק מהשרת מיד ואינו נשמר.';
+    if(!confirm(question)){videoFile.value='';return}
+    const run=++voiceRunId;setBusy(true);
+    let prep=null,transcript='',transcriptNote='',failed=0;
+    try{
+      status.textContent='מעלה את הסרטון ('+(file.size/1048576).toFixed(1)+' MB)...';
+      prep=await prepareVideo(file,onlyAudio);
+      if(run!==voiceRunId)return;
+      if(!prep.has_audio||!prep.audio){transcriptNote='בסרטון אין פס קול.'}
+      else{
+        const audioBlob=base64ToBlob(prep.audio,prep.audio_mime||'audio/ogg'),audioName=prep.audio_name||'audio.ogg';
+        let firstError='';
+        try{
+          const result=await transcribeAudio(audioBlob,audioName,prep.seconds||null,run);
+          if(!result||run!==voiceRunId)return;
+          transcript=String(result.text||'').trim();failed=result.failed||0;
+        }catch(error){firstError=error.message||''}
+        if(!transcript){
+          // backup: the app server transcribes it itself (like WhatsApp voice messages)
+          status.textContent='מנסה תמלול בדרך נוספת...';
+          try{
+            const data=new FormData();data.append('file',audioBlob,audioName);
+            const response=await fetch(HISTORY_BASE+'/api/ai/transcribe_media',{method:'POST',body:data,headers:mediaHeaders(false),credentials:mediaCred()});
+            const result=await response.json().catch(()=>({}));
+            if(run!==voiceRunId)return;
+            if(!response.ok||result.ok!==true)throw new Error(result.error||'התמלול לא הצליח.');
+            transcript=String(result.text||'').trim();failed=0;
+          }catch(error){
+            transcriptNote=/ברור/.test(firstError+' '+(error.message||''))?'לא נשמע בסרטון דיבור ברור.':'התמלול לא הצליח ('+(error.message||'שגיאה')+').';
+          }
+          if(!transcript&&!transcriptNote)transcriptNote='לא נשמע בסרטון דיבור ברור.';
+        }
+      }
+    }catch(error){
+      if(run===voiceRunId){addMessage('assistant',error.message||'לא ניתן לעבד את הסרטון.');status.textContent='לא הושלם'}
+      return;
+    }finally{videoFile.value='';if(run===voiceRunId)setBusy(false)}
+    const length=prep.seconds?' ('+fmtTime(prep.seconds)+')':'';
+    if(failed)addMessage('assistant','שים לב: '+failed+' קטעים לא תומללו (מסומנים בתמלול).');
+    if(onlyAudio){
+      if(!transcript){addMessage('assistant',transcriptNote||'לא התקבל תמלול.');status.textContent='לא הושלם';return}
+      const userText='🎬 תמלול וידאו'+length,answerText='📝 תמלול הסרטון:'+String.fromCharCode(10,10)+transcript;
+      addMessage('user',userText);
+      const el=addMessage('assistant',answerText);
+      const row=document.createElement('div');row.className='xp-chips';row.appendChild(copyChip(transcript));el.appendChild(row);
+      chat.scrollTop=chat.scrollHeight;status.textContent='התמלול מוכן';
+      await ensureConversation();
+      saveMessage('user',userText,false);saveMessage('assistant',answerText,false);
+      convMessages.push({role:'user',content:userText},{role:'assistant',content:answerText});
+      return;
+    }
+    const NL=String.fromCharCode(10),cut=transcript.length>VIDEO_TRANSCRIPT_LIMIT;
+    const lines=['[וידאו מצורף'+(prep.seconds?' — אורך '+fmtTime(prep.seconds):'')+']'];
+    lines.push(prep.frames>1
+      ?'התמונה המצורפת היא לוח של '+prep.frames+' רגעים מהסרטון לפי הסדר (ממוספרים 1 עד '+prep.frames+', עם הזמן בפינה)'+((prep.times||[]).length?': '+prep.times.join(', '):'')+'.'
+      :'התמונה המצורפת היא רגע מתוך הסרטון.');
+    if(transcript){
+      lines.push(cut?'תמלול הדיבור בסרטון (החלק הראשון בלבד — התמלול ארוך):':'תמלול הדיבור בסרטון (מתורגם לעברית):');
+      const Q3='"'.repeat(3);lines.push(Q3,cut?transcript.slice(0,VIDEO_TRANSCRIPT_LIMIT)+' ...':transcript,Q3);
+    }else if(transcriptNote)lines.push(transcriptNote);
+    lines.push('המשתמש כבר רואה את התמלול, אז אל תחזור עליו. הסבר מה רואים בסרטון ומה קורה בו, וקשר את זה למה שנאמר. ענה לפי התמונות והתמלול בלבד; אל תנחש מה קרה בין הרגעים שבתמונה, ואם משהו לא ברור, אמור זאת.');
+    ++pickId;preparing=false;
+    pendingImage='data:image/jpeg;base64,'+prep.image;preview.src=pendingImage;attachment.hidden=false;
+    pendingVideo={note:lines.join(NL),transcript:transcript||transcriptNote||'אין תמלול.'};
+    ask();
+  }
+  function startSpeak(hebrew){
+    const text=String(hebrew||'').trim();
+    if(!text)throw new Error('לא התקבל תמלול ברור.');
+    pendingSpeak=text;
+    addMessage('user','🎙️ '+text);
+    addMessage('assistant','באיזו שפה ליצור את קובץ השמע?'+String.fromCharCode(10)+'כתוב שם של שפה, למשל: אנגלית, רוסית, ערבית, צרפתית, ספרדית, אמהרית. (או "ביטול")');
+    input.placeholder='כתוב שם של שפה ולחץ שלח...';status.textContent='מחכה לשפה';input.focus();
+  }
+  function endSpeak(){pendingSpeak=null;input.placeholder='כתוב, הקלט או צרף תמונה...'}
+  async function speakTo(language){
+    const hebrew=pendingSpeak,typed=language.trim();
+    if(!hebrew||busy)return;
+    input.value='';
+    addMessage('user',typed);
+    if(['ביטול','בטל','cancel'].includes(typed.toLowerCase())){endSpeak();addMessage('assistant','בוטל.');status.textContent='מוכן';return}
+    const answer=addMessage('assistant','🔊 מתרגם ויוצר קובץ שמע...');answer.classList.add('xp-thinking');
+    const run=++voiceRunId;setBusy(true);status.textContent='יוצר קובץ שמע...';
+    try{
+      const response=await fetch(HISTORY_BASE+'/api/ai/speak',{method:'POST',headers:mediaHeaders(true),credentials:mediaCred(),body:JSON.stringify({text:hebrew,lang:typed})});
+      const data=await response.json().catch(()=>({}));
+      if(run!==voiceRunId)return;
+      if(!response.ok||data.ok!==true){
+        answer.textContent=(data.error||'יצירת קובץ השמע לא הצליחה.')+String.fromCharCode(10)+'כתוב שוב שם של שפה, או "ביטול".';
+        status.textContent='מחכה לשפה';return;
+      }
+      const text='🔊 '+(data.language||typed)+':'+String.fromCharCode(10)+(data.translated||'');
+      answer.textContent=text;endSpeak();
+      const blob=base64ToBlob(data.audio,'audio/mpeg'),url=URL.createObjectURL(blob);
+      const player=document.createElement('audio');player.controls=true;player.src=url;player.style.cssText='display:block;width:100%;margin-top:8px';
+      const row=document.createElement('div');row.className='xp-chips';
+      const fileName='xpressphone_'+(data.lang||'audio')+'.mp3';
+      row.appendChild(chipButton('⬇️ הורד MP3',()=>{const link=document.createElement('a');link.href=url;link.download=fileName;document.body.appendChild(link);link.click();link.remove()}));
+      try{
+        const shared=new File([blob],fileName,{type:'audio/mpeg'});
+        if(navigator.canShare&&navigator.canShare({files:[shared]}))row.appendChild(chipButton('📤 שתף',()=>navigator.share({files:[shared],text:data.translated||''}).catch(()=>{})));
+      }catch(_){}
+      row.appendChild(copyChip(data.translated||''));
+      answer.append(player,row);chat.scrollTop=chat.scrollHeight;status.textContent='קובץ השמע מוכן';
+      player.play().catch(()=>{});
+      await ensureConversation();
+      saveMessage('user','🎙️ '+hebrew+String.fromCharCode(10)+'← '+typed,false);saveMessage('assistant',text,false);
+      convMessages.push({role:'user',content:'🎙️ '+hebrew},{role:'assistant',content:text});
+    }catch(error){
+      if(run===voiceRunId){answer.textContent='יצירת קובץ השמע לא הצליחה. כתוב שוב שם של שפה כדי לנסות שוב.';status.textContent='מחכה לשפה'}
+    }finally{answer.classList.remove('xp-thinking');if(run===voiceRunId)setBusy(false)}
+  }
+  async function ask(){
+    if(!(await siteAiAllowed())){if(!loginPanel.hidden){status.textContent='צריך להיכנס';return}addMessage('assistant','העוזר החכם אינו זמין כרגע. נסה שוב מאוחר יותר.');status.textContent='לא זמין';return}
+    const text=input.value.trim(),picture=pendingImage,video=picture?pendingVideo:null;
+    if(pendingSpeak&&!picture&&text){speakTo(text);return}
+    if((!text&&!picture)||busy||preparing)return;
+    const NLx=String.fromCharCode(10),videoHeader=video?'📝 תמלול:'+NLx+video.transcript+NLx+NLx+'🎥 מה רואים בסרטון:'+NLx:'';
+    const current=++runId;
+    addMessage('user',video?'🎥 '+(text||'תמלל והסבר מה רואים בסרטון'):(text||'מה רואים בתמונה?'),picture);
+    input.value='';clearImage();
+    const answer=addMessage('assistant',video?videoHeader+'מנתח את הסרטון...':(picture?'מנתח את התמונה...':'מתחיל...'));
+    answer.classList.add('xp-thinking');status.textContent=picture?'מנתח תמונה...':'עובד...';setBusy(true);
+    const activeController=new AbortController();controller=activeController;
+    let full='';
+    try{
+      await ensureConversation();
+      if(current!==runId)return;
+      const shownText=video?'🎥 '+(text||'תמלל והסבר מה רואים בסרטון'):(text||'מה רואים בתמונה?');
+      const modelText=video?video.note+NLx+NLx+'הבקשה של המשתמש: '+(text||'הסבר מה רואים בסרטון ומה קורה בו.'):null;
+      const contextForModel=convMessages.slice(-12).map(m=>({role:m.role,content:m.content.slice(0,4000)}));
+      saveMessage('user',shownText,!!picture);convMessages.push({role:'user',content:modelText||shownText});
+      const payload={message:modelText||text||(picture?'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.':''),model:model.value};
+      if(picture)payload.images=[picture.split(',')[1]];
+      if(conversationId)payload.conversation_id=conversationId;
+      if(contextForModel.length)payload.history=contextForModel;
+      const res=await fetch(OLLAMA_URL+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},signal:activeController.signal,body:JSON.stringify(payload)});
+      if(current!==runId)return;
+      if(!res.ok){
+        const detail=await res.json().catch(()=>({}));
+        throw new Error(detail.error||'שגיאה בחיבור לשרת ה-AI.');
+      }
+      if(!res.body)throw new Error('הדפדפן אינו תומך בקבלת תשובה. נסה לרענן.');
+      const reader=res.body.getReader(),decoder=new TextDecoder('utf-8');
+      while(true){
+        const {value,done}=await reader.read();
+        if(current!==runId){await reader.cancel();return}
+        if(done)break;
+        full+=decoder.decode(value,{stream:true});
+        answer.textContent=videoHeader+full;answer.classList.remove('xp-thinking');chat.scrollTop=chat.scrollHeight;
+      }
+      full+=decoder.decode();renderAnswer(answer,videoHeader+(full||'לא התקבלה תשובה.'));status.textContent='מוכן';
+      if(full.trim()){saveMessage('assistant',videoHeader+full.trim());convMessages.push({role:'assistant',content:full.trim()})}
+    }catch(error){
+      if(current!==runId){
+        if(answer.isConnected)answer.textContent=(full||'')+'\n[נעצר]';
+        return;
+      }
+      answer.textContent=videoHeader+(error.name==='AbortError'?'[נעצר]':error.message);status.textContent='לא הושלם';
+    }finally{
+      answer.classList.remove('xp-thinking');
+      if(current===runId){controller=null;setBusy(false);input.focus()}
+    }
+  }
+  chat.replaceChildren();addIntro();
+  // The admin switch in Cozy (app/website) also closes this assistant for everyone.
+  // If the Cozy server cannot be reached, the assistant stays available.
+  // Site accounts: AI only after login (username + 4-digit PIN). The site has its own AI switch (expresphone.com/admin); leviydan always keeps it.
+  let siteAdmin=false,siteUser='',registerMode=false;
+  const adminBtn=byId('xp-admin-btn'),loginPanel=byId('xp-login'),loginForm=byId('xp-login-form'),loginUser=byId('xp-login-user'),loginPass=byId('xp-login-pass'),loginErr=byId('xp-login-err');
+  const loginTitle=byId('xp-login-title'),loginGo=byId('xp-login-go'),loginSwitch=byId('xp-login-switch');
+  function showAccount(){
+    adminBtn.textContent=siteAdmin?'👑':(siteUser?'👤':'🔑');
+    adminBtn.title=siteUser?'מחובר: '+siteUser+' · לחץ ליציאה':'כניסה / הרשמה';
+    userLabel.textContent=siteAdmin?'👑 מנהל · '+siteUser:(siteUser?'מחובר: '+siteUser:defaultSubtitle);
+  }
+  // returns 'ok' | 'login' (needs login) | 'closed' (Cozy switch off)
+  async function siteAiState(){
+    try{
+      const headers={};if(SITE_TOKEN)headers['X-Site-Token']=SITE_TOKEN;
+      const response=await fetch(HISTORY_BASE+'/api/ai/site-status?ts='+Date.now(),{cache:'no-store',credentials:'omit',headers:headers});
+      const data=await response.json();
+      siteAdmin=data.site_admin===true;siteUser=data.site_user||'';
+      if(SITE_TOKEN&&!siteUser)setSiteToken('');   // expired, blocked or password changed
+      showAccount();
+      if(data.enabled===false)return 'closed';
+      return siteUser?'ok':'login';
+    }catch(_){return siteUser?'ok':'login'}
+  }
+  async function siteAiAllowed(){
+    const state=await siteAiState();
+    if(state==='login')openLogin();
+    return state==='ok';
+  }
+  function siteAiClosed(){
+    widget.classList.remove('open');loginPanel.hidden=true;launcher.hidden=true;
+  }
+  function setLoginMode(register){
+    registerMode=register;loginErr.textContent='';
+    loginTitle.textContent=register?'✨ הרשמה מהירה':'🔑 כניסה לעוזר החכם';
+    loginGo.textContent=register?'הרשמה וכניסה':'כניסה';
+    loginSwitch.textContent=register?'יש לי כבר משתמש · כניסה':'אין לי משתמש · הרשמה';
+    loginPass.placeholder=register?'בחר סיסמה · 4 ספרות':'סיסמה · 4 ספרות';
+    loginPass.autocomplete=register?'new-password':'current-password';
+  }
+  function openLogin(){
+    widget.classList.add('open');setLoginMode(false);loginPass.value='';loginPanel.hidden=false;loginUser.focus();
+  }
+  loginSwitch.onclick=()=>setLoginMode(!registerMode);
+  loginForm.onsubmit=async e=>{
+    e.preventDefault();
+    const username=loginUser.value.trim(),pin=loginPass.value.trim();
+    if(!username||!pin){loginErr.textContent='מלא שם משתמש וסיסמה.';return}
+    if(registerMode&&!/^[0-9]{4}$/.test(pin)){loginErr.textContent='הסיסמה היא 4 ספרות.';return}
+    loginErr.textContent=registerMode?'נרשם...':'בודק...';
+    try{
+      const response=await fetch(HISTORY_BASE+(registerMode?'/api/ai/site-register':'/api/ai/site-login'),{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:username,pin:pin})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||data.ok!==true){loginErr.textContent=data.error||'הכניסה נכשלה.';return}
+      setSiteToken(data.token);loginPass.value='';
+      const state=await siteAiState();
+      if(state==='closed'){loginPanel.hidden=true;addMessage('assistant','נכנסת בהצלחה, אבל העוזר סגור כרגע. נסה שוב מאוחר יותר.');setTimeout(siteAiClosed,2500);return}
+      loginPanel.hidden=true;launcher.hidden=false;
+      addMessage('assistant',siteAdmin?'👑 מחובר כמנהל. העוזר פתוח לך תמיד, גם כשהוא סגור לכולם.':'👋 שלום '+(data.username||username)+', נכנסת בהצלחה. אפשר לשאול!');
+      input.focus();loadMe();
+    }catch(_){loginErr.textContent='אין חיבור לשרת. נסה שוב.'}
+  };
+  byId('xp-login-cancel').onclick=()=>{loginPanel.hidden=true;if(!siteUser)widget.classList.remove('open')};
+  adminBtn.onclick=async()=>{
+    if(!siteUser){openLogin();return}
+    if(!confirm('להתנתק מ-'+siteUser+'?'))return;
+    setSiteToken('');siteAdmin=false;siteUser='';showAccount();
+    widget.classList.remove('open');
+    if((await siteAiState())==='closed')siteAiClosed();
+  };
+  // expresphone.com/#admin opens the login (also when the assistant is closed for everyone)
+  function checkAdminHash(){if(/^#admin$/i.test(location.hash)){launcher.hidden=false;openLogin();history.replaceState(null,'',location.pathname+location.search)}}
+  window.addEventListener('hashchange',checkAdminHash);
+  siteAiState().then(state=>{if(state==='closed'&&loginPanel.hidden)siteAiClosed()});
+  checkAdminHash();
+  launcher.onclick=async()=>{
+    if(widget.classList.contains('open')){widget.classList.remove('open');return}
+    const state=await siteAiState();
+    if(state==='closed'){siteAiClosed();return}
+    if(state==='login'){openLogin();return}
+    widget.classList.toggle('open');if(widget.classList.contains('open')){input.focus();loadMe()}
+  };
+  closeBtn.onclick=()=>widget.classList.remove('open');
+  send.onclick=ask;stop.onclick=cancel;
+  clear.onclick=startNewConversation;
+  historyOpen.onclick=()=>{historyPanel.hidden=false;loadHistory()};
+  historyClose.onclick=()=>{historyPanel.hidden=true};
+  newConv.onclick=()=>{startNewConversation();historyPanel.hidden=true;input.focus()};
+  const attachMenu=byId('xp-attach-menu');
+
+  attach.onclick=()=>{
+    attachMenu.hidden=!attachMenu.hidden;
+  };
+
+  function runAction(action){
+    if(action==='image')fileInput.click();
+    if(action==='record')record.click();
+    if(action==='audio')audioFile.click();
+    if(action==='video'||action==='video_transcribe'){if(busy||recording)return;videoTranscribeOnly=action==='video_transcribe';videoFile.click()}
+    if(action==='speak'){if(busy||recording)return;speakMode=true;startVoiceRecording()}
+    if(action==='pdf')document.getElementById('xp-pdf-open')?.click();
+  }
+  function addIntro(title){
+    const element=document.createElement('div');element.className='xp-msg xp-bot xp-intro';
+    const head=document.createElement('strong');head.textContent=title||'שלום 👋 אני העוזר החכם של Xpressphone. זה מה שאני יודע לעשות:';
+    const list=document.createElement('ul');
+    ['💬 לענות על שאלות על מכשירים ותקלות ולהסביר מה לעשות',
+     '🖼️ לנתח תמונה של תקלה או של הודעת שגיאה',
+     '🎙️ להקליט הודעה או לתמלל קובץ שמע — עד 20 דקות, תמיד בעברית (גם משפה אחרת)',
+     '📄 לערוך PDF: החלפת טקסט וטיוטה להורדה',
+     '🎥 וידאו: תמלול בלבד, או תמלול + הסבר של מה שרואים — עד 20 דקות ו-60 MB',
+     '🗣️ לדבר בעברית ולקבל קובץ שמע בשפה אחרת (אנגלית, רוסית, ערבית ועוד)',
+     '🕘 לשמור את השיחות שלך כדי לחזור אליהן'].forEach(text=>{const item=document.createElement('li');item.textContent=text;list.appendChild(item)});
+    const row=document.createElement('div');row.className='xp-chips';
+    [['🎙️ הקלטה','record'],['🎥 וידאו','video'],['🗣️ קול בשפה אחרת','speak'],['🎧 קובץ קול','audio'],['📄 PDF','pdf'],['🖼️ תמונה','image']].forEach(([label,action])=>row.appendChild(chipButton(label,()=>runAction(action))));
+    element.append(head,list,row);chat.appendChild(element);chat.scrollTop=chat.scrollHeight;return element;
+  }
+  attachMenu.onclick=(event)=>{
+    const button=event.target.closest('[data-xp-action]');
+    if(!button)return;
+    attachMenu.hidden=true;
+    runAction(button.dataset.xpAction);
+  };
+
+  record.onclick=()=>recording?stopVoiceRecording():startVoiceRecording();
+  fileInput.onchange=()=>chooseImage(fileInput.files[0]);
+  audioFile.onchange=()=>chooseAudioFile(audioFile.files[0]);
+  videoFile.onchange=()=>chooseVideo(videoFile.files[0]);
+  removeImage.onclick=()=>{++pickId;preparing=false;clearImage();setBusy(busy);status.textContent='מוכן'};
+  input.addEventListener('paste',event=>{
+    const item=Array.from(event.clipboardData?.items||[]).find(item=>item.type.startsWith('image/'));
+    if(item&&!busy){event.preventDefault();chooseImage(item.getAsFile())}
+  });
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();ask()}});
+})();
+</script>
+<script>
+(() => {
+  const prefix = document.getElementById('xp-chat') ? 'xp-' : 'cozy-ai-';
+  const chat = document.getElementById(prefix + 'chat');
+  const attach = document.getElementById(prefix + 'attach');
+  if (!chat || !attach || document.getElementById(prefix + 'pdf-open')) return;
+  const endpoint = 'https://ai.expresphone.com/api/pdf/';
+  const open = document.createElement('button');
+  open.id = prefix + 'pdf-open'; open.type = 'button'; open.textContent = 'PDF';
+  open.title = 'עריכת PDF והורדת טיוטה';
+  open.style.cssText = 'border:1px solid #506078;border-radius:9px;background:#142439;color:white;padding:8px;cursor:pointer';
+  attach.insertAdjacentElement('afterend', open);
+  let controller = null, generation = 0;
+  const urls = new Set();
+  function abort() { ++generation; controller?.abort(); controller = null; }
+  function cleanup() { abort(); for (const url of urls) URL.revokeObjectURL(url); urls.clear(); }
+  document.getElementById(prefix + 'clear')?.addEventListener('click', cleanup);
+  window.addEventListener('pagehide', cleanup);
+  open.onclick = () => {
+    abort();
+    const panel = document.createElement('div');
+    panel.className = prefix + 'msg ' + prefix + 'bot';
+    panel.style.cssText = 'direction:rtl;max-width:100%;padding:12px;background:#142439;color:white;border-radius:12px;display:grid;gap:10px';
+    function element(tag, text) {
+      const item = document.createElement(tag);
+      if (text) item.textContent = text;
+      panel.appendChild(item); return item;
+    }
+    element('strong', 'עריכת PDF - עותק חדש לבדיקה');
+    element('small', 'עד 5 MB ו-10 עמודים. החלפות טקסט קצרות בלבד; ללא סריקות, טפסים או חתימות דיגיטליות. הפלט מסומן כטיוטה, לא אישור רשמי.');
+    const file = element('input'); file.type = 'file'; file.accept = 'application/pdf,.pdf'; file.setAttribute('aria-label', 'בחר PDF');
+    const instruction = element('textarea');
+    instruction.maxLength = 2000; instruction.rows = 3;
+    instruction.placeholder = 'לדוגמה: החלף את כל המופעים של 12345 ב-67890';
+    instruction.setAttribute('aria-label', 'מה לשנות במסמך');
+    const consentLabel = element('label');
+    const consent = document.createElement('input'); consent.type = 'checkbox';
+    consentLabel.append(consent, document.createTextNode(' אני מאשר/ת שליחת טקסט המסמך ל-Google והפקת טיוטה מסומנת. אין להעלות סודות או מידע שאינך רשאי/ת לשתף.'));
+    const planButton = element('button', 'הצג שינויים לאישור'); planButton.type = 'button';
+    const cancel = element('button', 'ביטול'); cancel.type = 'button';
+    const status = element('div'); status.setAttribute('role', 'status');
+    const preview = element('div');
+    const confirm = element('button', 'אישור ההחלפות ויצירת PDF'); confirm.type = 'button'; confirm.hidden = true;
+    let approved = null, chosen = null, frozenInstruction = '';
+    function invalidate() { abort(); approved = null; confirm.hidden = true; preview.replaceChildren(); setBusy(false); }
+    function setBusy(busy) { planButton.disabled = busy; confirm.disabled = busy; file.disabled = busy; instruction.disabled = busy; consent.disabled = busy; }
+    file.onchange = invalidate; instruction.oninput = invalidate; consent.onchange = invalidate;
+    cancel.onclick = () => { abort(); setBusy(false); approved = null; confirm.hidden = true; status.textContent = 'בוטל. לא יתווסף קובץ מבקשה ישנה.'; };
+    async function requestPdf(action) {
+      const selected = file.files[0];
+      if (!selected || !selected.name.toLowerCase().endsWith('.pdf') || selected.size > 5 * 1024 * 1024) { status.textContent = 'בחר קובץ PDF עד 5 MB.'; return; }
+      if (!instruction.value.trim() || !consent.checked) { status.textContent = 'כתוב מה לשנות ואשר את שליחת התוכן.'; return; }
+      if (action === 'apply' && (!approved || selected !== chosen || instruction.value !== frozenInstruction)) { invalidate(); status.textContent = 'יש להכין ולאשר מחדש את השינויים.'; return; }
+      abort(); const current = generation;
+      const active = new AbortController(); controller = active;
+      const timer = setTimeout(() => active.abort(), 110000);
+      setBusy(true); status.textContent = action === 'plan' ? 'קורא את המסמך ומכין הצעה...' : 'יוצר עותק מתוקן...';
+      const data = new FormData(); data.append('file', selected); data.append('consent', 'yes');
+      if (action === 'plan') data.append('instruction', instruction.value.trim());
+      else { data.append('confirmed', 'yes'); data.append('edits', JSON.stringify(approved)); }
+      try {
+        const response = await fetch(endpoint + action, {method:'POST', body:data, signal:active.signal});
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.error || 'לא ניתן לעבד את הקובץ כרגע.');
+        }
+        if (action === 'plan') {
+          const result = await response.json();
+          if (current !== generation || !panel.isConnected) return;
+          if (!Array.isArray(result.edits) || !result.edits.length) throw new Error('לא התקבלו החלפות לאישור.');
+          approved = result.edits; chosen = selected; frozenInstruction = instruction.value;
+          preview.replaceChildren();
+          result.edits.forEach((edit, index) => {
+            const row = document.createElement('div'); row.style.whiteSpace = 'pre-wrap';
+            row.textContent = 'עמוד ' + edit.page + ' (' + result.counts[index] + ' מופעים)\nישן: ' + edit.old + '\nחדש: ' + edit.new;
+            preview.appendChild(row);
+          });
+          confirm.hidden = false; status.textContent = 'בדוק את ההחלפות לפני אישור. המקור לא יוחלף.';
+        } else {
+          if (!response.headers.get('Content-Type')?.includes('application/pdf')) throw new Error('השרת לא החזיר PDF.');
+          const blob = await response.blob();
+          if (current !== generation || !panel.isConnected) return;
+          const url = URL.createObjectURL(blob); urls.add(url);
+          const download = element('a', 'הורד PDF מתוקן - טיוטה'); download.href = url; download.download = 'edited-draft.pdf'; download.style.color = '#7de3ff';
+          confirm.hidden = true; approved = null; status.textContent = 'הקובץ מוכן. פתח ובדוק אותו לפני שימוש.';
+        }
+      } catch (error) {
+        if (current === generation && panel.isConnected) status.textContent = error.name === 'AbortError' ? 'הבקשה נעצרה או ארכה יותר מדי.' : error.message;
+      } finally {
+        clearTimeout(timer);
+        if (current === generation) { controller = null; setBusy(false); }
+      }
+    }
+    planButton.onclick = () => requestPdf('plan');
+    confirm.onclick = () => requestPdf('apply');
+    chat.appendChild(panel); chat.scrollTop = chat.scrollHeight;
+  };
+})();
+</script>
+<!-- /Xpressphone AI Widget -->
+
+<script src="cart-shared.js"></script>
+</body>
+</html>
+<style>
+#xp-attach-menu{
+  position:absolute;
+  bottom:calc(100% - 2px);
+  right:14px;
+  z-index:10020;
+  width:230px;
+  padding:8px;
+  background:#101827;
+  border:1px solid rgba(56,189,248,.25);
+  border-radius:16px;
+  box-shadow:0 18px 45px rgba(0,0,0,.55);
+  direction:rtl;
+}
+#xp-attach-menu[hidden]{display:none}
+#xp-attach-menu button{
+  display:block;
+  width:100%;
+  padding:11px 12px;
+  margin:2px 0;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:#fff;
+  text-align:right;
+  font-family:inherit;
+  font-size:14px;
+  cursor:pointer;
+}
+#xp-attach-menu button:hover{
+  background:rgba(56,189,248,.12);
+}
+.xp-compose{position:relative}
+</style>
+<style>
+#xp-record:not(.recording),
+#xp-pdf-open{
+  display:none !important;
+}
+</style>
