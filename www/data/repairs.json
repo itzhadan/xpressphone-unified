@@ -1,0 +1,2121 @@
+{
+ "services": [
+  {
+   "emoji": "💧",
+   "name": "ניקוי קורוזיה / לחות",
+   "label": "₪249",
+   "price": 249,
+   "note": "ללא אחריות · במידה ונדרש החלפת חלק — 50% הנחה על הניקוי"
+  },
+  {
+   "emoji": "🔌",
+   "name": "החלפת שקע טעינה",
+   "label": "₪250 – ₪450",
+   "price": 250,
+   "note": "לפי דגם · כולל חלק ועבודה"
+  },
+  {
+   "emoji": "📡",
+   "name": "החלפת חיישן",
+   "label": "₪289 – ₪489",
+   "price": 289,
+   "note": "חיישן קרבה / FaceID / אחר · לפי דגם"
+  },
+  {
+   "emoji": "🔊",
+   "name": "החלפת מסרק / רמקול",
+   "label": "₪389",
+   "price": 389,
+   "note": "כולל חלק ועבודה"
+  },
+  {
+   "emoji": "📲",
+   "name": "העברת נתונים",
+   "label": "₪299 / ₪399",
+   "price": 299,
+   "note": "ללא היסטוריית WhatsApp ₪299 · עם היסטוריה ₪399"
+  }
+ ],
+ "brands": [
+  {
+   "id": "apple",
+   "emoji": "🍎",
+   "name": "Apple iPhone",
+   "rows": [
+    {
+     "model": "iPhone 4G / 4S / 5G / 5C / 5S / 5SE",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 339,
+     "q": "iphone 4g 4s 5g 5c 5s 5se"
+    },
+    {
+     "model": "iPhone 6G / 6S",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 339,
+     "q": "iphone 6g 6s"
+    },
+    {
+     "model": "iPhone 6+",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 349,
+     "q": "iphone 6 plus"
+    },
+    {
+     "model": "iPhone 6S+",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 354,
+     "q": "iphone 6s plus"
+    },
+    {
+     "model": "iPhone 7G",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 344,
+     "q": "iphone 7g"
+    },
+    {
+     "model": "iPhone 8G / SE2020 / SE2022",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 344,
+     "q": "iphone 8g se 2020 se 2022"
+    },
+    {
+     "model": "iPhone 7+ / 8+",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 354,
+     "q": "iphone 7 plus 8 plus"
+    },
+    {
+     "model": "iPhone X",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 344,
+     "q": "iphone x"
+    },
+    {
+     "model": "iPhone XS",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 344,
+     "q": "iphone xs"
+    },
+    {
+     "model": "iPhone XR",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 344,
+     "q": "iphone xr"
+    },
+    {
+     "model": "iPhone XS MAX",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 359,
+     "q": "iphone xs max"
+    },
+    {
+     "model": "iPhone 11",
+     "type": "INCELL Premium ₪70",
+     "series": "INCELL Premium (JK)",
+     "price": 339,
+     "q": "iphone 11"
+    },
+    {
+     "model": "iPhone 11 Pro",
+     "type": "INCELL Premium ₪75",
+     "series": "INCELL Premium (JK)",
+     "price": 349,
+     "q": "iphone 11 pro"
+    },
+    {
+     "model": "iPhone 11 Pro Max",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 364,
+     "q": "iphone 11 pro max"
+    },
+    {
+     "model": "iPhone 12 Mini",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 389,
+     "q": "iphone 12 mini"
+    },
+    {
+     "model": "iPhone 12 / 12 Pro",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 369,
+     "q": "iphone 12 12 pro"
+    },
+    {
+     "model": "iPhone 12 Pro Max",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 399,
+     "q": "iphone 12 pro max"
+    },
+    {
+     "model": "iPhone 13 Mini",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 409,
+     "q": "iphone 13 mini"
+    },
+    {
+     "model": "iPhone 13",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 379,
+     "q": "iphone 13"
+    },
+    {
+     "model": "iPhone 13 Pro",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 389,
+     "q": "iphone 13 pro"
+    },
+    {
+     "model": "iPhone 13 Pro Max",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 409,
+     "q": "iphone 13 pro max"
+    },
+    {
+     "model": "iPhone 14",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 389,
+     "q": "iphone 14"
+    },
+    {
+     "model": "iPhone 14 Plus",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 389,
+     "q": "iphone 14 plus"
+    },
+    {
+     "model": "iPhone 14 Pro",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 399,
+     "q": "iphone 14 pro"
+    },
+    {
+     "model": "iPhone 14 Pro Max",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 429,
+     "q": "iphone 14 pro max"
+    },
+    {
+     "model": "iPhone 15",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 399,
+     "q": "iphone 15"
+    },
+    {
+     "model": "iPhone 15 Plus",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 399,
+     "q": "iphone 15 plus"
+    },
+    {
+     "model": "iPhone 15 Pro",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 399,
+     "q": "iphone 15 pro"
+    },
+    {
+     "model": "iPhone 15 Pro Max",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 409,
+     "q": "iphone 15 pro max"
+    },
+    {
+     "model": "iPhone 16E",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 399,
+     "q": "iphone 16e"
+    },
+    {
+     "model": "iPhone 16",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 459,
+     "q": "iphone 16"
+    },
+    {
+     "model": "iPhone 16 Plus",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 439,
+     "q": "iphone 16 plus"
+    },
+    {
+     "model": "iPhone 16 Pro",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 479,
+     "q": "iphone 16 pro"
+    },
+    {
+     "model": "iPhone 16 Pro Max",
+     "type": "INCELL JK",
+     "series": "INCELL Premium (JK)",
+     "price": 489,
+     "q": "iphone 16 pro max"
+    },
+    {
+     "model": "iPhone 17",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 539,
+     "q": "iphone 17"
+    },
+    {
+     "model": "iPhone 17 Pro",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 569,
+     "q": "iphone 17 pro"
+    },
+    {
+     "model": "iPhone 17 Pro Max",
+     "type": "INCELL Premium",
+     "series": "INCELL Premium (JK)",
+     "price": 579,
+     "q": "iphone 17 pro max"
+    },
+    {
+     "model": "iPhone 13",
+     "type": "OLED Soft",
+     "series": "OLED (Soft / Hurd)",
+     "price": 489,
+     "q": "iphone 13 oled"
+    },
+    {
+     "model": "iPhone 13 Pro",
+     "type": "OLED Soft",
+     "series": "OLED (Soft / Hurd)",
+     "price": 509,
+     "q": "iphone 13 pro oled"
+    },
+    {
+     "model": "iPhone 14",
+     "type": "OLED Soft",
+     "series": "OLED (Soft / Hurd)",
+     "price": 509,
+     "q": "iphone 14 oled"
+    },
+    {
+     "model": "iPhone 14 Pro",
+     "type": "OLED Soft / Hurd ₪290",
+     "series": "OLED (Soft / Hurd)",
+     "price": 529,
+     "q": "iphone 14 pro oled"
+    },
+    {
+     "model": "iPhone 15",
+     "type": "OLED Soft ₪270 / Hurd ₪220",
+     "series": "OLED (Soft / Hurd)",
+     "price": 509,
+     "q": "iphone 15 oled"
+    },
+    {
+     "model": "iPhone 15 Pro",
+     "type": "OLED Soft ₪290 / Hurd ₪220",
+     "series": "OLED (Soft / Hurd)",
+     "price": 509,
+     "q": "iphone 15 pro oled"
+    },
+    {
+     "model": "iPhone 16",
+     "type": "OLED Soft ₪270 / Hurd ₪210",
+     "series": "OLED (Soft / Hurd)",
+     "price": 499,
+     "q": "iphone 16 oled"
+    },
+    {
+     "model": "iPhone 16 Plus",
+     "type": "OLED Soft ₪420 / Hurd ₪320",
+     "series": "OLED (Soft / Hurd)",
+     "price": 609,
+     "q": "iphone 16 plus oled"
+    },
+    {
+     "model": "iPhone 16 Pro",
+     "type": "OLED Soft",
+     "series": "OLED (Soft / Hurd)",
+     "price": 589,
+     "q": "iphone 16 pro oled"
+    },
+    {
+     "model": "iPhone 16 Pro Max",
+     "type": "OLED Soft",
+     "series": "OLED (Soft / Hurd)",
+     "price": 1249,
+     "q": "iphone 16 pro max oled"
+    },
+    {
+     "model": "iPhone 17",
+     "type": "OLED Soft",
+     "series": "OLED (Soft / Hurd)",
+     "price": 659,
+     "q": "iphone 17 oled"
+    },
+    {
+     "model": "iPhone 17 Pro",
+     "type": "OLED Soft",
+     "series": "OLED (Soft / Hurd)",
+     "price": 679,
+     "q": "iphone 17 pro oled"
+    },
+    {
+     "model": "iPhone 17 Pro Max",
+     "type": "OLED Soft",
+     "series": "OLED (Soft / Hurd)",
+     "price": 679,
+     "q": "iphone 17 pro max oled"
+    },
+    {
+     "model": "iPhone 15",
+     "type": "Service Pack מקורי",
+     "series": "Service Pack (מקוריים)",
+     "price": 1919,
+     "q": "iphone 15 service pack"
+    },
+    {
+     "model": "iPhone 15 Pro",
+     "type": "Service Pack מקורי",
+     "series": "Service Pack (מקוריים)",
+     "price": 2029,
+     "q": "iphone 15 pro service pack"
+    },
+    {
+     "model": "iPhone 16",
+     "type": "Service Pack מקורי",
+     "series": "Service Pack (מקוריים)",
+     "price": 2129,
+     "q": "iphone 16 service pack"
+    },
+    {
+     "model": "iPhone 16 Pro",
+     "type": "Service Pack מקורי",
+     "series": "Service Pack (מקוריים)",
+     "price": 2019,
+     "q": "iphone 16 pro service pack"
+    },
+    {
+     "model": "iPhone 16 Pro Max",
+     "type": "Service Pack מקורי",
+     "series": "Service Pack (מקוריים)",
+     "price": 2129,
+     "q": "iphone 16 pro max service pack"
+    },
+    {
+     "model": "iPhone 17",
+     "type": "Service Pack מקורי",
+     "series": "Service Pack (מקוריים)",
+     "price": 2049,
+     "q": "iphone 17 service pack"
+    },
+    {
+     "model": "iPhone 17 Air",
+     "type": "Service Pack מקורי",
+     "series": "Service Pack (מקוריים)",
+     "price": 2329,
+     "q": "iphone 17 air service pack"
+    },
+    {
+     "model": "iPhone 17 Pro",
+     "type": "Service Pack מקורי",
+     "series": "Service Pack (מקוריים)",
+     "price": 2019,
+     "q": "iphone 17 pro service pack"
+    },
+    {
+     "model": "iPhone 17 Pro Max",
+     "type": "Service Pack מקורי",
+     "series": "Service Pack (מקוריים)",
+     "price": 2229,
+     "q": "iphone 17 pro max service pack"
+    }
+   ]
+  },
+  {
+   "id": "samsung",
+   "emoji": "📱",
+   "name": "Samsung",
+   "rows": [
+    {
+     "model": "S2 / S3 / S3 Mini / S4 Mini",
+     "type": "סין",
+     "series": "סדרה S",
+     "price": 379,
+     "q": "samsung s2 s3 s4 mini"
+    },
+    {
+     "model": "S4 9500/9505",
+     "type": "מחודש",
+     "series": "סדרה S",
+     "price": 429,
+     "q": "samsung s4 9500 9505"
+    },
+    {
+     "model": "S5 G900",
+     "type": "מחודש",
+     "series": "סדרה S",
+     "price": 439,
+     "q": "samsung s5 g900"
+    },
+    {
+     "model": "S6 G920",
+     "type": "",
+     "series": "סדרה S",
+     "price": 529,
+     "q": "samsung s6 g920"
+    },
+    {
+     "model": "S7 G930",
+     "type": "",
+     "series": "סדרה S",
+     "price": 509,
+     "q": "samsung s7 g930"
+    },
+    {
+     "model": "S7 Edge G935",
+     "type": "",
+     "series": "סדרה S",
+     "price": 679,
+     "q": "samsung s7 edge g935"
+    },
+    {
+     "model": "S8 G950",
+     "type": "",
+     "series": "סדרה S",
+     "price": 649,
+     "q": "samsung s8 g950"
+    },
+    {
+     "model": "S8+ G955",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1209,
+     "q": "samsung s8 plus g955"
+    },
+    {
+     "model": "S9 G960",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1209,
+     "q": "samsung s9 g960"
+    },
+    {
+     "model": "S9+ G965",
+     "type": "",
+     "series": "סדרה S",
+     "price": 689,
+     "q": "samsung s9 plus g965"
+    },
+    {
+     "model": "S10e G970",
+     "type": "",
+     "series": "סדרה S",
+     "price": 679,
+     "q": "samsung s10e g970"
+    },
+    {
+     "model": "S10 G973",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1309,
+     "q": "samsung s10 g973"
+    },
+    {
+     "model": "S10+ G975",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1319,
+     "q": "samsung s10 plus g975"
+    },
+    {
+     "model": "S20 G980",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1349,
+     "q": "samsung s20 g980"
+    },
+    {
+     "model": "S20 FE G780/G781",
+     "type": "",
+     "series": "סדרה S",
+     "price": 659,
+     "q": "samsung s20 fe g780"
+    },
+    {
+     "model": "S20+ G985",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1359,
+     "q": "samsung s20 plus g985"
+    },
+    {
+     "model": "S20 Ultra G988",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1489,
+     "q": "samsung s20 ultra g988"
+    },
+    {
+     "model": "S21 G991",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1329,
+     "q": "samsung s21 g991"
+    },
+    {
+     "model": "S21 FE G990",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1199,
+     "q": "samsung s21 fe g990"
+    },
+    {
+     "model": "S21+ G996",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1249,
+     "q": "samsung s21 plus g996"
+    },
+    {
+     "model": "S21 Ultra G998",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1549,
+     "q": "samsung s21 ultra g998"
+    },
+    {
+     "model": "S22 S901",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1219,
+     "q": "samsung s22 s901"
+    },
+    {
+     "model": "S22 Ultra S908",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1519,
+     "q": "samsung s22 ultra s908"
+    },
+    {
+     "model": "S23 S911",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1289,
+     "q": "samsung s23 s911"
+    },
+    {
+     "model": "S23 FE S711",
+     "type": "עם מסגרת",
+     "series": "סדרה S",
+     "price": 669,
+     "q": "samsung s23 fe s711"
+    },
+    {
+     "model": "S23 Plus S916",
+     "type": "",
+     "series": "סדרה S",
+     "price": 1319,
+     "q": "samsung s23 plus s916"
+    },
+    {
+     "model": "S23 Ultra S918",
+     "type": "קומפלט מקורי",
+     "series": "סדרה S",
+     "price": 1589,
+     "q": "samsung s23 ultra s918"
+    },
+    {
+     "model": "S24 S921",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 659,
+     "q": "samsung s24 s921"
+    },
+    {
+     "model": "S24 FE S721",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 539,
+     "q": "samsung s24 fe s721"
+    },
+    {
+     "model": "S24 Plus S926",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 1259,
+     "q": "samsung s24 plus s926"
+    },
+    {
+     "model": "S24 Ultra S928",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 1419,
+     "q": "samsung s24 ultra s928"
+    },
+    {
+     "model": "S25 S931",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 639,
+     "q": "samsung s25 s931"
+    },
+    {
+     "model": "S25 FE S731",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 609,
+     "q": "samsung s25 fe s731"
+    },
+    {
+     "model": "S25 Plus S936",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 1249,
+     "q": "samsung s25 plus s936"
+    },
+    {
+     "model": "S25 Edge S937",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 1609,
+     "q": "samsung s25 edge s937"
+    },
+    {
+     "model": "S25 Ultra S938",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 1419,
+     "q": "samsung s25 ultra s938"
+    },
+    {
+     "model": "S26 S942",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 1189,
+     "q": "samsung s26 s942"
+    },
+    {
+     "model": "S26 Plus S947",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 1319,
+     "q": "samsung s26 plus s947"
+    },
+    {
+     "model": "S26 Ultra S948",
+     "type": "ללא מסגרת",
+     "series": "סדרה S",
+     "price": 1539,
+     "q": "samsung s26 ultra s948"
+    },
+    {
+     "model": "Z Flip 3 F711",
+     "type": "מסך פנימי",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 1729,
+     "q": "samsung z flip 3 f711"
+    },
+    {
+     "model": "Z Flip 4 F721",
+     "type": "מסך פנימי",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 1969,
+     "q": "samsung z flip 4 f721"
+    },
+    {
+     "model": "Z Flip 5 F731",
+     "type": "מסך פנימי",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 1789,
+     "q": "samsung z flip 5 f731"
+    },
+    {
+     "model": "Z Flip 6 F741",
+     "type": "מסך פנימי",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 1759,
+     "q": "samsung z flip 6 f741"
+    },
+    {
+     "model": "Z Flip 7 F766",
+     "type": "מסך פנימי",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 1919,
+     "q": "samsung z flip 7 f766"
+    },
+    {
+     "model": "Z Fold 3 F926",
+     "type": "פנימי",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 2049,
+     "q": "samsung z fold 3 f926"
+    },
+    {
+     "model": "Z Fold 4 F936",
+     "type": "פנימי שחור",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 2629,
+     "q": "samsung z fold 4 f936"
+    },
+    {
+     "model": "Z Fold 5 F946",
+     "type": "פנימי",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 2609,
+     "q": "samsung z fold 5 f946"
+    },
+    {
+     "model": "Z Fold 6 F956",
+     "type": "פנימי",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 2759,
+     "q": "samsung z fold 6 f956"
+    },
+    {
+     "model": "Z Fold 7 F966",
+     "type": "פנימי",
+     "series": "סדרה Z (Fold / Flip)",
+     "price": 2969,
+     "q": "samsung z fold 7 f966"
+    },
+    {
+     "model": "Note 8 N950",
+     "type": "",
+     "series": "סדרה Note",
+     "price": 1369,
+     "q": "samsung note 8 n950"
+    },
+    {
+     "model": "Note 9 N960",
+     "type": "",
+     "series": "סדרה Note",
+     "price": 1459,
+     "q": "samsung note 9 n960"
+    },
+    {
+     "model": "Note 10 N970",
+     "type": "",
+     "series": "סדרה Note",
+     "price": 1449,
+     "q": "samsung note 10 n970"
+    },
+    {
+     "model": "Note 10+ N975",
+     "type": "",
+     "series": "סדרה Note",
+     "price": 1639,
+     "q": "samsung note 10 plus n975"
+    },
+    {
+     "model": "Note 20 N980",
+     "type": "",
+     "series": "סדרה Note",
+     "price": 1419,
+     "q": "samsung note 20 n980"
+    },
+    {
+     "model": "Note 20 Ultra N985/6",
+     "type": "",
+     "series": "סדרה Note",
+     "price": 1469,
+     "q": "samsung note 20 ultra n985"
+    },
+    {
+     "model": "A12 A125",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 439,
+     "q": "samsung a12 a125"
+    },
+    {
+     "model": "A13 A135/A137",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 489,
+     "q": "samsung a13 a135"
+    },
+    {
+     "model": "A15 A155/A156",
+     "type": "מקורי עם מסגרת",
+     "series": "סדרה A (נבחרים)",
+     "price": 469,
+     "q": "samsung a15 a155"
+    },
+    {
+     "model": "A22 4G A225",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 489,
+     "q": "samsung a22 a225"
+    },
+    {
+     "model": "A32 4G A325",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 569,
+     "q": "samsung a32 a325"
+    },
+    {
+     "model": "A33 5G A336",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 569,
+     "q": "samsung a33 a336"
+    },
+    {
+     "model": "A34 5G A346",
+     "type": "מקורי עם מסגרת",
+     "series": "סדרה A (נבחרים)",
+     "price": 639,
+     "q": "samsung a34 5g a346"
+    },
+    {
+     "model": "A35 5G A356",
+     "type": "מקורי עם מסגרת",
+     "series": "סדרה A (נבחרים)",
+     "price": 579,
+     "q": "samsung a35 5g a356"
+    },
+    {
+     "model": "A36 5G",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 609,
+     "q": "samsung a36 5g a336"
+    },
+    {
+     "model": "A51 A515",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 569,
+     "q": "samsung a51 a515"
+    },
+    {
+     "model": "A52 / A52S",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 609,
+     "q": "samsung a52 a52s"
+    },
+    {
+     "model": "A53 5G A536",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 609,
+     "q": "samsung a53 a536"
+    },
+    {
+     "model": "A54 5G A546",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 609,
+     "q": "samsung a54 a546"
+    },
+    {
+     "model": "A55 5G A556",
+     "type": "מקורי עם מסגרת",
+     "series": "סדרה A (נבחרים)",
+     "price": 629,
+     "q": "samsung a55 a556"
+    },
+    {
+     "model": "A56 5G A566",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 609,
+     "q": "samsung a56 a566"
+    },
+    {
+     "model": "A71 A715",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 659,
+     "q": "samsung a71 a715"
+    },
+    {
+     "model": "A80 A805",
+     "type": "מקורי",
+     "series": "סדרה A (נבחרים)",
+     "price": 639,
+     "q": "samsung a80 a805"
+    }
+   ]
+  },
+  {
+   "id": "xiaomi",
+   "emoji": "🟠",
+   "name": "Xiaomi / Redmi / Poco",
+   "rows": [
+    {
+     "model": "Xiaomi 11 Lite 5G/NE",
+     "type": "מקורי עם מסגרת",
+     "series": "Xiaomi (נבחרים)",
+     "price": 569,
+     "q": "xiaomi 11 lite 5g"
+    },
+    {
+     "model": "Xiaomi 11T / 11T Pro",
+     "type": "מקורי עם מסגרת",
+     "series": "Xiaomi (נבחרים)",
+     "price": 619,
+     "q": "xiaomi 11t 11t pro"
+    },
+    {
+     "model": "Xiaomi 12T / 12T Pro",
+     "type": "עם מסגרת",
+     "series": "Xiaomi (נבחרים)",
+     "price": 539,
+     "q": "xiaomi 12t 12t pro"
+    },
+    {
+     "model": "Xiaomi 13T / 13T Pro",
+     "type": "Service Pack",
+     "series": "Xiaomi (נבחרים)",
+     "price": 639,
+     "q": "xiaomi 13t 13t pro"
+    },
+    {
+     "model": "Xiaomi 14T / 14T Pro",
+     "type": "עם מסגרת",
+     "series": "Xiaomi (נבחרים)",
+     "price": 569,
+     "q": "xiaomi 14t 14t pro"
+    },
+    {
+     "model": "Xiaomi 15T / 15T Pro",
+     "type": "Service Pack",
+     "series": "Xiaomi (נבחרים)",
+     "price": 649,
+     "q": "xiaomi 15t 15t pro"
+    },
+    {
+     "model": "Redmi Note 10 / 10S",
+     "type": "OLED עם מסגרת",
+     "series": "Redmi Note (נבחרים)",
+     "price": 469,
+     "q": "redmi note 10 10s"
+    },
+    {
+     "model": "Redmi Note 11 / 11S",
+     "type": "מקורי עם מסגרת",
+     "series": "Redmi Note (נבחרים)",
+     "price": 549,
+     "q": "redmi note 11 11s"
+    },
+    {
+     "model": "Redmi Note 12 Pro 5G",
+     "type": "מקורי עם מסגרת",
+     "series": "Redmi Note (נבחרים)",
+     "price": 539,
+     "q": "redmi note 12 pro"
+    },
+    {
+     "model": "Redmi Note 13 Pro 5G",
+     "type": "מקורי עם מסגרת",
+     "series": "Redmi Note (נבחרים)",
+     "price": 489,
+     "q": "redmi note 13 pro"
+    },
+    {
+     "model": "Redmi Note 14 Pro 5G",
+     "type": "מקורי עם מסגרת",
+     "series": "Redmi Note (נבחרים)",
+     "price": 609,
+     "q": "redmi note 14 pro"
+    },
+    {
+     "model": "Redmi Note 15 Pro 5G",
+     "type": "מקורי עם מסגרת",
+     "series": "Redmi Note (נבחרים)",
+     "price": 579,
+     "q": "redmi note 15 pro"
+    },
+    {
+     "model": "Poco F3 5G",
+     "type": "OLED עם מסגרת",
+     "series": "Poco (נבחרים)",
+     "price": 479,
+     "q": "poco f3 5g"
+    },
+    {
+     "model": "Poco F4",
+     "type": "OLED עם מסגרת",
+     "series": "Poco (נבחרים)",
+     "price": 539,
+     "q": "poco f4"
+    },
+    {
+     "model": "Poco F5",
+     "type": "מקורי עם מסגרת",
+     "series": "Poco (נבחרים)",
+     "price": 479,
+     "q": "poco f5"
+    },
+    {
+     "model": "Poco X5 Pro 5G",
+     "type": "מקורי עם מסגרת",
+     "series": "Poco (נבחרים)",
+     "price": 539,
+     "q": "poco x5 pro 5g"
+    },
+    {
+     "model": "Poco X6 Pro 5G",
+     "type": "מקורי עם מסגרת",
+     "series": "Poco (נבחרים)",
+     "price": 569,
+     "q": "poco x6 pro 5g"
+    },
+    {
+     "model": "Poco X7 Pro 5G",
+     "type": "מקורי עם מסגרת",
+     "series": "Poco (נבחרים)",
+     "price": 629,
+     "q": "poco x7 pro 5g"
+    }
+   ]
+  },
+  {
+   "id": "google",
+   "emoji": "🔴",
+   "name": "Google Pixel",
+   "rows": [
+    {
+     "model": "Google Pixel 6",
+     "type": "מקורי",
+     "series": "",
+     "price": 669,
+     "q": "google pixel 6"
+    },
+    {
+     "model": "Google Pixel 7",
+     "type": "Service Pack",
+     "series": "",
+     "price": 1289,
+     "q": "google pixel 7"
+    },
+    {
+     "model": "Google Pixel 7 Pro",
+     "type": "מקורי",
+     "series": "",
+     "price": 1509,
+     "q": "google pixel 7 pro"
+    },
+    {
+     "model": "Google Pixel 8",
+     "type": "Service Pack",
+     "series": "",
+     "price": 1469,
+     "q": "google pixel 8"
+    },
+    {
+     "model": "Google Pixel 8 Pro",
+     "type": "מקורי",
+     "series": "",
+     "price": 1419,
+     "q": "google pixel 8 pro"
+    },
+    {
+     "model": "Google Pixel 9",
+     "type": "מקורי",
+     "series": "",
+     "price": 1259,
+     "q": "google pixel 9"
+    },
+    {
+     "model": "Google Pixel 9 Pro",
+     "type": "Service Pack",
+     "series": "",
+     "price": 1389,
+     "q": "google pixel 9 pro"
+    },
+    {
+     "model": "Google Pixel 9 Pro XL",
+     "type": "מקורי",
+     "series": "",
+     "price": 1589,
+     "q": "google pixel 9 pro xl"
+    },
+    {
+     "model": "Google Pixel 10 Pro",
+     "type": "Service Pack",
+     "series": "",
+     "price": 1659,
+     "q": "google pixel 10 pro"
+    }
+   ]
+  },
+  {
+   "id": "oneplus",
+   "emoji": "1️⃣",
+   "name": "OnePlus",
+   "rows": [
+    {
+     "model": "OnePlus 9",
+     "type": "מקורי ללא מסגרת",
+     "series": "",
+     "price": 1219,
+     "q": "oneplus 9"
+    },
+    {
+     "model": "OnePlus 10 Pro",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 1569,
+     "q": "oneplus 10 pro"
+    },
+    {
+     "model": "OnePlus 11",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 1759,
+     "q": "oneplus 11"
+    },
+    {
+     "model": "OnePlus 12",
+     "type": "מקורי ללא מסגרת",
+     "series": "",
+     "price": 1249,
+     "q": "oneplus 12"
+    },
+    {
+     "model": "OnePlus 13",
+     "type": "מקורי ללא מסגרת",
+     "series": "",
+     "price": 1389,
+     "q": "oneplus 13"
+    },
+    {
+     "model": "Nord CE 2 / Reno 7",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 679,
+     "q": "oneplus nord ce 2"
+    }
+   ]
+  },
+  {
+   "id": "huawei",
+   "emoji": "🌸",
+   "name": "Huawei / Honor",
+   "rows": [
+    {
+     "model": "P20 Pro",
+     "type": "מחודש עם מסגרת",
+     "series": "",
+     "price": 1319,
+     "q": "huawei p20 pro"
+    },
+    {
+     "model": "P30",
+     "type": "עם מסגרת",
+     "series": "",
+     "price": 679,
+     "q": "huawei p30"
+    },
+    {
+     "model": "P30 Pro",
+     "type": "עם מסגרת",
+     "series": "",
+     "price": 1389,
+     "q": "huawei p30 pro"
+    },
+    {
+     "model": "Mate 20 Pro",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 1369,
+     "q": "huawei mate 20 pro"
+    },
+    {
+     "model": "Honor 8X",
+     "type": "",
+     "series": "",
+     "price": 509,
+     "q": "huawei honor 8x"
+    }
+   ]
+  },
+  {
+   "id": "lg",
+   "emoji": "🔵",
+   "name": "LG",
+   "rows": [
+    {
+     "model": "G7 M710",
+     "type": "",
+     "series": "",
+     "price": 639,
+     "q": "lg g7 m710"
+    },
+    {
+     "model": "G8X G850",
+     "type": "",
+     "series": "",
+     "price": 689,
+     "q": "lg g8x g850"
+    },
+    {
+     "model": "V30 / V30+ H930",
+     "type": "עם מסגרת",
+     "series": "",
+     "price": 1199,
+     "q": "lg v30 h930"
+    },
+    {
+     "model": "Velvet",
+     "type": "עם מסגרת",
+     "series": "",
+     "price": 1259,
+     "q": "lg velvet"
+    }
+   ]
+  },
+  {
+   "id": "nokia",
+   "emoji": "🔷",
+   "name": "Nokia",
+   "rows": [
+    {
+     "model": "Nokia 7 Plus",
+     "type": "",
+     "series": "",
+     "price": 389,
+     "q": "nokia 7 plus"
+    },
+    {
+     "model": "Nokia 8",
+     "type": "",
+     "series": "",
+     "price": 449,
+     "q": "nokia 8"
+    },
+    {
+     "model": "Nokia G11",
+     "type": "",
+     "series": "",
+     "price": 439,
+     "q": "nokia g11"
+    }
+   ]
+  },
+  {
+   "id": "sony",
+   "emoji": "🎮",
+   "name": "Sony Xperia",
+   "rows": [
+    {
+     "model": "XZ Premium",
+     "type": "",
+     "series": "",
+     "price": 569,
+     "q": "sony xz premium"
+    },
+    {
+     "model": "Z5 Premium",
+     "type": "",
+     "series": "",
+     "price": 479,
+     "q": "sony z5 premium"
+    }
+   ]
+  },
+  {
+   "id": "realme",
+   "emoji": "🟡",
+   "name": "Realme",
+   "rows": [
+    {
+     "model": "Realme 9 Pro Plus",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 669,
+     "q": "realme 9 pro plus"
+    },
+    {
+     "model": "Realme 10",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 669,
+     "q": "realme 10"
+    },
+    {
+     "model": "Realme GT 5G",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 629,
+     "q": "realme gt 5g"
+    },
+    {
+     "model": "Realme GT 2",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 579,
+     "q": "realme gt 2"
+    }
+   ]
+  },
+  {
+   "id": "oppo",
+   "emoji": "🔵",
+   "name": "OPPO",
+   "rows": [
+    {
+     "model": "Reno 5 4G",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 629,
+     "q": "oppo reno 5 4g"
+    },
+    {
+     "model": "A78",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 589,
+     "q": "oppo a78"
+    },
+    {
+     "model": "A94",
+     "type": "מקורי עם מסגרת",
+     "series": "",
+     "price": 669,
+     "q": "oppo a94"
+    }
+   ]
+  },
+  {
+   "id": "asus",
+   "emoji": "⚡",
+   "name": "ASUS",
+   "rows": [
+    {
+     "model": "ROG Phone 5",
+     "type": "ללא מסגרת",
+     "series": "",
+     "price": 639,
+     "q": "asus rog phone 5"
+    },
+    {
+     "model": "ROG Phone 6",
+     "type": "כולל מסגרת",
+     "series": "",
+     "price": 1219,
+     "q": "asus rog phone 6"
+    },
+    {
+     "model": "ROG Phone 7",
+     "type": "ללא מסגרת",
+     "series": "",
+     "price": 639,
+     "q": "asus rog phone 7"
+    }
+   ]
+  },
+  {
+   "id": "lenovo",
+   "emoji": "🖥️",
+   "name": "Lenovo (טאבלטים)",
+   "rows": [
+    {
+     "model": "Tab M10 TB-X505",
+     "type": "LCD",
+     "series": "",
+     "price": 539,
+     "q": "lenovo tab m10"
+    },
+    {
+     "model": "Tab P11 TB-J606",
+     "type": "קומפלט",
+     "series": "",
+     "price": 569,
+     "q": "lenovo tab p11"
+    },
+    {
+     "model": "Tab M11 TB-330",
+     "type": "קומפלט",
+     "series": "",
+     "price": 579,
+     "q": "lenovo tab m11"
+    }
+   ]
+  },
+  {
+   "id": "battery",
+   "emoji": "🔋",
+   "name": "סוללות — כל הדגמים",
+   "rows": [
+    {
+     "model": "Galaxy A02s / A03 / A03s",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 334,
+     "q": "galaxy a02s / a03 / a03s"
+    },
+    {
+     "model": "Galaxy A04",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 339,
+     "q": "galaxy a04"
+    },
+    {
+     "model": "Galaxy A05",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 349,
+     "q": "galaxy a05"
+    },
+    {
+     "model": "Galaxy A06",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 349,
+     "q": "galaxy a06"
+    },
+    {
+     "model": "Galaxy A10",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 344,
+     "q": "galaxy a10"
+    },
+    {
+     "model": "Galaxy A10s / A20s",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 334,
+     "q": "galaxy a10s / a20s"
+    },
+    {
+     "model": "Galaxy A11",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 334,
+     "q": "galaxy a11"
+    },
+    {
+     "model": "Galaxy A12 / A13 / A21s",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 344,
+     "q": "galaxy a12 / a13 / a21s"
+    },
+    {
+     "model": "Galaxy A14 4G/5G",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 339,
+     "q": "galaxy a14 4g/5g"
+    },
+    {
+     "model": "Galaxy A15",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 349,
+     "q": "galaxy a15"
+    },
+    {
+     "model": "Galaxy A16 / A26",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 349,
+     "q": "galaxy a16 / a26"
+    },
+    {
+     "model": "Galaxy A20 / A30 / A50 / A30s",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 354,
+     "q": "galaxy a20 / a30 / a50 / a30s"
+    },
+    {
+     "model": "Galaxy A22 / A31 / A32",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 349,
+     "q": "galaxy a22 / a31 / a32"
+    },
+    {
+     "model": "Galaxy A23",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 379,
+     "q": "galaxy a23"
+    },
+    {
+     "model": "Galaxy A25 / A35 / A55",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 388,
+     "q": "galaxy a25 / a35 / a55"
+    },
+    {
+     "model": "Galaxy A33 / A53",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 369,
+     "q": "galaxy a33 / a53"
+    },
+    {
+     "model": "Galaxy A34 / A54",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 388,
+     "q": "galaxy a34 / a54"
+    },
+    {
+     "model": "Galaxy A51",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 349,
+     "q": "galaxy a51"
+    },
+    {
+     "model": "Galaxy A52 / A52s",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 369,
+     "q": "galaxy a52 / a52s"
+    },
+    {
+     "model": "Galaxy A70",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 359,
+     "q": "galaxy a70"
+    },
+    {
+     "model": "Galaxy A71",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 369,
+     "q": "galaxy a71"
+    },
+    {
+     "model": "Galaxy A72",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 354,
+     "q": "galaxy a72"
+    },
+    {
+     "model": "Galaxy A73",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 379,
+     "q": "galaxy a73"
+    },
+    {
+     "model": "Galaxy A80",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 379,
+     "q": "galaxy a80"
+    },
+    {
+     "model": "Galaxy S8",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 354,
+     "q": "galaxy s8"
+    },
+    {
+     "model": "Galaxy S8 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 358,
+     "q": "galaxy s8 plus"
+    },
+    {
+     "model": "Galaxy S9",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 349,
+     "q": "galaxy s9"
+    },
+    {
+     "model": "Galaxy S9 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 358,
+     "q": "galaxy s9 plus"
+    },
+    {
+     "model": "Galaxy S10e",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 348,
+     "q": "galaxy s10e"
+    },
+    {
+     "model": "Galaxy S10",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 359,
+     "q": "galaxy s10"
+    },
+    {
+     "model": "Galaxy S10 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 368,
+     "q": "galaxy s10 plus"
+    },
+    {
+     "model": "Galaxy S20",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 378,
+     "q": "galaxy s20"
+    },
+    {
+     "model": "Galaxy S20 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 374,
+     "q": "galaxy s20 plus"
+    },
+    {
+     "model": "Galaxy S20 Ultra",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 354,
+     "q": "galaxy s20 ultra"
+    },
+    {
+     "model": "Galaxy S20 FE",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 378,
+     "q": "galaxy s20 fe"
+    },
+    {
+     "model": "Galaxy S21",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 374,
+     "q": "galaxy s21"
+    },
+    {
+     "model": "Galaxy S21 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 378,
+     "q": "galaxy s21 plus"
+    },
+    {
+     "model": "Galaxy S21 Ultra",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 388,
+     "q": "galaxy s21 ultra"
+    },
+    {
+     "model": "Galaxy S21 FE",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 384,
+     "q": "galaxy s21 fe"
+    },
+    {
+     "model": "Galaxy S22",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 388,
+     "q": "galaxy s22"
+    },
+    {
+     "model": "Galaxy S22 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 388,
+     "q": "galaxy s22 plus"
+    },
+    {
+     "model": "Galaxy S22 Ultra",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 399,
+     "q": "galaxy s22 ultra"
+    },
+    {
+     "model": "Galaxy S23",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 394,
+     "q": "galaxy s23"
+    },
+    {
+     "model": "Galaxy S23 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 398,
+     "q": "galaxy s23 plus"
+    },
+    {
+     "model": "Galaxy S23 Ultra",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 409,
+     "q": "galaxy s23 ultra"
+    },
+    {
+     "model": "Galaxy S23 FE",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 384,
+     "q": "galaxy s23 fe"
+    },
+    {
+     "model": "Galaxy S24",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 401,
+     "q": "galaxy s24"
+    },
+    {
+     "model": "Galaxy S24 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 403,
+     "q": "galaxy s24 plus"
+    },
+    {
+     "model": "Galaxy S24 Ultra",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 414,
+     "q": "galaxy s24 ultra"
+    },
+    {
+     "model": "Galaxy S24 FE",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 388,
+     "q": "galaxy s24 fe"
+    },
+    {
+     "model": "Galaxy S25",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 391,
+     "q": "galaxy s25"
+    },
+    {
+     "model": "Galaxy S25 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 397,
+     "q": "galaxy s25 plus"
+    },
+    {
+     "model": "Galaxy S25 Ultra",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 409,
+     "q": "galaxy s25 ultra"
+    },
+    {
+     "model": "Galaxy S25 FE",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 388,
+     "q": "galaxy s25 fe"
+    },
+    {
+     "model": "Galaxy Note 9",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 376,
+     "q": "galaxy note 9"
+    },
+    {
+     "model": "Galaxy Note 10",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 349,
+     "q": "galaxy note 10"
+    },
+    {
+     "model": "Galaxy Note 10 Plus",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 368,
+     "q": "galaxy note 10 plus"
+    },
+    {
+     "model": "Galaxy Note 20",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 379,
+     "q": "galaxy note 20"
+    },
+    {
+     "model": "Galaxy Note 20 Ultra",
+     "type": "",
+     "series": "📱 Samsung",
+     "price": 394,
+     "q": "galaxy note 20 ultra"
+    },
+    {
+     "model": "iPhone 6 / 6s",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 324,
+     "q": "iphone 6 / 6s"
+    },
+    {
+     "model": "iPhone 7",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 329,
+     "q": "iphone 7"
+    },
+    {
+     "model": "iPhone 7 Plus",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 339,
+     "q": "iphone 7 plus"
+    },
+    {
+     "model": "iPhone 8",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 329,
+     "q": "iphone 8"
+    },
+    {
+     "model": "iPhone 8 Plus",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 339,
+     "q": "iphone 8 plus"
+    },
+    {
+     "model": "iPhone SE 2020",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 334,
+     "q": "iphone se 2020"
+    },
+    {
+     "model": "iPhone SE 2022",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 349,
+     "q": "iphone se 2022"
+    },
+    {
+     "model": "iPhone X",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 344,
+     "q": "iphone x"
+    },
+    {
+     "model": "iPhone XR",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 339,
+     "q": "iphone xr"
+    },
+    {
+     "model": "iPhone XS",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 344,
+     "q": "iphone xs"
+    },
+    {
+     "model": "iPhone XS Max",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 349,
+     "q": "iphone xs max"
+    },
+    {
+     "model": "iPhone 11",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 349,
+     "q": "iphone 11"
+    },
+    {
+     "model": "iPhone 11 Pro",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 359,
+     "q": "iphone 11 pro"
+    },
+    {
+     "model": "iPhone 11 Pro Max",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 369,
+     "q": "iphone 11 pro max"
+    },
+    {
+     "model": "iPhone 12 Mini",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 359,
+     "q": "iphone 12 mini"
+    },
+    {
+     "model": "iPhone 12 / 12 Pro",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 389,
+     "q": "iphone 12 / 12 pro"
+    },
+    {
+     "model": "iPhone 12 Pro Max",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 409,
+     "q": "iphone 12 pro max"
+    },
+    {
+     "model": "iPhone 13",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 388,
+     "q": "iphone 13"
+    },
+    {
+     "model": "iPhone 13 Mini",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 378,
+     "q": "iphone 13 mini"
+    },
+    {
+     "model": "iPhone 13 Pro",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 398,
+     "q": "iphone 13 pro"
+    },
+    {
+     "model": "iPhone 13 Pro Max",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 408,
+     "q": "iphone 13 pro max"
+    },
+    {
+     "model": "iPhone 14",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 409,
+     "q": "iphone 14"
+    },
+    {
+     "model": "iPhone 14 Plus",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 408,
+     "q": "iphone 14 plus"
+    },
+    {
+     "model": "iPhone 14 Pro",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 429,
+     "q": "iphone 14 pro"
+    },
+    {
+     "model": "iPhone 14 Pro Max",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 439,
+     "q": "iphone 14 pro max"
+    },
+    {
+     "model": "iPhone 15",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 418,
+     "q": "iphone 15"
+    },
+    {
+     "model": "iPhone 15 Plus",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 418,
+     "q": "iphone 15 plus"
+    },
+    {
+     "model": "iPhone 15 Pro",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 438,
+     "q": "iphone 15 pro"
+    },
+    {
+     "model": "iPhone 15 Pro Max",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 458,
+     "q": "iphone 15 pro max"
+    },
+    {
+     "model": "iPhone 16",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 395,
+     "q": "iphone 16"
+    },
+    {
+     "model": "iPhone 16 Plus",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 419,
+     "q": "iphone 16 plus"
+    },
+    {
+     "model": "iPhone 16 Pro",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 439,
+     "q": "iphone 16 pro"
+    },
+    {
+     "model": "iPhone 16 Pro Max",
+     "type": "",
+     "series": "🍎 iPhone",
+     "price": 449,
+     "q": "iphone 16 pro max"
+    }
+   ]
+  }
+ ],
+ "notice": "⚠️ המחירון תקף ל-72 שעות מרגע הפצתו · ט.ל.ח · אין אחריות למסכי סמסונג מקוריים לאחר הדבקה"
+}
