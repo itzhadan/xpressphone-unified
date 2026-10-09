@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 import { DB, onData, searchRepairs } from './data.js';
 import { cart, cartButton } from './cart.js';
 import { themeButton } from './theme.js';
+import { openAdmin } from './admin.js';
 import { account } from './api.js';
 import { openAuth, confirmLogout, confirmDelete } from './account.js';
 import { haptic, openExternal, share, storage, copyText, platform } from './native.js';
@@ -47,6 +48,7 @@ document.addEventListener('click', (e) => {
   else if (v === 'about') openAbout();
   else if (v === 'privacy') openPrivacy();
   else if (v === 'bookings') openMyBookings();
+  else if (v === 'admin') openAdmin();
   else if (v === 'site') openExternal(CONFIG.siteUrl, { inApp: true });
   else if (v.startsWith('tab:')) showTab(v.slice(4));
 });
@@ -365,6 +367,9 @@ export function moreScreen() {
           <button class="btn sm primary" id="m-in">כניסה</button>
         </div>`}
     </div>
+    ${account.admin ? `<div class="section" style="margin-top:14px"><button class="card admin-card pressable" data-go="admin">
+      <span class="ri-ic bg-ink" style="width:44px;height:44px;border-radius:12px">${icon('shield')}</span>
+      <div class="ri-main"><div class="ri-title" style="font-weight:700">ניהול 👑</div><div class="ri-sub">מלאי החנות, פרסום לאתר, מתג AI וסטטיסטיקות</div></div>${icon('chev')}</button></div>` : ''}
     <div class="group-title">השירות שלי</div>
     <div class="section" style="margin-top:0"><div class="group">
       ${row('book', 'wrench', 'bg-ink', 'הזמנת תיקון', 'תיקון עד הבית או במעבדה')}

@@ -571,3 +571,27 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .theme-btn .ic { transition: transform .4s cubic-bezier(.32,.72,0,1); }
 .theme-btn:active .ic { transform: rotate(-40deg) scale(.85); }
 html.theme-anim, html.theme-anim * { transition: background-color .35s, color .35s, border-color .35s, box-shadow .35s !important; }
+
+/* ── ניהול ── */
+.admin-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; width: 100%; text-align: start; }
+.admin-card > .ic { color: var(--faint); width: 18px; }
+.inv-row { gap: 12px; }
+.inv-thumb { width: 50px; height: 50px; border-radius: 12px; background: var(--surface2); display: grid; place-items: center; font-size: 24px; overflow: hidden; flex-shrink: 0; }
+.inv-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.st-chip { height: 30px; padding: 0 12px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--surface2); flex-shrink: 0; }
+.st-chip.ok { background: rgba(22,163,74,.14); color: var(--ok); }
+.st-chip.warn { background: rgba(217,119,6,.15); color: var(--warn); }
+.st-chip.bad { background: rgba(229,72,77,.13); color: var(--bad); }
+.photo-pick { width: 100%; aspect-ratio: 4/3; border-radius: var(--r); background: var(--surface); border: 1.5px dashed var(--line2); display: grid; place-items: center; overflow: hidden; color: var(--muted); }
+.photo-pick img { width: 100%; height: 100%; object-fit: cover; }
+.photo-pick span { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.photo-pick .ic { width: 30px; height: 30px; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; padding: 0; margin: 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two-col .lbl { display: block; margin-bottom: 6px; }
+.stat-cells { display: flex; gap: 12px; flex-shrink: 0; }
+.stat-cells span { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--muted); min-width: 40px; }
+.stat-cells b { font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat-cells b.ok { color: var(--ok); } .stat-cells b.bad { color: var(--bad); } .stat-cells b.warn { color: var(--warn); }
+#iv-pub.pulse { animation: pubPulse 2s ease-in-out infinite; }
+@keyframes pubPulse { 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }

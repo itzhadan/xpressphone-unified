@@ -18,6 +18,8 @@ export const CONFIG = {
   siteUrl: 'https://expresphone.com',
   liveShopData: '/shop-data.json',
   privacyUrl: 'https://expresphone.com/privacy.html',
+  // מאגר האתר ב-GitHub (לפרסום מלאי מהאפליקציה — מסך ניהול)
+  siteRepo: 'itzhadan/xpressphone-site',
 
   // תשלומים (אותם קישורים כמו באתר)
   robinPay: 'https://api.robinpay.co.il/cardcom/public-load/6e7822a9-a447-4427-ad82-d6bc0f990379',
