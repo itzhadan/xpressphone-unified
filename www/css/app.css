@@ -99,7 +99,12 @@ html.dark #boot { background: #0b0b0d; }
 
 /* ── גיבור (Hero) ── */
 .hero { position: relative; margin: 6px 16px 0; border-radius: 24px; overflow: hidden; min-height: 300px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; isolation: isolate; }
-.hero-bg { position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center; transform: scale(1.05); }
+.hero-slides { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transform: scale(1.12); transition: opacity 1.2s ease, transform 6s ease-out; }
+.hero-bg.on { opacity: 1; transform: scale(1.02); }
+.hero-dots { position: absolute; top: 18px; left: 18px; display: flex; gap: 5px; z-index: 1; }
+.hero-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.45); transition: width .4s, background .4s; }
+.hero-dots i.on { width: 18px; background: #fff; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,.86) 100%); }
 .hero .pill { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 99px; background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); margin-bottom: auto; }
 .hero .pill i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.25); }
@@ -335,8 +340,8 @@ html.dark .sheet { background: #1a1a1d; }
 .empty b { color: var(--text); font-size: 18px; }
 .empty-ic { width: 64px; height: 64px; border-radius: 50%; background: var(--surface2); display: grid; place-items: center; margin-bottom: 8px; }
 .empty-ic .ic { width: 28px; height: 28px; }
-#toast { position: absolute; z-index: 100; top: calc(var(--sat) + 10px); left: 50%; transform: translate(-50%, -140%); max-width: calc(100% - 32px); background: var(--ink); color: var(--on-ink); padding: 11px 18px; border-radius: 99px; font-size: 14.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .4s cubic-bezier(.32,.72,0,1); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#toast.show { transform: translate(-50%, 0); }
+#toast { position: absolute; z-index: 100; top: calc(var(--sat) + 10px); left: 50%; transform: translate(-50%, calc(-100% - var(--sat) - 30px)); opacity: 0; visibility: hidden; max-width: calc(100% - 32px); background: var(--ink); color: var(--on-ink); padding: 11px 18px; border-radius: 99px; font-size: 14.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .4s cubic-bezier(.32,.72,0,1), opacity .25s, visibility .4s; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .4s cubic-bezier(.32,.72,0,1), opacity .15s, visibility 0s; }
 #toast.ok::before { content: '✓  '; color: #4ade80; font-weight: 800; }
 
 /* ── עוד ── */

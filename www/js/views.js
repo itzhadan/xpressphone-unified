@@ -52,6 +52,18 @@ document.addEventListener('click', (e) => {
 });
 
 /* ═════════════ בית ═════════════ */
+// תמונות מתחלפות בראש מסך הבית
+let heroIdx = 0;
+setInterval(() => {
+  const slides = document.querySelectorAll('.hero-slides .hero-bg');
+  if (!slides.length || document.hidden) return;
+  const home = slides[0].closest('.screen');
+  if (home && home.hidden) return;
+  heroIdx = (heroIdx + 1) % slides.length;
+  slides.forEach((el, i) => el.classList.toggle('on', i === heroIdx));
+  document.querySelectorAll('.hero-dots i').forEach((el, i) => el.classList.toggle('on', i === heroIdx));
+}, 4500);
+
 export function homeScreen() {
   const s = el(`<section>${rootBar('Xpressphone', { logo: true })}<div class="scroll"></div></section>`);
   const sc = $('.scroll', s);
@@ -60,7 +72,8 @@ export function homeScreen() {
     const g = DB.gallery;
     sc.innerHTML = `
     <div class="hero">
-      <div class="hero-bg" style="background-image:url(${g[0].src})"></div>
+      <div class="hero-slides">${g.map((p, i) => `<div class="hero-bg${i === heroIdx % g.length ? ' on' : ''}" style="background-image:url(${p.src})"></div>`).join('')}</div>
+      <div class="hero-dots">${g.map((_, i) => `<i class="${i === heroIdx % g.length ? 'on' : ''}"></i>`).join('')}</div>
       <span class="pill"><i></i> מעבדה ניידת · ${esc(CONFIG.area)}</span>
       <h1>תיקון מהיר.<br>עבודה נקייה.</h1>
       <p>מעל 15 שנות ניסיון · מגיעים עד הבית · משלמים רק אחרי שזה עובד</p>
