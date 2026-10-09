@@ -76,9 +76,7 @@ export async function initNative({ onBack, onResume } = {}) {
   document.documentElement.dataset.platform = platform;
   if (!isNative) return;
   // צבע הטקסט בשורת הסטטוס עוקב אחרי מצב בהיר/כהה של הטלפון
-  const syncBar = () => { try { P.StatusBar?.setStyle({ style: matchMedia('(prefers-color-scheme: dark)').matches ? 'DARK' : 'LIGHT' }); } catch (e) {} };
-  syncBar();
-  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncBar); } catch (e) {}
+  try { P.StatusBar?.setStyle({ style: document.documentElement.classList.contains('dark') ? 'DARK' : 'LIGHT' }); } catch (e) {}
   try { P.Keyboard?.setAccessoryBarVisible?.({ isVisible: true }); } catch (e) {}
   try {
     P.App?.addListener('backButton', () => { if (!onBack || !onBack()) P.App.minimizeApp?.(); });

@@ -9,6 +9,15 @@
   <meta name="format-detection" content="telephone=no">
   <title>Xpressphone</title>
   <link rel="preload" href="fonts/heebo-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // מצב יום/לילה לפני הציור הראשון (בלי הבהוב)
+    (function () {
+      var t = 'auto';
+      try { t = JSON.parse(localStorage.getItem('xp_theme')) || 'auto'; } catch (e) {}
+      var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>

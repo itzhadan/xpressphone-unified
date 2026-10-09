@@ -6,9 +6,11 @@ import { homeScreen, repairsScreen, shopScreen, moreScreen } from './views.js';
 import { aiScreen, wireKeyboard } from './ai.js';
 import { checkStatus } from './api.js';
 import { refreshBadges } from './cart.js';
+import { initTheme } from './theme.js';
 
 async function boot() {
-  await storage.restore(['xp_cart', 'xp_site_token', 'xp_site_user', 'xp_visitor_id', 'xp_bookings', 'xp_contact', 'xp_ai_model']);
+  await storage.restore(['xp_theme', 'xp_cart', 'xp_site_token', 'xp_site_user', 'xp_visitor_id', 'xp_bookings', 'xp_contact', 'xp_ai_model']);
+  initTheme();
   await initNative({
     onBack() {
       if (window.__lbClose) { window.__lbClose(); return true; }

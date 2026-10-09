@@ -2,6 +2,7 @@
 import { CONFIG } from './config.js';
 import { DB, onData, searchRepairs } from './data.js';
 import { cart, cartButton } from './cart.js';
+import { themeButton } from './theme.js';
 import { account } from './api.js';
 import { openAuth, confirmLogout, confirmDelete } from './account.js';
 import { haptic, openExternal, share, storage, copyText, platform } from './native.js';
@@ -15,7 +16,7 @@ const wordmark = () => `<img class="wordmark light-only" src="img/wordmark-black
 
 function rootBar(title, { logo = false, sub = '' } = {}) {
   return `<header class="appbar">
-    <div class="row">${logo ? wordmark() : '<span></span>'}<div class="mini">${logo ? '' : esc(title)}</div><div class="actions">${cartButton()}</div></div>
+    <div class="row">${logo ? wordmark() : '<span></span>'}<div class="mini">${logo ? '' : esc(title)}</div><div class="actions">${themeButton()}${cartButton()}</div></div>
     ${logo ? '' : `<h1 class="large-title">${esc(title)}</h1>${sub ? `<p class="subtitle">${esc(sub)}</p>` : ''}`}
   </header>`;
 }
