@@ -11,19 +11,21 @@ workflows:
       node: 22
     scripts:
       - name: Install dependencies
-        script: npm ci
+        script: cd app && npm ci
       - name: Sync Capacitor
         script: |
+          cd app
           npx cap sync android
           echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
           chmod +x android/gradlew
       - name: Build APK
         script: |
+          cd app
           export JAVA_HOME=$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home)
           java -version
           cd android && ./gradlew assembleDebug
     artifacts:
-      - android/app/build/outputs/apk/debug/*.apk
+      - app/android/app/build/outputs/apk/debug/*.apk
 
   ios-unsigned:
     name: iOS unsigned IPA
@@ -34,11 +36,12 @@ workflows:
       xcode: latest
     scripts:
       - name: Install dependencies
-        script: npm ci
+        script: cd app && npm ci
       - name: Sync Capacitor
-        script: npx cap sync ios
+        script: cd app && npx cap sync ios
       - name: Build unsigned IPA
         script: |
+          cd app
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $((BUILD_NUMBER + 1));/g" ios/App/App.xcodeproj/project.pbxproj
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' \
@@ -52,4 +55,4 @@ workflows:
           cd build/ipa && zip -qry Xpressphone-unsigned.ipa Payload
           ls -lh Xpressphone-unsigned.ipa
     artifacts:
-      - build/ipa/*.ipa
+      - app/build/ipa/*.ipa

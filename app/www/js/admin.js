@@ -18,7 +18,7 @@ const LABOR = 289;
 const USED = (t) => t === 'used' || t === 'phone' || t === 'tablet';
 
 // ── הגדרות פרסום (GitHub) — נשמרות רק בטלפון של המנהל ──
-const pub = () => storage.get('xp_admin_pub', { repo: CONFIG.siteRepo, branch: 'main', path: 'shop-data.json', token: '' });
+const pub = () => storage.get('xp_admin_pub', { repo: CONFIG.siteRepo, branch: 'main', path: CONFIG.siteRepoPath, token: '' });
 
 let inv = storage.get('xp_admin_inv', null); // עותק עבודה
 let dirty = storage.get('xp_admin_dirty', false);
@@ -319,7 +319,7 @@ function openPublishSettings(onChange) {
     <p class="muted" style="font-size:14px;margin-bottom:12px">האפליקציה מעדכנת את קובץ המלאי (<b dir="ltr">shop-data.json</b>) ישירות במאגר האתר ב-GitHub, ו-Netlify מעלה את האתר לבד. מגדירים פעם אחת — הטוקן נשמר רק בטלפון הזה.</p>
     <div class="form-card" style="box-shadow:none;background:var(--surface2)">
       <label class="lbl">מאגר האתר ב-GitHub</label>
-      <input class="field" id="ps-repo" dir="ltr" value="${esc(p.repo)}" placeholder="itzhadan/xpressphone-site" style="background:var(--surface)">
+      <input class="field" id="ps-repo" dir="ltr" value="${esc(p.repo)}" placeholder="itzhadan/xpressphone-unified" style="background:var(--surface)">
       <div class="two-col">
         <div><label class="lbl">ענף</label><input class="field" id="ps-branch" dir="ltr" value="${esc(p.branch)}" style="background:var(--surface)"></div>
         <div><label class="lbl">קובץ</label><input class="field" id="ps-path" dir="ltr" value="${esc(p.path)}" style="background:var(--surface)"></div>
@@ -331,7 +331,7 @@ function openPublishSettings(onChange) {
     </div>
     <div class="sheet-actions two"><button class="btn soft" id="ps-export">${icon('download')} ייצוא קובץ</button><button class="btn primary" id="ps-save">שמירה ובדיקה</button></div>`, { cls: 'tall' });
   $('#ps-save', s.el).onclick = async () => {
-    const np = { repo: $('#ps-repo', s.el).value.trim(), branch: $('#ps-branch', s.el).value.trim() || 'main', path: $('#ps-path', s.el).value.trim() || 'shop-data.json', token: $('#ps-token', s.el).value.trim() };
+    const np = { repo: $('#ps-repo', s.el).value.trim(), branch: $('#ps-branch', s.el).value.trim() || 'main', path: $('#ps-path', s.el).value.trim() || CONFIG.siteRepoPath, token: $('#ps-token', s.el).value.trim() };
     storage.set('xp_admin_pub', np);
     const err = $('#ps-err', s.el); err.textContent = 'בודק…'; err.style.color = 'var(--muted)';
     try {

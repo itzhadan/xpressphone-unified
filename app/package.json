@@ -9,7 +9,7 @@
     "ios": "npx cap sync ios && npx cap open ios",
     "android": "npx cap sync android && npx cap open android",
     "assets": "npx @capacitor/assets generate --ios --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#0b0b0d'",
-    "update-data": "python3 tools/extract.py ../xpressphone-site-main www/data && npx cap sync"
+    "update-data": "python3 tools/extract.py ../website www/data && npx cap sync"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",

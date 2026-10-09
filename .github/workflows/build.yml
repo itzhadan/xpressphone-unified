@@ -6,20 +6,24 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths: ["app/**", ".github/workflows/build.yml"]
 
 jobs:
   android:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
       - run: npx cap sync android
       - name: Build APK + AAB
-        working-directory: android
+        working-directory: app/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug bundleRelease
@@ -27,15 +31,18 @@ jobs:
         with:
           name: xpressphone-android
           path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+            app/android/app/build/outputs/apk/debug/*.apk
+            app/android/app/build/outputs/bundle/release/*.aab
 
   ios:
     runs-on: macos-15
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - run: npm ci
       - run: npx cap sync ios
       - name: Build unsigned IPA
@@ -50,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: xpressphone-ios-unsigned
-          path: build/ipa/Xpressphone-unsigned.ipa
+          path: app/build/ipa/Xpressphone-unsigned.ipa
 
   # שומר את הקבצים המוכנים בענף "builds" (כדי שאפשר יהיה להוריד אותם גם עם git)
   publish:
