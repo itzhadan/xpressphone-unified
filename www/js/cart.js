@@ -121,10 +121,12 @@ export function openCart() {
           <input type="checkbox" id="c-del" ${delivery ? 'checked' : ''}><i class="switch"></i></label>
         ${delivery ? `<input class="field" id="c-addr" placeholder="כתובת מלאה למשלוח" value="${esc(address)}" autocomplete="street-address">` : ''}
       </div>
+      <div class="c-coupon-title">🎟️ קוד קופון מהבוט</div>
       <div class="c-coupon">
         <input class="field" id="c-code" placeholder="קוד קופון" value="${esc(coupon?.code || '')}" autocapitalize="characters">
         <button class="btn ghost" id="c-apply">החל</button>
       </div>
+      ${coupon ? '' : `<button class="coupon-get" data-getcoupon>${icon('chat')}<span>אין לך קופון? <b>קבלו ₪50 הנחה מהבוט בוואטסאפ</b></span></button>`}
       <div class="c-msg" id="c-msg">${coupon ? 'קופון ' + esc(coupon.code) + ' פעיל' : sub < CONFIG.minCouponTotal ? 'קופונים פעילים בקנייה מעל ' + money(CONFIG.minCouponTotal) : ''}</div>
       <div class="c-sum">
         <div><span>סכום ביניים</span><span>${money(sub)}</span></div>
@@ -143,6 +145,7 @@ export function openCart() {
   root.addEventListener('click', async (e) => {
     const q = e.target.closest('[data-q]');
     if (q) { cart.qty(q.closest('.c-item').dataset.id, Number(q.dataset.q)); render(); return; }
+    if (e.target.closest('[data-getcoupon]')) { openExternal(wa('קופון')); return; }
     const p = e.target.closest('[data-pay]');
     if (p) { checkout(p.dataset.pay); return; }
     if (e.target.closest('#c-apply')) {

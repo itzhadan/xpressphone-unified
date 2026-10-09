@@ -11,8 +11,6 @@ export const CONFIG = {
   whatsapp: '972547474646',
   telegramBot: 'expresphon_inc_bot',
 
-  // ניווט ב-Waze (כמו באתר)
-  wazeQuery: 'קרן היסוד 4 מעלות',
 
   // האתר החי — ממנו האפליקציה מושכת עדכוני מלאי יד 2 בכל פתיחה
   siteUrl: 'https://expresphone.com',

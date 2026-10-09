@@ -9,7 +9,7 @@ import { el, esc, money, icon, toast, openSheet, push, showTab, tabEl, debounce,
 
 const WA = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 const TG = () => `https://t.me/${CONFIG.telegramBot}`;
-const WAZE = () => `https://waze.com/ul?q=${encodeURIComponent(CONFIG.wazeQuery)}&navigate=yes`;
+const BOT = (t = 'שלום') => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
 const wordmark = () => `<img class="wordmark light-only" src="img/wordmark-black.png" alt="Xpressphone INC"><img class="wordmark dark-only" src="img/wordmark-white.png" alt="Xpressphone INC">`;
 
 function rootBar(title, { logo = false, sub = '' } = {}) {
@@ -34,7 +34,8 @@ document.addEventListener('click', (e) => {
   if (v === 'wa') openExternal(WA('שלום, אשמח לעזרה 🙂'));
   else if (v === 'call') openExternal('tel:' + CONFIG.phone);
   else if (v === 'tg') openExternal(TG());
-  else if (v === 'waze') openExternal(WAZE());
+  else if (v === 'wabot') openExternal(BOT('שלום'));
+  else if (v === 'coupon') openExternal(BOT('קופון'));
   else if (v === 'book') openBooking();
   else if (v === 'pay') openPayment();
   else if (v === 'stories') openStories();
@@ -66,7 +67,7 @@ export function homeScreen() {
       <button class="qa wa" data-go="wa"><span class="bub">${icon('chat')}</span>וואטסאפ</button>
       <button class="qa call" data-go="call"><span class="bub">${icon('phone')}</span>חיוג</button>
       <button class="qa tg" data-go="tg"><span class="bub">${icon('send')}</span>טלגרם</button>
-      <button class="qa nav" data-go="waze"><span class="bub">${icon('pin')}</span>ניווט</button>
+      <button class="qa nav" data-go="wabot"><span class="bub">${icon('bot')}</span>בוט חכם</button>
     </div>
     <div class="section">
       <button class="search search-fake" id="h-search">${icon('search')}<span>כמה עולה לתקן? חפשו דגם…</span></button>
@@ -366,7 +367,8 @@ export function moreScreen() {
       ${row('wa', 'chat', 'bg-wa', 'וואטסאפ', CONFIG.phoneDisplay)}
       ${row('call', 'phone', 'bg-green', 'חיוג', CONFIG.phoneDisplay)}
       ${row('tg', 'send', 'bg-tg', 'טלגרם', '@' + CONFIG.telegramBot)}
-      ${row('waze', 'pin', 'bg-blue', 'ניווט ב-Waze', esc(CONFIG.wazeQuery))}
+      ${row('wabot', 'bot', 'bg-wa', 'בוט חכם בוואטסאפ', 'אבחון, מחיר ותור · 24/7')}
+      ${row('coupon', 'tag', 'bg-orange', 'קופון ₪50 הנחה', 'מקבלים מהבוט בוואטסאפ · בקנייה מעל ₪499')}
     </div></div>
     <div class="group-title">כללי</div>
     <div class="section" style="margin-top:0"><div class="group">
@@ -591,7 +593,7 @@ function openBot() {
   const items = [['🧠', 'אבחון חכם', 'מספרים מה קרה — הבוט שואל, מבין ומציע פתרון'], ['📅', 'קביעת תור', 'מציע תור פנוי ומאשר מיד'], ['🔧', 'הזמנת חלק', 'בודק זמינות ומאשר הזמנה'], ['💳', 'תשלום מאובטח', 'אשראי, PayPal או העברה'], ['🧾', 'חשבונית אוטומטית', 'PDF נשלח ישירות לצ\'אט'], ['💰', 'מחירון', 'כמה עולה תיקון? תשובה תוך שניות']];
   const scr = el(`<section>${pushBar('הבוט החכם')}<div class="scroll"><div class="section" style="margin-top:4px">
     <div class="card feature-hero"><span class="big-emoji" style="padding:0">🤖</span><h2>תגידו לבוט מה קרה. הוא יבין לבד.</h2><p>"נשבר לי האייפון" · "ננעל לי המסך" · "נרטב לי הטלפון" — כמו לדבר עם טכנאי, רק 24/7.</p>
-      <div class="pay-row" style="margin-top:14px"><button class="btn wa" data-go="wa">${icon('chat')} WhatsApp</button><button class="btn soft" data-go="tg" style="color:#229ed9">${icon('send')} Telegram</button></div></div>
+      <div class="pay-row" style="margin-top:14px"><button class="btn wa" data-go="wabot">${icon('chat')} WhatsApp</button><button class="btn soft" data-go="tg" style="color:#229ed9">${icon('send')} Telegram</button></div></div>
     <div class="group-title">מה הבוט עושה</div>
     <div class="group">${items.map(([e, t, s]) => `<div class="row-item"><span class="model-e">${e}</span><div class="ri-main"><div class="ri-title">${t}</div><div class="ri-sub">${s}</div></div></div>`).join('')}</div>
   </div></div></section>`);
