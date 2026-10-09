@@ -1,91 +1,43 @@
-# ─────────────────────────────────────────────────────────────
-#  Xpressphone — בנייה ב-Codemagic
-#  3 תהליכים (Workflows):
-#   1. android-test  → APK להתקנה ישירה על אנדרואיד. לא צריך שום הגדרה.
-#   2. android-store → AAB חתום ל-Google Play  (צריך מפתח חתימה)
-#   3. ios-unsigned  → IPA לא חתום — חותמים אחר כך בעצמכם (למשל zsign בלינוקס)
-#   4. ios-store     → IPA חתום + העלאה ל-TestFlight (צריך חשבון Apple Developer)
-# ─────────────────────────────────────────────────────────────
-
-definitions:
-  env: &env
-    node: 22
-    java: 21
-  env_ios: &env_ios
-    node: 22
-    xcode: latest
-  scripts:
-    - &npm
-      name: התקנת ספריות
-      script: npm ci
-    - &sync_android
-      name: סנכרון קוד לאנדרואיד
-      script: |
-        npx cap sync android
-        echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
-        chmod +x android/gradlew
+# Codemagic builds for Xpressphone (Capacitor app)
+# android-apk  -> installable APK (no setup needed)
+# ios-unsigned -> unsigned IPA (sign it yourself afterwards)
 
 workflows:
-
-  # ── 1. בדיקה מהירה: APK לאנדרואיד (בלי חתימה לחנות) ──
-  android-test:
-    name: Android — APK לבדיקה
+  android-apk:
+    name: Android APK
     instance_type: mac_mini_m2
     max_build_duration: 30
-    environment: *env
+    environment:
+      node: 22
     scripts:
-      - *npm
-      - *sync_android
-      - name: בניית APK
-        script: cd android && ./gradlew assembleDebug
+      - name: Install dependencies
+        script: npm ci
+      - name: Sync Capacitor
+        script: |
+          npx cap sync android
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+          chmod +x android/gradlew
+      - name: Build APK
+        script: |
+          export JAVA_HOME=$(/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home)
+          java -version
+          cd android && ./gradlew assembleDebug
     artifacts:
       - android/app/build/outputs/apk/debug/*.apk
-    publishing:
-      email:
-        recipients:
-          - itzhadan@gmail.com
-        notify: { success: true, failure: true }
 
-  # ── 2. Google Play ──
-  android-store:
-    name: Android — Google Play
-    instance_type: mac_mini_m2
-    max_build_duration: 40
-    environment:
-      <<: *env
-      android_signing:
-        - xpressphone_keystore        # השם שנותנים למפתח ב-Codemagic → Team settings → Code signing identities
-      # groups:
-      #   - google_play               # להעלאה אוטומטית: משתנה GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-    scripts:
-      - *npm
-      - *sync_android
-      - name: בניית AAB + APK חתומים
-        script: cd android && ./gradlew bundleRelease assembleRelease
-    artifacts:
-      - android/app/build/outputs/bundle/release/*.aab
-      - android/app/build/outputs/apk/release/*.apk
-    publishing:
-      email:
-        recipients:
-          - itzhadan@gmail.com
-        notify: { success: true, failure: true }
-      # google_play:
-      #   credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-      #   track: internal
-      #   submit_as_draft: true
-
-  # ── 3. iOS לא חתום ──
   ios-unsigned:
-    name: iOS — IPA לא חתום
+    name: iOS unsigned IPA
     instance_type: mac_mini_m2
     max_build_duration: 45
-    environment: *env_ios
+    environment:
+      node: 22
+      xcode: latest
     scripts:
-      - *npm
-      - name: סנכרון קוד ל-iOS
+      - name: Install dependencies
+        script: npm ci
+      - name: Sync Capacitor
         script: npx cap sync ios
-      - name: בניית IPA לא חתום
+      - name: Build unsigned IPA
         script: |
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $((BUILD_NUMBER + 1));/g" ios/App/App.xcodeproj/project.pbxproj
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
@@ -101,46 +53,3 @@ workflows:
           ls -lh Xpressphone-unsigned.ipa
     artifacts:
       - build/ipa/*.ipa
-    publishing:
-      email:
-        recipients:
-          - itzhadan@gmail.com
-        notify: { success: true, failure: true }
-
-  # ── 4. App Store / TestFlight ──
-  ios-store:
-    name: iOS — App Store
-    instance_type: mac_mini_m2
-    max_build_duration: 60
-    integrations:
-      app_store_connect: Xpressphone   # השם של מפתח ה-API ב-Codemagic → Team settings → Integrations → App Store Connect
-    environment:
-      <<: *env_ios
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.expresphone.app
-    scripts:
-      - *npm
-      - name: סנכרון קוד ל-iOS
-        script: npx cap sync ios
-      - name: הגדרת חתימה
-        script: xcode-project use-profiles
-      - name: מספר בנייה
-        script: |
-          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $((BUILD_NUMBER + 1));/g" ios/App/App.xcodeproj/project.pbxproj
-      - name: בניית IPA
-        script: |
-          xcode-project build-ipa \
-            --project ios/App/App.xcodeproj \
-            --scheme App
-    artifacts:
-      - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
-    publishing:
-      email:
-        recipients:
-          - itzhadan@gmail.com
-        notify: { success: true, failure: true }
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: true
