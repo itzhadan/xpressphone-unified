@@ -11,6 +11,8 @@ export const CONFIG = {
   whatsapp: '972547474646',
   telegramBot: 'expresphon_inc_bot',
 
+  // כתובת המעבדה (ניווט ב-Waze)
+  address: 'חיים ויצמן 1, מודיעין',
 
   // האתר החי — ממנו האפליקציה מושכת עדכוני מלאי יד 2 בכל פתיחה
   siteUrl: 'https://expresphone.com',

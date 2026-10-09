@@ -9,6 +9,7 @@ import { el, esc, money, icon, toast, openSheet, push, showTab, tabEl, debounce,
 
 const WA = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 const TG = () => `https://t.me/${CONFIG.telegramBot}`;
+const WAZE = () => `https://waze.com/ul?q=${encodeURIComponent(CONFIG.address)}&navigate=yes`;
 const BOT = (t = 'שלום') => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
 const wordmark = () => `<img class="wordmark light-only" src="img/wordmark-black.png" alt="Xpressphone INC"><img class="wordmark dark-only" src="img/wordmark-white.png" alt="Xpressphone INC">`;
 
@@ -34,6 +35,7 @@ document.addEventListener('click', (e) => {
   if (v === 'wa') openExternal(WA('שלום, אשמח לעזרה 🙂'));
   else if (v === 'call') openExternal('tel:' + CONFIG.phone);
   else if (v === 'tg') openExternal(TG());
+  else if (v === 'waze') openExternal(WAZE());
   else if (v === 'wabot') openExternal(BOT('שלום'));
   else if (v === 'coupon') openExternal(BOT('קופון'));
   else if (v === 'book') openBooking();
@@ -110,6 +112,7 @@ export function homeScreen() {
         <h3>רוצים לתאם תיקון?</h3>
         <p>בדרך כלל עונים תוך שעות ספורות.</p>
         <div class="pay-row"><button class="btn wa" data-go="wa">${icon('chat')} וואטסאפ</button><button class="btn soft" data-go="call">${icon('phone')} ${CONFIG.phoneDisplay}</button></div>
+        <button class="btn soft big" data-go="waze" style="margin-top:10px">${icon('pin')} ${esc(CONFIG.address)} · ניווט</button>
       </div>
     </div>`;
   };
@@ -367,6 +370,7 @@ export function moreScreen() {
       ${row('wa', 'chat', 'bg-wa', 'וואטסאפ', CONFIG.phoneDisplay)}
       ${row('call', 'phone', 'bg-green', 'חיוג', CONFIG.phoneDisplay)}
       ${row('tg', 'send', 'bg-tg', 'טלגרם', '@' + CONFIG.telegramBot)}
+      ${row('waze', 'pin', 'bg-blue', 'ניווט ב-Waze', esc(CONFIG.address))}
       ${row('wabot', 'bot', 'bg-wa', 'בוט חכם בוואטסאפ', 'אבחון, מחיר ותור · 24/7')}
       ${row('coupon', 'tag', 'bg-orange', 'קופון ₪50 הנחה', 'מקבלים מהבוט בוואטסאפ · בקנייה מעל ₪499')}
     </div></div>
