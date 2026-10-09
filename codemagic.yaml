@@ -29,7 +29,7 @@ workflows:
   # ── 1. בדיקה מהירה: APK לאנדרואיד (בלי חתימה לחנות) ──
   android-test:
     name: Android — APK לבדיקה
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 30
     environment: *env
     scripts:
@@ -48,7 +48,7 @@ workflows:
   # ── 2. Google Play ──
   android-store:
     name: Android — Google Play
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 40
     environment:
       <<: *env
