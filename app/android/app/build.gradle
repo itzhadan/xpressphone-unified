@@ -7,9 +7,10 @@ android {
         applicationId "com.expresphone.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // ב-Codemagic מספר הגרסה עולה אוטומטית בכל בנייה
-        versionCode System.getenv("BUILD_NUMBER") ? System.getenv("BUILD_NUMBER").toInteger() + 1 : 1
-        versionName "1.0"
+        // מספר הגרסה עולה אוטומטית בכל בנייה (GitHub Actions / Codemagic) — כך עדכון מותקן מעל הגרסה הקודמת
+        def bn = System.getenv("GITHUB_RUN_NUMBER") ?: System.getenv("BUILD_NUMBER")
+        versionCode bn ? bn.toInteger() + 100 : 1
+        versionName bn ? "1.0." + bn : "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,20 +18,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // חתימה: Codemagic מספק את מפתח החתימה דרך משתני סביבה (CM_KEYSTORE_*)
+    // חתימה קבועה: המפתח מגיע מ-GitHub Secrets (XP_KEYSTORE_*) או מ-Codemagic (CM_KEYSTORE_*).
+    // מפתח קבוע = אפשר להתקין עדכון מעל הגרסה הקיימת בלי למחוק אותה
+    def ksPath = System.getenv("XP_KEYSTORE_PATH") ?: System.getenv("CM_KEYSTORE_PATH")
     signingConfigs {
         release {
-            if (System.getenv("CM_KEYSTORE_PATH")) {
-                storeFile file(System.getenv("CM_KEYSTORE_PATH"))
-                storePassword System.getenv("CM_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("CM_KEY_ALIAS")
-                keyPassword System.getenv("CM_KEY_PASSWORD")
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("XP_KEYSTORE_PASSWORD") ?: System.getenv("CM_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("XP_KEY_ALIAS") ?: System.getenv("CM_KEY_ALIAS")
+                keyPassword System.getenv("XP_KEYSTORE_PASSWORD") ?: System.getenv("CM_KEY_PASSWORD")
             }
         }
     }
     buildTypes {
         release {
-            if (System.getenv("CM_KEYSTORE_PATH")) signingConfig signingConfigs.release
+            if (ksPath) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

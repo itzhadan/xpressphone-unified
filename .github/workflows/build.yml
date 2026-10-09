@@ -22,16 +22,30 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
       - run: npx cap sync android
-      - name: Build APK + AAB
+      - name: Build signed APK + AAB
         working-directory: app/android
+        env:
+          XP_KEYSTORE_B64: ${{ secrets.XP_KEYSTORE_B64 }}
+          XP_KEYSTORE_PASSWORD: ${{ secrets.XP_KEYSTORE_PASSWORD }}
+          XP_KEY_ALIAS: xpressphone
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease
+          if [ -n "$XP_KEYSTORE_B64" ]; then
+            echo "$XP_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/xp.jks"
+            export XP_KEYSTORE_PATH="$RUNNER_TEMP/xp.jks"
+            ./gradlew assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Xpressphone.apk"
+          else
+            echo "::warning::XP_KEYSTORE_B64 secret missing - building debug APK"
+            ./gradlew assembleDebug bundleRelease
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Xpressphone.apk"
+          fi
+          mkdir -p ../build/apk && cp "$RUNNER_TEMP/Xpressphone.apk" ../build/apk/
       - uses: actions/upload-artifact@v4
         with:
           name: xpressphone-android
           path: |
-            app/android/app/build/outputs/apk/debug/*.apk
+            app/build/apk/Xpressphone.apk
             app/android/app/build/outputs/bundle/release/*.aab
 
   ios:
@@ -72,7 +86,6 @@ jobs:
         run: |
           mkdir pub && cd pub
           find ../out -type f \( -name '*.apk' -o -name '*.ipa' \) -exec cp {} . \;
-          mv app-debug.apk Xpressphone.apk 2>/dev/null || true
           ls -lh
           git init -q -b builds
           git config user.name "github-actions"
@@ -80,3 +93,25 @@ jobs:
           echo "Build #${GITHUB_RUN_NUMBER} from ${GITHUB_SHA::7}" > README.txt
           git add -A && git commit -qm "Build #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds
+
+  # מעדכן את קובץ ההורדה באתר (website/downloads/Xpressphone.apk) — Netlify מעלה את האתר לבד
+  website-apk:
+    needs: [android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { name: xpressphone-android, path: out }
+      - name: Commit APK to website
+        run: |
+          mkdir -p website/downloads
+          cp "$(find out -name Xpressphone.apk | head -1)" website/downloads/Xpressphone.apk
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add website/downloads/Xpressphone.apk
+          git diff --cached --quiet && exit 0
+          git commit -m "Website: update Android APK (build #${GITHUB_RUN_NUMBER})"
+          git pull --rebase -q origin main && git push origin HEAD:main

@@ -18,7 +18,12 @@ const LABOR = 289;
 const USED = (t) => t === 'used' || t === 'phone' || t === 'tablet';
 
 // ── הגדרות פרסום (GitHub) — נשמרות רק בטלפון של המנהל ──
-const pub = () => storage.get('xp_admin_pub', { repo: CONFIG.siteRepo, branch: 'main', path: CONFIG.siteRepoPath, token: '' });
+const pub = () => {
+  const p = storage.get('xp_admin_pub', { repo: CONFIG.siteRepo, branch: 'main', path: CONFIG.siteRepoPath, token: '' });
+  // המאגרים אוחדו: הגדרה ישנה (xpressphone-site / shop-data.json) מתעדכנת אוטומטית למאגר המאוחד
+  if (!p.repo || /\/xpressphone-site$/i.test(p.repo)) { p.repo = CONFIG.siteRepo; if (!p.path || p.path === 'shop-data.json') p.path = CONFIG.siteRepoPath; }
+  return p;
+};
 
 let inv = storage.get('xp_admin_inv', null); // עותק עבודה
 let dirty = storage.get('xp_admin_dirty', false);
