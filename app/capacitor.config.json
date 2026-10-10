@@ -4,7 +4,8 @@
   "webDir": "www",
   "backgroundColor": "#ffffff",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "hostname": "www.expresphone.com"
   },
   "ios": {
     "contentInset": "never",

@@ -7,6 +7,8 @@ const A = CONFIG.accountUrl, AI = CONFIG.aiUrl;
 // fetch רגיל של ה-WebView (תומך ב-streaming). כש-CapacitorHttp פעיל, window.fetch עובר דרך הטלפון (בלי CORS)
 const webFetch = window.CapacitorWebFetch || window.fetch.bind(window);
 const nativeFetch = window.fetch.bind(window);
+// השרת מפריד בין Xpressphone ל-Cozy לפי כתובת המקור — האפליקציה מזדהה כאתר של Xpressphone
+const XP_ID = { Origin: 'https://www.expresphone.com', Referer: 'https://www.expresphone.com/', 'X-Client': 'xpressphone-app' };
 
 function visitorId() {
   let id = storage.get('xp_visitor_id', '');
@@ -40,7 +42,7 @@ export function headers(json = true) {
   if (json) h['Content-Type'] = 'application/json';
   h['X-Visitor-Id'] = VISITOR;
   if (account.token) h['X-Site-Token'] = account.token;
-  return h;
+  return Object.assign(h, XP_ID);
 }
 
 async function j(path, opts = {}) {
@@ -53,7 +55,7 @@ async function j(path, opts = {}) {
 // בודק מצב: 'ok' | 'login' | 'closed'
 export async function checkStatus() {
   try {
-    const h = {}; if (account.token) h['X-Site-Token'] = account.token;
+    const h = { ...XP_ID }; if (account.token) h['X-Site-Token'] = account.token;
     const r = await nativeFetch(`${A}/api/ai/site-status?ts=${Date.now()}`, { cache: 'no-store', credentials: 'omit', headers: h });
     const d = await r.json();
     account.admin = d.site_admin === true;
@@ -103,11 +105,13 @@ export const conv = {
 export async function chat(payload, { signal, onDelta }) {
   const body = JSON.stringify(payload);
   let res;
+  const viaPhone = () => nativeFetch(AI + '/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', ...XP_ID }, body, signal });
   try {
     res = await webFetch(AI + '/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal });
+    if (!res.ok) res = await viaPhone();   // מקור לא מזוהה → מנסים שוב עם זיהוי Xpressphone
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    res = await nativeFetch(AI + '/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal });
+    res = await viaPhone();
   }
   if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'שגיאה בחיבור לשרת ה-AI'); }
   let full = '';
