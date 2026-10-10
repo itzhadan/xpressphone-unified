@@ -126,7 +126,7 @@ export function openCart() {
         <input class="field" id="c-code" placeholder="קוד קופון" value="${esc(coupon?.code || '')}" autocapitalize="characters">
         <button class="btn ghost" id="c-apply">החל</button>
       </div>
-      ${coupon ? '' : `<button class="coupon-get" data-getcoupon>${icon('chat')}<span>אין לך קופון? <b>קבלו ₪50 הנחה מהבוט בוואטסאפ</b></span></button>`}
+      ${coupon ? '' : `<button class="coupon-get" data-getcoupon>${icon('chat')}<span>אין לך קופון? <b>שלחו "קופון" לבוט בוואטסאפ וקבלו ₪50 הנחה</b></span></button>`}
       <div class="c-msg" id="c-msg">${coupon ? 'קופון ' + esc(coupon.code) + ' פעיל' : sub < CONFIG.minCouponTotal ? 'קופונים פעילים בקנייה מעל ' + money(CONFIG.minCouponTotal) : ''}</div>
       <div class="c-sum">
         <div><span>סכום ביניים</span><span>${money(sub)}</span></div>
@@ -145,7 +145,7 @@ export function openCart() {
   root.addEventListener('click', async (e) => {
     const q = e.target.closest('[data-q]');
     if (q) { cart.qty(q.closest('.c-item').dataset.id, Number(q.dataset.q)); render(); return; }
-    if (e.target.closest('[data-getcoupon]')) { openExternal(wa('קופון')); return; }
+    if (e.target.closest('[data-getcoupon]')) { openExternal(`https://wa.me/${CONFIG.whatsappBot}?text=${encodeURIComponent('קופון')}`); return; }
     const p = e.target.closest('[data-pay]');
     if (p) { checkout(p.dataset.pay); return; }
     if (e.target.closest('#c-apply')) {

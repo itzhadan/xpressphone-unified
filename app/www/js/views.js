@@ -12,7 +12,7 @@ import { el, esc, money, icon, toast, openSheet, push, showTab, tabEl, debounce,
 const WA = (text) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 const TG = () => `https://t.me/${CONFIG.telegramBot}`;
 const WAZE = () => `https://waze.com/ul?q=${encodeURIComponent(CONFIG.address)}&navigate=yes`;
-const BOT = (t = 'שלום') => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
+const BOT = (t = 'שלום') => `https://wa.me/${CONFIG.whatsappBot}?text=${encodeURIComponent(t)}`;
 const wordmark = () => `<img class="wordmark light-only" src="img/wordmark-black.png" alt="Xpressphone INC"><img class="wordmark dark-only" src="img/wordmark-white.png" alt="Xpressphone INC">`;
 
 function rootBar(title, { logo = false, sub = '' } = {}) {
@@ -76,9 +76,9 @@ export function homeScreen() {
     <div class="hero">
       <div class="hero-slides">${g.map((p, i) => `<div class="hero-bg${i === heroIdx % g.length ? ' on' : ''}" style="background-image:url(${p.src})"></div>`).join('')}</div>
       <div class="hero-dots">${g.map((_, i) => `<i class="${i === heroIdx % g.length ? 'on' : ''}"></i>`).join('')}</div>
-      <span class="pill"><i></i> מעבדה ניידת · ${esc(CONFIG.area)}</span>
+      <span class="pill"><i></i> מעבדת תיקונים · ${esc(CONFIG.area)}</span>
       <h1>תיקון מהיר.<br>עבודה נקייה.</h1>
-      <p>מעל 15 שנות ניסיון · מגיעים עד הבית · משלמים רק אחרי שזה עובד</p>
+      <p>מעל 15 שנות ניסיון · ציוד מעבדה מקצועי · משלמים רק אחרי שזה עובד</p>
       <button class="btn white big" data-go="book">${icon('wrench')} הזמנת תיקון</button>
     </div>
     <div class="quick">
@@ -97,6 +97,15 @@ export function homeScreen() {
         <div class="stat"><b>24h</b><span>זמן תגובה</span></div>
         <div class="stat"><b>100%</b><span>תיקון לפני תשלום</span></div>
       </div>
+    </div>
+    <div class="section">
+      <button class="bot-coupon pressable" data-go="coupon">
+        <span class="bc-badge">₪50</span>
+        <span class="bc-txt"><b>קופון ₪50 הנחה מהבוט</b>
+          <small>שולחים לבוט את המילה "קופון" ← מקבלים קוד אישי ← מזינים אותו בעגלה</small>
+          <small class="bc-fine">בקנייה מעל ₪${CONFIG.minCouponTotal} · הבוט: <span dir="ltr" style="white-space:nowrap">${CONFIG.whatsappBotDisplay}</span></small></span>
+        ${icon('chev')}
+      </button>
     </div>
     <div class="section ai-promo pressable" data-go="tab:ai">
       <div class="orb sm"><i></i><i></i><i></i>${icon('spark')}</div>

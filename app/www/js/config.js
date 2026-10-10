@@ -3,13 +3,16 @@
 // ─────────────────────────────────────────────────────────────
 export const CONFIG = {
   business: 'Xpressphone INC',
-  tagline: 'מעבדת תיקון סלולר ניידת',
+  tagline: 'מעבדת תיקונים מקצועית',
   area: 'מודיעין והסביבה',
 
   phone: '0547474646',
   phoneDisplay: '054-747-4646',
   whatsapp: '972547474646',
   telegramBot: 'expresphon_inc_bot',
+  // הבוט החכם בוואטסאפ (מספר נפרד) — אבחון, מחיר, תור וקופונים
+  whatsappBot: '972555722878',
+  whatsappBotDisplay: '055-572-2878',
 
   // כתובת המעבדה (ניווט ב-Waze)
   address: 'חיים ויצמן 1, מודיעין',
