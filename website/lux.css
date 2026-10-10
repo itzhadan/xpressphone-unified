@@ -20,3 +20,18 @@ h1 em,h2 em{-webkit-text-fill-color:#7d8696!important;color:#7d8696!important;ba
 .hero::before,.hero::after{opacity:.6}
 .footer{background:#000!important;border-top:1px solid rgba(255,255,255,.06)!important}
 input[type=text],input[type=search],input:not([type]),select,textarea{background-color:rgba(255,255,255,.05)}
+
+/* ── neutralize leftover page-specific colors ── */
+.card,.formula-card,.info-box,.contact-strip,.cta-box,.delivery-box,.data-transfer-banner,.used-notice,.cert-bar,.amal-card{
+  background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02))!important;
+  border-color:rgba(255,255,255,.1)!important}
+.gadget-hero{background:radial-gradient(70% 120% at 50% 0%,rgba(150,120,255,.10),transparent 70%),#000!important;border-bottom:1px solid rgba(255,255,255,.06)}
+.data-notice{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.12)!important;color:#aab2bf!important}
+.cat-tab.active,.brand-tab.active{background:#fff!important;color:#000!important;border-color:#fff!important}
+.cat-tab:hover,.brand-tab:hover{background:rgba(255,255,255,.07)!important}
+.btn-add,.service-cart,.cart-mini{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;color:#fff!important}
+.badge-pill,.hero-badge,.c-icon,.cert-icon{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important;color:#d5dbe4!important}
+#xp-bottom-nav{background:rgba(0,0,0,.88)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top-color:rgba(255,255,255,.07)!important}
+.hdr .mainnav .nav-a.nav-active{color:#fff!important;border-color:rgba(255,255,255,.35)!important;background:rgba(255,255,255,.06)!important}
+.hdr .mainnav .nav-a:hover{color:#fff!important}
+html body .hdr{background:rgba(0,0,0,.72)!important}
