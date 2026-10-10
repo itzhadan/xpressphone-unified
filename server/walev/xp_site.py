@@ -677,6 +677,7 @@ PROOFREAD_PROMPT = (
     "תקן כתיב, הוסף פיסוק, מירכאות וחלוקה למשפטים ולפסקאות כך שיהיה קל לקרוא. "
     "אל תסכם, אל תקצר, אל תוסיף רעיונות, אל תענה על שאלות ואל תשנה את המשמעות. "
     "שמור על המילים והסדר של הדובר, על מספרים ושמות. מילה שאי אפשר להבין - השאר כמו שהיא. "
+    "אסור להשמיט אף משפט או קטע - כל משפט במקור חייב להופיע גם בתוצאה, גם אם הוא לא ברור. "
     "החזר רק את הטקסט המתוקן."
 )
 
@@ -693,7 +694,7 @@ def groq_proofread(text):
         try:
             r = requests.post("https://api.groq.com/openai/v1/chat/completions",
                               headers={"Authorization": "Bearer " + key},
-                              json={"model": model, "temperature": 0.2,
+                              json={"model": model, "temperature": 0.1,
                                     "messages": [{"role": "system", "content": PROOFREAD_PROMPT},
                                                  {"role": "user", "content": chunk}]},
                               timeout=90)
@@ -702,7 +703,7 @@ def groq_proofread(text):
                 fixed = str(((r.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
             else:
                 print("XP PROOFREAD ERROR:", r.status_code, r.text[:200])
-            ok = fixed and 0.6 * len(chunk) <= len(fixed) <= 1.6 * len(chunk) + 40
+            ok = fixed and 0.88 * len(chunk) <= len(fixed) <= 1.4 * len(chunk) + 40
             out.append(fixed if ok else chunk)
         except Exception as e:
             print("XP PROOFREAD ERROR:", e)
