@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Xpressphone INC · מעבדת תיקון סלולר ניידת</title>
+  <title>Xpressphone INC · מעבדת תיקון סלולר, טאבלטים ומחשבים · מודיעין</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -161,7 +161,150 @@
 }
 </style>
   <link rel="stylesheet" href="cart-shared.css">
-</head>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet"><style>
+:root{--k:#000;--k2:#07080b;--g:rgba(255,255,255,.055);--gb:rgba(255,255,255,.12);--w:#f5f7fa;--m:#8b93a1;--m2:#5d6573;--glow:0,200,255;--vio:150,120,255}
+body{font-family:'Assistant',system-ui,Arial,sans-serif;background:var(--k);color:var(--w);-webkit-font-smoothing:antialiased}
+.hdr{background:rgba(0,0,0,.6)!important;border-bottom-color:rgba(255,255,255,.06)!important}
+.lx{max-width:1180px;margin:0 auto;padding:0 24px}
+.lx-sec{padding:120px 0;position:relative;overflow:hidden}
+html,body{overflow-x:hidden;max-width:100%}
+.lx-h{font-weight:200;letter-spacing:-1.5px;line-height:1.04}
+.lx-h .dim{color:#7d8696}
+.lx-h2{font-weight:200;font-size:clamp(34px,4.6vw,58px);letter-spacing:-1px;line-height:1.08;margin-bottom:18px}
+.lx-p{font-size:19px;font-weight:300;color:var(--m);line-height:1.7;max-width:46ch}
+.lx-center{text-align:center}.lx-center .lx-p{margin-left:auto;margin-right:auto}
+.lx-btns{display:flex;flex-wrap:wrap;gap:12px}
+.lx-center .lx-btns{justify-content:center}
+.lx-b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:999px;font:600 16.5px 'Assistant',sans-serif;cursor:pointer;border:0;transition:background .2s,transform .2s}
+.lx-b:hover{transform:translateY(-1px)}
+.lx-b:focus-visible,.store-btn:focus-visible,.lx-q:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lx-white{background:#fff;color:#000}
+.lx-glass{background:var(--g);color:var(--w);border:1px solid var(--gb);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.lx-glass:hover{background:rgba(255,255,255,.09)}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid var(--gb);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:28px}
+
+/* store buttons → glass */
+.lx-stores{display:flex;gap:12px;flex-wrap:wrap}
+.lx-stores .store-btn{background:var(--g);color:var(--w);border:1px solid var(--gb);box-shadow:none;border-radius:18px;min-width:200px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.lx-stores .store-btn small{opacity:.55}
+.lx-stores .store-btn:hover{background:rgba(255,255,255,.1);box-shadow:none}
+.lx-center .lx-stores{justify-content:center}
+
+/* HERO F — dark lab photo */
+.hF{position:relative;min-height:calc(100vh - 64px);display:flex;align-items:flex-end;overflow:hidden;padding:0 0 90px}
+.hF-bg{position:absolute;inset:0}
+.hF-bg img{width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:grayscale(.5) brightness(.3) contrast(1.1) blur(1px)}
+.hF-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.2) 35%,#000 96%),radial-gradient(60% 50% at 70% 60%,rgba(var(--glow),.16),transparent 70%)}
+.hF .lx{position:relative;z-index:1;width:100%}
+.hF h1{font-size:clamp(44px,7.4vw,104px);margin-bottom:26px}
+.hF .lx-p{color:#aab2bf;margin-bottom:36px}
+
+/* HERO G — glowing device */
+.hG{padding:90px 0 0;overflow:hidden;text-align:center}
+.hG h1{font-size:clamp(42px,7vw,96px);margin-bottom:22px}
+.hG .lx-p{margin:0 auto 34px}
+.hG-dev{position:relative;height:520px;margin-top:70px}
+.hG-dev::before{content:'';position:absolute;left:50%;top:40px;width:760px;height:760px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(var(--glow),.32),rgba(var(--vio),.14) 55%,transparent 75%);filter:blur(20px)}
+.hG-dev .phone,.lx-phone{position:absolute;width:270px;aspect-ratio:390/844;border-radius:42px;padding:9px;background:#0a0a0a;border:1px solid rgba(255,255,255,.16);box-shadow:0 50px 120px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.04)}
+.hG-dev .phone img,.lx-phone img{width:100%;height:100%;object-fit:cover;border-radius:33px;display:block}
+.hG-dev .phone{left:50%;top:0;transform:translateX(-50%)}
+
+/* trust row */
+.lx-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:56px}
+.lx-trust .glass{padding:22px 24px;border-radius:22px}
+.lx-trust b{display:block;font-weight:300;font-size:30px;letter-spacing:-.5px;margin-bottom:4px}
+.lx-trust span{color:var(--m);font-size:15px}
+
+/* APP */
+.lx-app{overflow:hidden}
+.lx-app-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.lx-app-vis{position:relative;height:600px}
+.lx-app-vis::before{content:'';position:absolute;inset:-10% -10%;background:radial-gradient(closest-side,rgba(var(--glow),.26),rgba(var(--vio),.10) 60%,transparent 78%);filter:blur(24px)}
+.lx-app-vis .lx-phone.a{left:8%;top:30px;z-index:2}
+.lx-app-vis .lx-phone.b{left:46%;top:0;opacity:.75;transform:scale(.92)}
+.lx-feat{list-style:none;padding:0;margin:30px 0 36px;display:grid;gap:0;border-top:1px solid rgba(255,255,255,.08)}
+.lx-feat li{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:17px;font-weight:300}
+.lx-feat li span{color:var(--m)}
+.lx-note{margin-top:14px;font-size:13.5px;color:var(--m2)}
+
+/* AI */
+.lx-ai::before{content:'';position:absolute;left:50%;top:48%;width:900px;height:600px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(var(--vio),.18),transparent 75%);filter:blur(30px);pointer-events:none}
+.lx-chat{position:relative;max-width:720px;margin:54px auto 0;padding:26px;text-align:right}
+.lx-chat-hd{display:flex;align-items:center;gap:12px;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.lx-av{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(var(--vio),.9),rgba(var(--glow),.9));font-size:19px}
+.lx-chat-hd b{display:block;font-weight:600;font-size:15.5px}.lx-chat-hd small{color:#7ee2a8;font-size:12.5px}
+.lx-m{width:fit-content;max-width:82%;padding:13px 16px;border-radius:20px;font-size:16px;font-weight:300;line-height:1.6;margin-bottom:12px}
+.lx-m.me{margin-right:auto;background:rgba(255,255,255,.08);border-bottom-left-radius:6px}
+.lx-m.bot{margin-left:auto;background:rgba(var(--vio),.12);border:1px solid rgba(var(--vio),.25);border-bottom-right-radius:6px}
+.lx-m.me img{display:block;width:160px;height:116px;object-fit:cover;border-radius:14px;margin-bottom:8px}
+.lx-qs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.lx-q{padding:9px 15px;border-radius:999px;border:1px solid var(--gb);background:transparent;color:var(--w);font:400 14.5px 'Assistant',sans-serif;cursor:pointer}
+.lx-q:hover{background:var(--g)}
+.lx-bar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 18px;border-radius:999px;border:1px solid var(--gb);background:rgba(0,0,0,.5);color:var(--m);font:300 16px 'Assistant',sans-serif;cursor:text}
+.lx-bar b{background:#fff;color:#000;border-radius:999px;padding:10px 20px;font-weight:600}
+
+/* SERVICES */
+.lx-svc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px}
+.lx-card{position:relative;display:block;overflow:hidden;border-radius:28px;aspect-ratio:3/4;border:1px solid var(--gb)}
+.lx-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.3) brightness(.55);transition:transform .6s,filter .4s}
+.lx-card:hover img{transform:scale(1.04);filter:grayscale(0) brightness(.65)}
+.lx-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.92))}
+.lx-card div{position:absolute;z-index:1;right:24px;left:24px;bottom:24px}
+.lx-card h3{font-weight:300;font-size:28px;letter-spacing:-.5px;margin-bottom:8px}
+.lx-card p{color:#b3bac6;font-size:15.5px;font-weight:300;line-height:1.6}
+
+/* HOW */
+.lx-how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px}
+.lx-how .glass{padding:30px 26px}
+.lx-how i{font-style:normal;display:block;font-weight:200;font-size:56px;line-height:1;color:rgba(255,255,255,.35);margin-bottom:22px}
+.lx-how h3{font-weight:600;font-size:20px;margin-bottom:8px}
+.lx-how p{color:var(--m);font-size:16px;font-weight:300;line-height:1.65}
+
+/* STORIES */
+.lx-st{margin-top:44px;border-top:1px solid rgba(255,255,255,.08)}
+.lx-st a{display:grid;grid-template-columns:150px 1fr auto;gap:30px;align-items:baseline;padding:28px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.lx-st small{color:var(--m2);font-size:14px}
+.lx-st h3{font-weight:300;font-size:23px;letter-spacing:-.3px;line-height:1.35}
+.lx-st em{font-style:normal;color:var(--m);font-size:15px;white-space:nowrap}
+.lx-st a:hover h3{color:#fff;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.lx-more{display:inline-block;margin-top:30px;color:var(--w);font-weight:600;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:3px}
+
+/* CONTACT */
+.lx-end{padding:150px 0 130px;overflow:hidden}
+.lx-end::before{content:'';position:absolute;left:50%;bottom:-300px;width:1100px;height:600px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(var(--glow),.2),transparent 75%);filter:blur(20px)}
+.lx-end h2{font-size:clamp(40px,6vw,80px)}
+.footer{background:#000!important;border-top:1px solid rgba(255,255,255,.06)!important}
+
+/* floating AI → glass pill */
+#xp-ai-launcher{right:auto!important;left:22px!important;bottom:22px!important;width:auto!important;height:52px!important;border-radius:999px!important;padding:0 20px 0 14px!important;font-size:20px!important;display:flex!important;align-items:center;gap:8px;background:rgba(20,20,26,.7)!important;border:1px solid rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(150,120,255,.25)!important}
+#xp-ai-launcher::after{content:'שאלו את העוזר';font:600 15px 'Assistant',sans-serif;color:#fff}
+#xp-ai-widget{right:auto!important;left:22px!important}
+
+@media(max-width:900px){
+ .lx-sec{padding:84px 0}
+ .lx-app-grid{grid-template-columns:1fr;gap:20px}
+ .lx-app-vis{height:440px;order:-1}.lx-app-vis .lx-phone{width:200px;border-radius:32px}.lx-app-vis .lx-phone img{border-radius:25px}
+ .lx-app-vis .lx-phone.a{left:12%}.lx-app-vis .lx-phone.b{left:44%}
+ .lx-svc{grid-template-columns:1fr}.lx-card{aspect-ratio:16/11}
+ .lx-how,.lx-trust{grid-template-columns:1fr}
+ .lx-st a{grid-template-columns:1fr;gap:6px}.lx-st em{display:none}
+ .hG-dev{height:420px}.hG-dev .phone{width:220px;border-radius:36px}
+}
+@media(max-width:700px){
+ .hF{min-height:88vh;padding-bottom:56px}
+ .lx-btns .lx-b{flex:1 1 100%}
+ .lx-stores .store-btn{flex:1;min-width:0}
+ #xp-ai-launcher{left:12px!important;bottom:84px!important;width:52px!important;padding:0!important;justify-content:center}
+ #xp-ai-launcher::after{display:none}
+ #xp-ai-widget{left:8px!important;right:8px!important}
+ .lx-trust{grid-template-columns:repeat(3,1fr);gap:8px}.lx-trust .glass{padding:14px 12px}.lx-trust b{font-size:21px}.lx-trust span{font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>
+function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.getElementById('xp-ai-launcher');
+ if(w&&!w.classList.contains('open')&&l)l.click();var i=document.getElementById('xp-input');
+ if(i&&q){i.value=q;i.dispatchEvent(new Event('input'));}setTimeout(function(){i&&i.focus()},150);}
+</script></head>
 <body>
 <header class="hdr">
   <div class="hdr-in">
@@ -186,121 +329,38 @@
 
 
 
-<section class="hero">
-  <div class="hero-in">
-    <div class="badge-pill">⚡ מעבדה ניידת · מודיעין והסביבה</div>
-    <h1 class="h1">תיקון מהיר.<br><em>עבודה נקייה.</em><br>שירות עד הבית.</h1>
-    <p class="sub">מעל 15 שנות ניסיון בתיקון סלולר, מחשבים וטאבלטים.<br>פתרונות אמיתיים מהשטח — בלי חירטוטים.</p>
-    <div class="actions">
-      <a class="btn b-prime" href="tel:0547474646">📞 חייגו עכשיו</a>
-      <a class="btn b-wa" href="https://wa.me/972547474646" target="_blank">💬 WhatsApp</a>
-      
-      
-      <a class="btn b-tg" href="https://t.me/expresphon_inc_bot" target="_blank">✈️ Telegram</a>
-    </div>
-    <div class="stats">
-      <div><div class="s-num">15+</div><div class="s-lbl">שנות ניסיון</div></div>
-      <div><div class="s-num">24h</div><div class="s-lbl">זמן תגובה ממוצע</div></div>
-      <div><div class="s-num">100%</div><div class="s-lbl">תיקון לפני תשלום</div></div>
-      <div><div class="s-num">3M</div><div class="s-lbl">אחריות על כל תיקון</div></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="sec-in">
-    <div class="eyebrow">מה אנחנו עושים</div>
-    <h2 class="sec-title">שלושה תחומים,<br>ניסיון אמיתי.</h2>
-    <p class="sec-desc">כל שירות נוצר מתוך עשרות אלפי שעות עבודה בשטח — לא מקורסים ולא ספרים.</p>
-    <div class="svc-grid">
-      <a href="fix.html" class="svc-card">
-        <div class="svc-icon">📱</div>
-        <h3>Fix — תיקונים</h3>
-        <p>סלולר, מחשבים וטאבלטים. כל תיקון מתחיל באבחון מדויק — בלי ניחושים ובלי קיצורי דרך.</p>
-        <span class="svc-link">לדף התיקונים ←</span>
-      </a>
-      <a href="school.html" class="svc-card">
-        <div class="svc-icon">🎓</div>
-        <h3>School — הכשרה</h3>
-        <p>לימודי תיקון סלולר ואלקטרוניקה מהשטח. ידע אמיתי, תרגול על תקלות אמיתיות.</p>
-        <span class="svc-link">לדף ה-School ←</span>
-      </a>
-      <a href="stories.html" class="svc-card">
-        <div class="svc-icon">📡</div>
-        <h3>מאגר טכנולוגי</h3>
-        <p>סיפורים, תקלות ופתרונות מהמעבדה. ידע שנצבר בשטח — לא מתיאוריה.</p>
-        <span class="svc-link">לקריאה ←</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="sec sec-bg">
-  <div class="sec-in">
-    <div class="eyebrow">מאגר טכנולוגי</div>
-    <h2 class="sec-title">סיפורים מהמעבדה</h2>
-    <p class="sec-desc">כל מקרה הוא שיעור. הנה כמה מהסיפורים שלימדו אותנו הכי הרבה.</p>
-    <div class="story-grid">
-      <a href="2025-11-01-cable.html" class="story-card">
-        <div class="tags"><span class="tag">חשמל</span><span class="tag">אבחון</span></div>
-        <div class="s-date">01/11/2025</div>
-        <h3>נשיפת הכבל השרוף — כשמים שורפים מתכת</h3>
-        <p>כבל טעינה פשוט, קצת מים, והרבה נזק. איך מאבחנים נכון ולא הופכים תקלה קטנה לשריפה.</p>
-        <span class="s-read">קרא עוד →</span>
-      </a>
-      <a href="2025-12-26-apple-samsung-biometric-pnp.html" class="story-card">
-        <div class="tags"><span class="tag">אבטחה</span><span class="tag">ביומטריה</span></div>
-        <div class="s-date">26/12/2025</div>
-        <h3>DNA, טביעת אצבע — ומה הקשר ל‑P מול NP</h3>
-        <p>ביומטריה נראית קסם, אבל מאחוריה מתמטיקה: למה קל לבדוק ולמה קשה לזייף.</p>
-        <span class="s-read">קרא עוד →</span>
-      </a>
-      <a href="2025-12-26-cloud-forms-system.html" class="story-card">
-        <div class="tags"><span class="tag">אוטומציה</span><span class="tag">ענן</span></div>
-        <div class="s-date">26/12/2025</div>
-        <h3>הקמת מערכת מלאה בענן שעובדת מכל מקום</h3>
-        <p>ממלאים באייפון → יוצא PDF מסודר, נשמר בענן, זמין מכל מקום.</p>
-        <span class="s-read">קרא עוד →</span>
-      </a>
-      <a href="iphone-recovery-lab-notes.html" class="story-card">
-        <div class="tags"><span class="tag">שחזור</span><span class="tag">iPhone</span></div>
-        <div class="s-date">מעבדה</div>
-        <h3>אנשים פשוטים, טכנולוגיה מורכבת — פריצת דרך בשחזור iPhone</h3>
-        <p>כשכלי שחזור מחזיר אלפי "סרטונים" של 3 שניות — לפעמים הטריק הוא לתת למכשיר לעשות את הקסם.</p>
-        <span class="s-read">קרא עוד →</span>
-      </a>
-    </div>
-    <div style="text-align:center;margin-top:32px">
-      <a href="stories.html" class="btn b-ghost">לכל הסיפורים ←</a>
-    </div>
-  </div>
-</section>
-
-<section class="sec app-dl" id="app-download">
-  <div class="sec-in app-dl-in">
-    <div class="app-dl-text">
-      <div class="eyebrow">חדש · האפליקציה שלנו</div>
-      <h2 class="sec-title">כל Xpressphone<br><em>בכיס שלכם.</em></h2>
-      <p class="sec-desc">מחירון מלא, הזמנת תיקון בלחיצה, חנות מכשירים ויד 2, ועוזר AI שמבין תקלות מתמונה וקול — באפליקציה אחת.</p>
-      <ul class="app-dl-feats">
-        <li><span>⚡</span>הזמנת תיקון תוך 30 שניות</li>
-        <li><span>🤖</span>עוזר AI — מצלמים תקלה ומקבלים הסבר</li>
-        <li><span>💰</span>מחירון של 280+ דגמים וחיפוש חכם</li>
-        <li><span>🛒</span>חנות, יד 2 וקופונים מהבוט</li>
-      </ul>
-      <div class="app-dl-btns">
-        <a class="store-btn" id="dl-android" href="downloads/Xpressphone.apk" download>
+<section class="hF"><div class="hF-bg"><img src="photo-03.jpeg" alt=""></div><div class="lx">
+ <h1 class="lx-h">מעבדת תיקונים.<br><span class="dim">בלי קיצורי דרך.</span></h1>
+ <p class="lx-p">סלולר, טאבלטים ומחשבים — מסכים, סוללות, נזקי מים ותיקוני לוח, עם ציוד שרוב המעבדות לא מחזיקות.</p>
+ <div class="lx-btns"><a class="lx-b lx-white" href="https://wa.me/972547474646" target="_blank" rel="noopener">תיאום תיקון בוואטסאפ</a><a class="lx-b lx-glass" href="tel:0547474646">054-747-4646</a></div>
+ <div class="lx-trust">
+ <div class="glass"><b>15+ שנים</b><span>של תיקונים במעבדה</span></div>
+ <div class="glass"><b>3 חודשים</b><span>אחריות על כל תיקון</span></div>
+ <div class="glass"><b>0 ₪</b><span>עד שהמכשיר עובד</span></div>
+</div>
+</div></section><section class="lx-sec lx-app" id="app-download"><div class="lx">
+ <div class="lx-app-grid">
+  <div>
+   <h2 class="lx-h2">כל המעבדה,<br><span style="color:var(--m2)">בכיס שלכם.</span></h2>
+   <p class="lx-p">בודקים מחיר, מזמינים תיקון ושואלים את העוזר החכם — מכל מקום, בכל שעה.</p>
+   <ul class="lx-feat">
+    <li>הזמנת תיקון<span>חצי דקה</span></li>
+    <li>מחירון מלא<span>280+ דגמים</span></li>
+    <li>עוזר AI<span>מתמונה או הקלטה</span></li>
+    <li>חנות ויד 2<span>עם קופונים</span></li>
+   </ul>
+   <div class="app-dl-btns lx-stores"><a class="store-btn" id="dl-android" href="downloads/Xpressphone.apk" download>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.4 11.4 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
           <span><small>Galaxy ועוד</small>לאנדרואיד</span>
-        </a>
-        <a class="store-btn" id="dl-ios" href="#" role="button">
+        </a><a class="store-btn" id="dl-ios" href="#" role="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76a4.24 4.24 0 0 0-3.58 2.18c-1.53 2.65-.39 6.57 1.1 8.72.73 1.05 1.6 2.23 2.73 2.19 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13a9.4 9.4 0 0 0 1.2-2.47 3.84 3.84 0 0 1-2.3-3.47zM14.2 6.13a3.86 3.86 0 0 0 .89-2.76 3.93 3.93 0 0 0-2.54 1.31 3.66 3.66 0 0 0-.92 2.67 3.25 3.25 0 0 0 2.57-1.22z"/></svg>
           <span><small>בקרוב</small>לאייפון</span>
-        </a>
-      </div>
-      <p class="app-dl-note" id="dl-note">אנדרואיד: אחרי ההורדה פותחים את הקובץ ומאשרים <b>התקנה ממקור לא ידוע</b>. אייפון — בקרוב ב-App Store.</p>
-    </div>
-    <div class="ios-soon" id="ios-soon" hidden>
+        </a></div>
+   <p class="lx-note" id="dl-note">אנדרואיד: פותחים את הקובץ ומאשרים התקנה. אייפון — בקרוב ב-App Store.</p>
+  </div>
+  <div class="lx-app-vis" aria-hidden="true"><div class="lx-phone a"><img src="app-shot-light.jpg" alt="" loading="lazy"></div><div class="lx-phone b"><img src="app-shot-ai.jpg" alt="" loading="lazy"></div></div>
+ </div>
+</div><div class="ios-soon" id="ios-soon" hidden>
       <div class="ios-soon-card" role="dialog" aria-modal="true" aria-labelledby="ios-soon-title">
         <button class="ios-soon-x" type="button" aria-label="סגור">✕</button>
         <div class="ios-soon-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76a4.24 4.24 0 0 0-3.58 2.18c-1.53 2.65-.39 6.57 1.1 8.72.73 1.05 1.6 2.23 2.73 2.19 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13a9.4 9.4 0 0 0 1.2-2.47 3.84 3.84 0 0 1-2.3-3.47zM14.2 6.13a3.86 3.86 0 0 0 .89-2.76 3.93 3.93 0 0 0-2.54 1.31 3.66 3.66 0 0 0-.92 2.67 3.25 3.25 0 0 0 2.57-1.22z"/></svg></div>
@@ -310,14 +370,35 @@
         <a class="store-btn ios-soon-wa" href="https://wa.me/972547474646?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A2%D7%93%D7%9B%D7%95%D7%9F%20%D7%9B%D7%A9%D7%94%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%94%20%D7%9C%D7%90%D7%99%D7%99%D7%A4%D7%95%D7%9F%20%D7%99%D7%95%D7%A6%D7%90%D7%AA%20%F0%9F%93%B1" target="_blank" rel="noopener">💬 עדכנו אותי בוואטסאפ</a>
         <button class="ios-soon-close" type="button">אחר כך</button>
       </div>
-    </div>
-    <div class="app-dl-phones" aria-hidden="true">
-      <div class="phone back"><img src="app-shot-ai.jpg" alt="" loading="lazy"></div>
-      <div class="phone front"><img src="app-shot-light.jpg" alt="" loading="lazy"></div>
-      <div class="app-dl-glow"></div>
-    </div>
-  </div>
-</section>
+    </div></section><section class="lx-sec lx-ai lx-center" id="ai"><div class="lx">
+ <h2 class="lx-h2">שאלו את העוזר.<br><span style="color:var(--m2)">עוד לפני שמגיעים.</span></h2>
+ <p class="lx-p">מתארים, מצלמים או מקליטים את התקלה — ומקבלים אבחון ראשוני וכיוון למחיר. בעברית, בכל שעה.</p>
+ <div class="lx-chat glass">
+  <div class="lx-chat-hd"><span class="lx-av">🤖</span><span><b>העוזר של Xpressphone</b><small>● זמין עכשיו</small></span></div>
+  <div class="lx-m me"><img src="photo-09.jpeg" alt="">האייפון נפל, המסך נסדק אבל עדיין עובד. מה עושים?</div>
+  <div class="lx-m bot">לפי התמונה נסדקה הזכוכית, והתצוגה עצמה נראית תקינה. כדאי להחליף מסך לפני שהסדק מתפשט — המחיר לדגם שלכם במחירון, ואפשר לקבוע תור למעבדה כבר היום.</div>
+  <div class="lx-qs"><button class="lx-q" onclick="xpOpenAI(this.textContent)">המסך לא נדלק אחרי נפילה</button><button class="lx-q" onclick="xpOpenAI(this.textContent)">כמה עולה סוללה לאייפון 13?</button><button class="lx-q" onclick="xpOpenAI(this.textContent)">הטלפון נפל למים</button></div>
+  <button class="lx-bar" onclick="xpOpenAI()"><span>כתבו את השאלה שלכם…</span><b>שאלו</b></button>
+ </div>
+</div></section><section class="lx-sec" style="padding-top:40px"><div class="lx">
+ <h2 class="lx-h2">מה עושים במעבדה</h2>
+ <div class="lx-svc">
+  <a class="lx-card" href="fix.html"><img src="photo-10.jpeg" alt=""><div><h3>תיקונים</h3><p>מסכים, סוללות, שקעים, נזקי מים ותיקוני לוח — לסלולר, טאבלט ומחשב.</p></div></a>
+  <a class="lx-card" href="school.html"><img src="photo-26.jpg" alt=""><div><h3>School</h3><p>לימודי תיקון סלולר ואלקטרוניקה, על תקלות אמיתיות מהמעבדה.</p></div></a>
+  <a class="lx-card" href="stories.html"><img src="photo-04.jpeg" alt=""><div><h3>מאגר טכנולוגי</h3><p>מקרים, אבחונים ופתרונות — כתובים כך שכל אחד יבין.</p></div></a>
+ </div>
+</div></section><section class="lx-sec" style="padding-top:0"><div class="lx">
+ <h2 class="lx-h2">איך זה עובד</h2>
+ <div class="lx-how">
+  <div class="glass"><i>1</i><h3>שולחים הודעה</h3><p>בוואטסאפ, בטלפון או באפליקציה. מספרים מה קרה ומקבלים הערכת מחיר.</p></div>
+  <div class="glass"><i>2</i><h3>אבחון ותיקון במעבדה</h3><p>מביאים את המכשיר או מתאמים איסוף. התיקון נעשה בציוד מקצועי.</p></div>
+  <div class="glass"><i>3</i><h3>משלמים אחרי שעובד</h3><p>בודקים יחד שהכול תקין, ורק אז משלמים. אחריות 3 חודשים.</p></div>
+ </div>
+</div></section><section class="lx-sec" style="padding-top:0"><div class="lx"><h2 class="lx-h2">סיפורים מהמעבדה</h2><div class="lx-st"><a href="2025-11-01-cable.html"><small>01/11/2025</small><h3>נשיפת הכבל השרוף — כשמים שורפים מתכת</h3><em>לקריאה</em></a><a href="2025-12-26-apple-samsung-biometric-pnp.html"><small>26/12/2025</small><h3>DNA, טביעת אצבע — ומה הקשר ל‑P מול NP</h3><em>לקריאה</em></a><a href="2025-12-26-cloud-forms-system.html"><small>26/12/2025</small><h3>הקמת מערכת מלאה בענן שעובדת מכל מקום</h3><em>לקריאה</em></a><a href="iphone-recovery-lab-notes.html"><small>מעבדה</small><h3>אנשים פשוטים, טכנולוגיה מורכבת — פריצת דרך בשחזור iPhone</h3><em>לקריאה</em></a></div><a class="lx-more" href="stories.html">לכל הסיפורים</a></div></section><section class="lx-sec lx-end lx-center"><div class="lx">
+ <h2 class="lx-h lx-h2">מכשיר מחכה לתיקון?</h2>
+ <p class="lx-p" style="margin-bottom:34px">עונים בדרך כלל תוך כמה שעות.</p>
+ <div class="lx-btns"><a class="lx-b lx-white" href="https://wa.me/972547474646" target="_blank" rel="noopener">וואטסאפ</a><a class="lx-b lx-glass" href="tel:0547474646">התקשרו</a><a class="lx-b lx-glass" href="https://t.me/expresphon_inc_bot" target="_blank" rel="noopener">טלגרם</a></div>
+</div></section>
 <style>
   .app-dl{position:relative;overflow:hidden}
   .app-dl-in{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
@@ -379,20 +460,6 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSoon(); });
   })();
 </script>
-
-<div class="cta-strip">
-  <div class="cta-in">
-    <div class="cta-text">
-      <h2>רוצים לתאם תיקון?</h2>
-      <p>מחכים לכם — בדרך כלל עונים תוך שעות ספורות.</p>
-    </div>
-    <div class="cta-btns">
-      <a class="btn b-prime" href="tel:0547474646">📞 054-747-4646</a>
-      <a class="btn b-wa" href="https://wa.me/972547474646" target="_blank">💬 WhatsApp</a>
-      <a class="btn b-tg" href="https://t.me/expresphon_inc_bot" target="_blank">✈️ Telegram</a>
-    </div>
-  </div>
-</div>
 
 
 <footer class="footer">
