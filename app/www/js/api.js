@@ -72,7 +72,7 @@ export async function checkStatus() {
 
 export async function login(username, pin, register = false) {
   const r = await nativeFetch(A + (register ? '/api/ai/site-register' : '/api/ai/site-login'), {
-    method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', ...XP_ID },
     body: JSON.stringify({ username, pin }),
   });
   const d = await r.json().catch(() => ({}));
@@ -133,7 +133,7 @@ export async function chat(payload, { signal, onDelta }) {
 
 // ── קול / וידאו / PDF ──
 async function form(url, fd, opts = {}) {
-  const r = await nativeFetch(url, { method: 'POST', body: fd, ...opts });
+  const r = await nativeFetch(url, { method: 'POST', body: fd, ...opts, headers: { ...XP_ID, ...(opts.headers || {}) } });
   const d = await r.json().catch(() => ({}));
   if (r.status === 413) throw new Error('הקובץ גדול מדי');
   if (!r.ok || d.ok === false) throw new Error(d.error || 'הפעולה לא הצליחה');
@@ -159,7 +159,7 @@ export async function transcribe(blob, filename, seconds, { onStatus, isCancelle
     if (isCancelled && isCancelled()) return null;
     let info;
     try {
-      const r = await nativeFetch(AI + '/api/voice/jobs/' + started.job_id, { cache: 'no-store' });
+      const r = await nativeFetch(AI + '/api/voice/jobs/' + started.job_id, { cache: 'no-store', headers: { ...XP_ID } });
       info = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(info.error || 'שגיאה בבדיקת התמלול');
       misses = 0;
@@ -190,7 +190,7 @@ export async function speak(text, lang) {
 }
 export async function pdfPlan(file, instruction) {
   const fd = new FormData(); fd.append('file', file); fd.append('consent', 'yes'); fd.append('instruction', instruction);
-  const r = await nativeFetch(AI + '/api/pdf/plan', { method: 'POST', body: fd });
+  const r = await nativeFetch(AI + '/api/pdf/plan', { method: 'POST', body: fd, headers: { ...XP_ID } });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || 'לא ניתן לעבד את הקובץ כרגע');
   if (!Array.isArray(d.edits) || !d.edits.length) throw new Error('לא התקבלו החלפות לאישור');
@@ -200,7 +200,7 @@ export async function pdfApply(file, edits) {
   const fd = new FormData(); fd.append('file', file); fd.append('consent', 'yes'); fd.append('confirmed', 'yes'); fd.append('edits', JSON.stringify(edits));
   let r;
   try { r = await webFetch(AI + '/api/pdf/apply', { method: 'POST', body: fd }); }
-  catch (e) { r = await nativeFetch(AI + '/api/pdf/apply', { method: 'POST', body: fd }); }
+  catch (e) { r = await nativeFetch(AI + '/api/pdf/apply', { method: 'POST', body: fd, headers: { ...XP_ID } }); }
   if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'לא ניתן לעבד את הקובץ כרגע'); }
   return r.blob();
 }
