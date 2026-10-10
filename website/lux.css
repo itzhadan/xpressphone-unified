@@ -35,3 +35,10 @@ input[type=text],input[type=search],input:not([type]),select,textarea{background
 .hdr .mainnav .nav-a.nav-active{color:#fff!important;border-color:rgba(255,255,255,.35)!important;background:rgba(255,255,255,.06)!important}
 .hdr .mainnav .nav-a:hover{color:#fff!important}
 html body .hdr{background:rgba(0,0,0,.72)!important}
+
+/* nav tabs — active tab glows like the "שאלו את העוזר" button */
+.hdr .mainnav .nav-a{border-radius:999px;transition:background .2s,box-shadow .25s,color .2s,border-color .2s}
+.hdr .mainnav .nav-a.nav-active{color:#fff!important;background:rgba(20,20,26,.75)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 0 18px rgba(150,120,255,.55),0 0 2px rgba(150,120,255,.9),inset 0 0 10px rgba(150,120,255,.18)!important}
+.hdr .mainnav .nav-a:hover{color:#fff!important;background:rgba(255,255,255,.05)!important;box-shadow:0 0 12px rgba(150,120,255,.3)}
+.hdr .mainnav .nav-a:active{box-shadow:0 0 24px rgba(150,120,255,.75)!important}
+.hdr .mainnav{padding:14px 10px;margin:-14px 0}
