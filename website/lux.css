@@ -36,9 +36,19 @@ input[type=text],input[type=search],input:not([type]),select,textarea{background
 .hdr .mainnav .nav-a:hover{color:#fff!important}
 html body .hdr{background:rgba(0,0,0,.72)!important}
 
-/* nav tabs — active tab glows like the "שאלו את העוזר" button */
-.hdr .mainnav .nav-a{border-radius:999px;transition:background .2s,box-shadow .25s,color .2s,border-color .2s}
-.hdr .mainnav .nav-a.nav-active{color:#fff!important;background:rgba(20,20,26,.75)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 0 18px rgba(150,120,255,.55),0 0 2px rgba(150,120,255,.9),inset 0 0 10px rgba(150,120,255,.18)!important}
-.hdr .mainnav .nav-a:hover{color:#fff!important;background:rgba(255,255,255,.05)!important;box-shadow:0 0 12px rgba(150,120,255,.3)}
-.hdr .mainnav .nav-a:active{box-shadow:0 0 24px rgba(150,120,255,.75)!important}
-.hdr .mainnav{padding:14px 10px;margin:-14px 0}
+/* nav tabs — each tab has its own glow color; the active one glows like the AI button */
+.hdr .mainnav{padding:16px 12px;margin:-16px 0}
+.hdr .mainnav .nav-a{--gc:0,212,255;border-radius:999px;border:1px solid transparent;transition:background .2s,box-shadow .25s,color .2s,border-color .2s}
+.hdr .mainnav .nav-a[href^="index"]{--gc:0,212,255}
+.hdr .mainnav .nav-a[href^="fix"]{--gc:255,98,77}
+.hdr .mainnav .nav-a[href^="school"]{--gc:167,139,250}
+.hdr .mainnav .nav-a[href^="stories"]{--gc:45,212,191}
+.hdr .mainnav .nav-a[href^="prices"]{--gc:251,191,36}
+.hdr .mainnav .nav-a[href^="shop"]{--gc:244,114,182}
+.hdr .mainnav .nav-a[href^="gadgets"]{--gc:192,132,252}
+.hdr .mainnav .nav-a[href^="bot"]{--gc:52,211,153}
+.hdr .mainnav .nav-a[href^="about"]{--gc:96,165,250}
+.hdr .mainnav .nav-a.nav-active{color:#fff!important;background:rgba(var(--gc),.14)!important;border:1px solid rgba(var(--gc),.75)!important;
+  box-shadow:0 0 10px rgba(var(--gc),.85),0 0 26px rgba(var(--gc),.55),0 0 48px rgba(var(--gc),.3),inset 0 0 12px rgba(var(--gc),.25)!important}
+.hdr .mainnav .nav-a:hover{color:#fff!important;background:rgba(var(--gc),.08)!important;border-color:rgba(var(--gc),.4)!important;box-shadow:0 0 16px rgba(var(--gc),.45)!important}
+.hdr .mainnav .nav-a:active{box-shadow:0 0 14px rgba(var(--gc),1),0 0 40px rgba(var(--gc),.6)!important}
