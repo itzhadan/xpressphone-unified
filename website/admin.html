@@ -773,8 +773,8 @@ function showAboutStatus(message, type) {
   el.className = `about-status${message ? ' show ' + type : ''}`;
 }
 
-// ===== AI switch for expresphone.com (server: arnonidan.pythonanywhere.com) =====
-const AI_API = 'https://arnonidan.pythonanywhere.com';
+// ===== AI switch for expresphone.com (server: walev.pythonanywhere.com) =====
+const AI_API = 'https://walev.pythonanywhere.com';
 let aiToken = '', aiOn = true;
 try { aiToken = localStorage.getItem('xp_site_token') || ''; } catch (e) {}
 function aiSaveToken(t) {

@@ -44,7 +44,7 @@ export const CONFIG = {
 
   // העוזר החכם (AI) — אותם שרתים כמו באתר
   aiUrl: 'https://ai.expresphone.com',
-  accountUrl: 'https://arnonidan.pythonanywhere.com',
+  accountUrl: 'https://walev.pythonanywhere.com',
   aiModels: [
     { id: 'auto', name: 'אוטומטי', sub: 'DeepSeek · הבחירה המומלצת', e: '✨' },
     { id: 'deepseek', name: 'DeepSeek V4.1 Flash', sub: 'ענן · מהיר', e: '⚡' },

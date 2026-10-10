@@ -671,7 +671,7 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
   const launcher=byId('xp-ai-launcher'),widget=byId('xp-ai-widget'),closeBtn=byId('xp-close'),chat=byId('xp-chat'),input=byId('xp-input'),send=byId('xp-send'),stop=byId('xp-stop'),clear=byId('xp-clear'),model=byId('xp-model'),status=byId('xp-status');
   const attach=byId('xp-attach'),record=byId('xp-record'),fileInput=byId('xp-image-file'),audioFile=byId('xp-audio-file'),attachment=byId('xp-attachment'),preview=byId('xp-image-preview'),removeImage=byId('xp-remove-image');
   let controller=null,busy=false,pendingImage=null,runId=0,pickId=0,preparing=false,recorder=null,recordStream=null,recordChunks=[],recordTimer=null;
-  const HISTORY_BASE='https://arnonidan.pythonanywhere.com';
+  const HISTORY_BASE='https://walev.pythonanywhere.com';
   function getVisitorId(){
     const fresh=()=>{
       if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
