@@ -173,7 +173,27 @@ function addActions(m, extra = '') {
   m.appendChild(el(`<div class="msg-acts"><button data-act="copy" aria-label="העתק">${icon('copy')}</button><button data-act="share" aria-label="שתף">${icon('share')}</button>${extra}</div>`));
 }
 // טקסט בטוח: לא מפרשים HTML מהמודל, רק הופכים קישורים ו**הדגשה**
-function renderText(node, text) {
+// קישורי החיפוש שהשרת מצרף לסוף התשובה — לא מציגים אותם בגוף ההודעה, רק כ"מקורות" מקופלים קטנים
+const SRC_RE = /\n*[ \t]*(?:🔗\s*)?קישורים שנמצאו בחיפוש:?[\s\S]*$/;
+function splitSources(text) {
+  const m = text.match(SRC_RE);
+  if (!m) return [text, []];
+  const links = [...m[0].matchAll(/https?:\/\/[^\s<>"')\]]+/g)].map((x) => x[0]).slice(0, 5);
+  return [text.slice(0, m.index).trimEnd(), links];
+}
+function renderText(node, full) {
+  const [text, links] = splitSources(full || '');
+  renderBody(node, text);
+  if (links.length) {
+    const d = document.createElement('details'); d.className = 'ai-src';
+    const sm = document.createElement('summary'); sm.textContent = `מקורות (${links.length})`; d.append(sm);
+    for (const href of links) {
+      try { const u = new URL(href); const a = document.createElement('a'); a.href = u.href; a.target = '_blank'; a.rel = 'noopener'; a.dir = 'ltr'; a.textContent = u.hostname.replace(/^www\./, ''); d.append(a); } catch (_) {}
+    }
+    node.append(d);
+  }
+}
+function renderBody(node, text) {
   node.replaceChildren();
   const re = /\[([^\]\n]+)\]\((https?:\/\/[^\s<>"']+)\)|(https?:\/\/[^\s<>"']+)|\*\*([^*\n]+)\*\*/g;
   let last = 0;

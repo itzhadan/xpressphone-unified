@@ -636,3 +636,10 @@ html.theme-anim, html.theme-anim * { transition: background-color .35s, color .3
 /* לוגו זוהר בכותרת (כמו באתר) */
 .appbar .wordmark.glow{height:28px;filter:drop-shadow(0 0 8px rgba(0,212,255,.3))}
 html:not(.dark) .appbar .wordmark.glow{filter:drop-shadow(0 0 2px rgba(0,212,255,.45)) drop-shadow(0 0 8px rgba(124,92,240,.25))}
+
+/* מקורות החיפוש בתשובות ה-AI — מקופלים */
+.ai-src{margin-top:10px;font-size:13px}
+.ai-src summary{cursor:pointer;color:var(--muted);list-style:none;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line, rgba(127,127,127,.25))}
+.ai-src summary::-webkit-details-marker{display:none}
+.ai-src summary::before{content:'🔗'}
+.ai-src a{display:block;margin-top:6px;color:var(--accent,#00b8e6);text-decoration:none;font-size:13px}
