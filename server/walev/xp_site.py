@@ -678,6 +678,7 @@ PROOFREAD_PROMPT = (
     "אל תסכם, אל תקצר, אל תוסיף רעיונות, אל תענה על שאלות ואל תשנה את המשמעות. "
     "שמור על המילים והסדר של הדובר, על מספרים ושמות. מילה שאי אפשר להבין - השאר כמו שהיא. "
     "אסור להשמיט אף משפט או קטע - כל משפט במקור חייב להופיע גם בתוצאה, גם אם הוא לא ברור. "
+    "כתוב טקסט רגיל בלבד, בלי סימני Markdown (בלי כוכביות, בלי #), בלי סוגריים עם הסברים ובלי ניקוד. "
     "החזר רק את הטקסט המתוקן."
 )
 
@@ -703,6 +704,8 @@ def groq_proofread(text):
                 fixed = str(((r.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
             else:
                 print("XP PROOFREAD ERROR:", r.status_code, r.text[:200])
+            fixed = re.sub(r"\*{1,3}([^*\n]+?)\*{1,3}", r"\1", fixed).replace("**", "").lstrip("# ").strip()
+            fixed = re.sub(r"[\u0591-\u05C7]", "", fixed)   # remove niqqud the model sometimes adds
             ok = fixed and 0.88 * len(chunk) <= len(fixed) <= 1.4 * len(chunk) + 40
             out.append(fixed if ok else chunk)
         except Exception as e:
