@@ -44,7 +44,7 @@ def _video_sweep():
 
 '''
 anchor = "# PythonAnywhere\napplication = app"
-if s.count(anchor) != 1:
+if anchor not in s:
     print("❌ לא נמצא - לא שיניתי כלום"); sys.exit(1)
 shutil.copy(APP, APP + ".bak_sweep_" + time.strftime("%Y%m%d%H%M"))
 open(APP, "w", encoding="utf-8").write(s.replace(anchor, code + anchor, 1))
