@@ -7,6 +7,7 @@ import { aiScreen, wireKeyboard } from './ai.js';
 import { checkStatus } from './api.js';
 import { refreshBadges } from './cart.js';
 import { initTheme } from './theme.js';
+import { playIntro } from './intro.js';
 
 async function boot() {
   await storage.restore(['xp_theme', 'xp_cart', 'xp_site_token', 'xp_site_user', 'xp_visitor_id', 'xp_bookings', 'xp_contact', 'xp_ai_model']);
@@ -37,6 +38,7 @@ async function boot() {
   showTab('home');
   refreshBadges();
   requestAnimationFrame(() => {
+    playIntro();
     hideSplash();
     $('#boot').classList.add('gone');
     setTimeout(() => $('#boot')?.remove(), 500);
