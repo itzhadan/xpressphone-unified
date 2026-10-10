@@ -18,7 +18,7 @@ const wordmark = () => `<img class="wordmark light-only" src="img/wordmark-black
 
 function rootBar(title, { logo = false, sub = '' } = {}) {
   return `<header class="appbar">
-    <div class="row">${logo ? wordmark() : '<span></span>'}<div class="mini">${logo ? '' : esc(title)}</div><div class="actions">${themeButton()}${cartButton()}</div></div>
+    <div class="row">${logo ? '<img class="wordmark glow" src="img/logo-glow.png" alt="Xpressphone INC">' : '<span></span>'}<div class="mini">${logo ? '' : esc(title)}</div><div class="actions">${themeButton()}${cartButton()}</div></div>
     ${logo ? '' : `<h1 class="large-title">${esc(title)}</h1>${sub ? `<p class="subtitle">${esc(sub)}</p>` : ''}`}
   </header>`;
 }
@@ -636,7 +636,7 @@ function openBot() {
 function openAbout() {
   const certs = [['🎓', 'תעודת סיום — עמל הישגים', 'קורס טכנאי סלולר מקצועי · מאי 2025'], ['📜', 'תעודת טכנאי סלולר — Cell School', 'טכנאי שירות לטלפונים סלולריים · 2013'], ['🏅', 'אות הצטיינות — מדליית ברונזה', 'מצוינות מקצועית בשירות לקוחות · 2015'], ['🏛️', 'תאגיד רשום — North Carolina', 'XPRESSPHONE INC · Articles of Incorporation · 2024']];
   const scr = el(`<section>${pushBar('אודות')}<div class="scroll"><div class="section" style="margin-top:4px">
-    <div class="card brand-card">${wordmark()}<p>מעבדת תיקון סלולר ניידת · ${esc(CONFIG.area)}<br>מעל 15 שנות ניסיון בתיקון סלולר, מחשבים וטאבלטים. פתרונות אמיתיים מהשטח — בלי חירטוטים.</p></div>
+    <div class="card brand-card">${wordmark()}<p>מעבדת תיקונים מקצועית · ${esc(CONFIG.area)}<br>מעל 15 שנות ניסיון בתיקון סלולר, מחשבים וטאבלטים. פתרונות אמיתיים מהשטח — בלי חירטוטים.</p></div>
     <div class="group-title">תעודות ואמינות</div>
     <div class="group">${certs.map(([e, t, s]) => `<div class="row-item"><span class="model-e">${e}</span><div class="ri-main"><div class="ri-title">${t}</div><div class="ri-sub">${s}</div></div></div>`).join('')}</div>
     <div class="group-title">מה עוד אנחנו עושים</div>
