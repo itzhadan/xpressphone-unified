@@ -2,6 +2,14 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+/* גרסת המובייל מיועדת לטלפון בלבד — באייפד / מחשב חוזרים אוטומטית לאתר המלא */
+(function(){try{
+  var tablet=/iPad|Tablet/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var wide=Math.min(screen.width,screen.height)>=600;
+  if(tablet||wide){location.replace('index.html'+location.hash);}
+}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
