@@ -671,6 +671,45 @@ def video_prepare():
         shutil.rmtree(workdir, ignore_errors=True)
 
 
+PROOFREAD_PROMPT = (
+    "אתה מגיה תמלול אוטומטי של דיבור בעברית. תקן מילים שנשמעו לא נכון לפי ההקשר: מונחים מהתורה, "
+    "מהגמרא ובארמית (למשל בבא קמא, לכאורה, ואדרבה, גמרא, דף), שמות, מקומות ומילים רגילות. "
+    "תקן כתיב, הוסף פיסוק, מירכאות וחלוקה למשפטים ולפסקאות כך שיהיה קל לקרוא. "
+    "אל תסכם, אל תקצר, אל תוסיף רעיונות, אל תענה על שאלות ואל תשנה את המשמעות. "
+    "שמור על המילים והסדר של הדובר, על מספרים ושמות. מילה שאי אפשר להבין - השאר כמו שהיא. "
+    "החזר רק את הטקסט המתוקן."
+)
+
+
+def groq_proofread(text):
+    """Readable Hebrew from a raw Whisper transcript (Groq chat). Any failure returns the original."""
+    key = os.environ.get("GROQ_API_KEY", "").strip()
+    text = (text or "").strip()
+    if not key or len(text) < 20:
+        return text
+    model = os.environ.get("GROQ_PROOF_MODEL", "").strip() or os.environ.get("GROQ_CHAT_MODEL", "openai/gpt-oss-120b")
+    out = []
+    for chunk in _split(text, 3500):
+        try:
+            r = requests.post("https://api.groq.com/openai/v1/chat/completions",
+                              headers={"Authorization": "Bearer " + key},
+                              json={"model": model, "temperature": 0.2,
+                                    "messages": [{"role": "system", "content": PROOFREAD_PROMPT},
+                                                 {"role": "user", "content": chunk}]},
+                              timeout=90)
+            fixed = ""
+            if r.status_code == 200:
+                fixed = str(((r.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+            else:
+                print("XP PROOFREAD ERROR:", r.status_code, r.text[:200])
+            ok = fixed and 0.6 * len(chunk) <= len(fixed) <= 1.6 * len(chunk) + 40
+            out.append(fixed if ok else chunk)
+        except Exception as e:
+            print("XP PROOFREAD ERROR:", e)
+            out.append(chunk)
+    return "\n".join(out)
+
+
 @xp_site_bp.route("/api/ai/transcribe_media", methods=["POST", "OPTIONS"])
 def transcribe_media():
     """Backup transcription (when ai.expresphone.com fails): Groq Whisper (GROQ_API_KEY, already set
@@ -704,8 +743,8 @@ def transcribe_media():
         if r.status_code != 200:
             print("XP TRANSCRIBE ERROR:", r.status_code, r.text[:200])
             return jsonify(ok=False, error="התמלול לא הצליח"), 502
-        text = str((r.json() or {}).get("text", "")).strip()
-        return jsonify(ok=True, text=text, original=text)
+        raw = str((r.json() or {}).get("text", "")).strip()
+        return jsonify(ok=True, text=groq_proofread(raw), original=raw)
     except Exception as e:
         print("XP TRANSCRIBE ERROR:", e)
         return jsonify(ok=False, error="התמלול לא הצליח"), 500
