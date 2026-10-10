@@ -634,5 +634,5 @@ html.theme-anim, html.theme-anim * { transition: background-color .35s, color .3
 @keyframes inLine{to{transform:scaleX(1)}}
 
 /* לוגו זוהר בכותרת (כמו באתר) */
-.appbar .wordmark.glow{height:28px;filter:drop-shadow(0 0 3px rgba(0,212,255,.95)) drop-shadow(0 0 10px rgba(0,212,255,.65)) drop-shadow(0 0 20px rgba(167,139,250,.55))}
+.appbar .wordmark.glow{height:28px;filter:drop-shadow(0 0 1px rgba(0,212,255,.9)) drop-shadow(0 0 5px rgba(0,212,255,.5)) drop-shadow(0 0 12px rgba(124,92,240,.35))}
 html:not(.dark) .appbar .wordmark.glow{filter:drop-shadow(0 0 2px rgba(0,212,255,.45)) drop-shadow(0 0 8px rgba(124,92,240,.25))}
