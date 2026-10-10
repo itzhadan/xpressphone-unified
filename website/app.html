@@ -152,6 +152,22 @@ button,input{font-family:inherit;color:inherit}
 /* TOAST */
 #toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(20px);background:#0e1526;border:1px solid rgba(0,212,255,.3);color:var(--text);padding:10px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:900;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;max-width:85vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* FULL-SITE SWITCH */
+#full-site{display:flex;align-items:center;gap:4px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);color:var(--cyan);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+#full-site:active{filter:brightness(.85)}
+
+/* TABLET / DESKTOP — עמודה מרכזית מסודרת במקום מתיחה לכל רוחב המסך */
+@media(min-width:700px){
+  body{background:#020309}
+  #hdr,#pages,#bnav{width:100%;max-width:640px;margin:0 auto}
+  #pages{border-left:1px solid var(--border);border-right:1px solid var(--border);background:var(--bg)}
+  #bnav{border-radius:0 0 18px 18px}
+  .hero{padding-top:44px}
+  .hero h1{font-size:36px}
+  .pgrid,.svc-grid{grid-template-columns:repeat(3,1fr)}
+  #cart-dr{max-width:640px;margin:0 auto}
+}
 </style>
 </head>
 <body>
@@ -161,10 +177,13 @@ button,input{font-family:inherit;color:inherit}
     <img src="icon-192.png" onerror="this.style.display='none'" alt="">
     <span class="logo-txt">Xpressphone INC</span>
   </div>
+  <div style="display:flex;align-items:center;gap:8px">
+  <a id="full-site" href="index.html" onclick="try{localStorage.setItem('xp_view','full')}catch(e){}" title="מעבר לאתר המלא">🖥️ אתר מלא</a>
   <button id="cart-btn" onclick="cartOpen()">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
     <span id="cart-badge">0</span>
   </button>
+  </div>
 </header>
 
 <div id="pages">
@@ -183,7 +202,7 @@ button,input{font-family:inherit;color:inherit}
       <div class="qcard" onclick="go('shop')"><div class="qcard-icon">🛒</div><div class="qcard-title">חנות</div><div class="qcard-sub">מכשירים</div></div>
       <div class="qcard" onclick="go('prices')"><div class="qcard-icon">💰</div><div class="qcard-title">מחירון</div><div class="qcard-sub">תיקונים</div></div>
       <div class="qcard" onclick="go('gadgets')"><div class="qcard-icon">🎮</div><div class="qcard-title">גאדג׳טים</div><div class="qcard-sub">123 מוצרים</div></div>
-      <div class="qcard" onclick="window.open('https://waze.com/ul?q=קרן היסוד 4 מעלות','_blank')"><div class="qcard-icon">📍</div><div class="qcard-title">ניווט</div><div class="qcard-sub">מודיעין</div></div>
+      <div class="qcard" onclick="window.open('https://waze.com/ul?q=%D7%97%D7%99%D7%99%D7%9D%20%D7%95%D7%99%D7%A6%D7%9E%D7%9F%201%20%D7%9E%D7%95%D7%93%D7%99%D7%A2%D7%99%D7%9F&navigate=yes','_blank')"><div class="qcard-icon">📍</div><div class="qcard-title">ניווט</div><div class="qcard-sub">מודיעין</div></div>
     </div>
   </div>
 

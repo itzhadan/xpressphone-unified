@@ -178,6 +178,12 @@
 .hdr-in{min-width:0}
 .mainnav{overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mainnav::-webkit-scrollbar{display:none}
+/* אייפד / מסכים בינוניים — כל הקישורים גלויים בשתי שורות במקום פס גלילה נסתר */
+@media(min-width:701px) and (max-width:1180px){
+  .hdr-in{height:auto;flex-wrap:wrap;justify-content:center;padding:10px 16px;gap:8px}
+  .mainnav{flex-wrap:wrap;justify-content:center;overflow:visible;width:100%}
+  .nav-a{padding:6px 11px;font-size:12.5px}
+}
 </style>
   <link rel="stylesheet" href="cart-shared.css">
 </head>
@@ -198,6 +204,7 @@
       <a href="gadgets.html" class="nav-a" style="--nc:#00d4ff">גאדג׳טים</a>
       <a href="bot.html" class="nav-a" style="--nc:#00d4ff">בוט</a>
       <a href="about.html" class="nav-a" style="--nc:#00d4ff">אודות</a>
+      <a href="app.html" class="nav-a" style="--nc:#00d4ff" title="גרסה מותאמת לטלפון">📱 תצוגת מובייל</a>
     </nav>
   </div>
 </header>
