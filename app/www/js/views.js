@@ -1,5 +1,6 @@
 // כל המסכים של האפליקציה (חוץ מה-AI)
 import { CONFIG } from './config.js';
+import { VERSION } from './version.js';
 import { DB, onData, searchRepairs } from './data.js';
 import { cart, cartButton } from './cart.js';
 import { themeButton } from './theme.js';
@@ -139,7 +140,8 @@ export function homeScreen() {
         <div class="pay-row"><button class="btn wa" data-go="wa">${icon('chat')} וואטסאפ</button><button class="btn soft" data-go="call">${icon('phone')} ${CONFIG.phoneDisplay}</button></div>
         <button class="btn soft big" data-go="waze" style="margin-top:10px">${icon('pin')} ${esc(CONFIG.address)} · ניווט</button>
       </div>
-    </div>`;
+    </div>
+    <div class="app-ver">גרסה ${VERSION.name}${VERSION.date ? ' · ' + VERSION.date : ''}</div>`;
   };
   render();
   onData(render);
@@ -409,7 +411,7 @@ export function moreScreen() {
       ${account.loggedIn ? `<button class="row-item with-ic" id="m-del"><span class="ri-ic bg-red">${icon('trash')}</span><div class="ri-main"><div class="ri-title" style="color:var(--bad)">מחיקת חשבון</div></div><span class="ri-end">${icon('chev')}</span></button>` : ''}
       <button class="row-item with-ic" id="m-share"><span class="ri-ic bg-orange">${icon('share')}</span><div class="ri-main"><div class="ri-title">שיתוף האפליקציה</div></div><span class="ri-end">${icon('chev')}</span></button>
     </div></div>
-    <div class="brand-foot">${wordmark()}<span>גרסה 1.0.0 · © ${new Date().getFullYear()} Xpressphone INC</span></div>`;
+    <div class="brand-foot">${wordmark()}<span dir="rtl">גרסה ${VERSION.name}${VERSION.date ? ' · ' + VERSION.date : ''} · © ${new Date().getFullYear()} Xpressphone INC</span></div>`;
   };
   render();
   account.onChange(render);
@@ -418,7 +420,7 @@ export function moreScreen() {
     if (e.target.closest('#m-in')) openAuth();
     if (e.target.closest('#m-out')) confirmLogout();
     if (e.target.closest('#m-del')) confirmDelete();
-    if (e.target.closest('#m-share')) share({ title: 'Xpressphone', text: 'תיקון סלולר עד הבית, חנות ועוזר AI — Xpressphone INC', url: CONFIG.siteUrl });
+    if (e.target.closest('#m-share')) share({ title: 'Xpressphone', text: 'מעבדת תיקונים, חנות ועוזר AI — Xpressphone INC', url: CONFIG.siteUrl });
   });
   return s;
 }
