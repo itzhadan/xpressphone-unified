@@ -1,0 +1,22 @@
+/* Xpressphone — dark premium theme (shared by all inner pages, matches the homepage) */
+:root{
+  --bg:#000;--bg2:#07080b;
+  --surface:rgba(255,255,255,.05);--surf:rgba(255,255,255,.05);--surf2:rgba(255,255,255,.075);
+  --border:rgba(255,255,255,.1);--border2:rgba(255,255,255,.16);
+  --text:#f5f7fa;--muted:#8b93a1;--muted2:#aab2bf;
+}
+html,body{background:#000}
+body{font-family:'Assistant',system-ui,Arial,sans-serif!important;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+h1{font-weight:200!important;letter-spacing:-1px}
+h2{font-weight:300!important;letter-spacing:-.5px}
+h1 em,h2 em{-webkit-text-fill-color:#7d8696!important;color:#7d8696!important;background:none!important;font-style:normal}
+.hdr{background:rgba(0,0,0,.72)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom-color:rgba(255,255,255,.06)!important}
+.nav-a{color:#8b93a1}
+.nav-active{color:#fff!important;border-color:rgba(255,255,255,.35)!important;background:rgba(255,255,255,.06)!important}
+.btn,.b-prime,.b-wa,.b-tg,.b-ghost{border-radius:999px!important;font-weight:600}
+.b-prime{background:#fff!important;color:#000!important;box-shadow:none!important}
+.b-ghost{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.14)!important;color:#f5f7fa!important}
+.hero::before,.hero::after{opacity:.6}
+.footer{background:#000!important;border-top:1px solid rgba(255,255,255,.06)!important}
+input[type=text],input[type=search],input:not([type]),select,textarea{background-color:rgba(255,255,255,.05)}

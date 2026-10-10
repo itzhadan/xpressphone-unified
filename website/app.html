@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#05070f">
 <title>Xpressphone INC</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#05070f;--surf:#0e1526;--surf2:#131d30;--border:rgba(255,255,255,.08);--cyan:#00d4ff;--purple:#a78bfa;--green:#22c55e;--wa:#25d366;--text:#eef2ff;--muted:#9aadcc}
@@ -176,6 +176,54 @@ button,input{font-family:inherit;color:inherit}
   .pgrid,.svc-grid{grid-template-columns:repeat(3,1fr)}
   #cart-dr{max-width:640px;margin:0 auto}
 }
+
+/* ── LUX THEME (matches the new homepage) ── */
+:root{--bg:#000;--surf:rgba(255,255,255,.05);--surf2:rgba(255,255,255,.07);--border:rgba(255,255,255,.1);--text:#f5f7fa;--muted:#8b93a1}
+body{font-family:'Assistant',system-ui,Arial,sans-serif;background:#000;-webkit-font-smoothing:antialiased}
+#hdr{background:rgba(0,0,0,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom-color:rgba(255,255,255,.07)}
+.logo-txt{font-weight:700;font-size:14px}
+#cart-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);border-radius:999px}
+#full-site{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important;color:#f5f7fa!important;border-radius:999px!important;font-weight:600!important}
+#cart-badge{background:#fff;color:#000}
+.hero{padding:34px 18px 18px;position:relative}
+.hero::before{content:'';position:absolute;left:50%;top:-40px;width:360px;height:260px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,200,255,.18),rgba(150,120,255,.08) 60%,transparent 80%);filter:blur(16px);pointer-events:none}
+.hero h1{position:relative;font-weight:200;font-size:36px;letter-spacing:-1px;line-height:1.08}
+.hero h1 em{background:none;-webkit-text-fill-color:#7d8696;color:#7d8696;font-style:normal}
+.hero p{position:relative;font-weight:300;color:#8b93a1;font-size:15px}
+.home-btns{padding:8px 16px 14px}
+.hbtn{border-radius:999px;justify-content:center;font-weight:600;font-size:16px;min-height:54px}
+.hbtn.wa{background:#fff;color:#000}
+.hbtn.tel{background:rgba(255,255,255,.06);color:#f5f7fa;border:1px solid rgba(255,255,255,.14)}
+.qcard,.pcard,.pitem,.svc{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1);border-radius:20px}
+.qcard-title{font-weight:700;font-size:15px}.qcard-sub{font-weight:300}
+.pg-hero{background:transparent;border-bottom:1px solid rgba(255,255,255,.07);padding:24px 16px 18px}
+.pg-hero h2{font-weight:300;font-size:24px;letter-spacing:-.4px}
+.pg-hero p{font-weight:300}
+.slabel{letter-spacing:0;text-transform:none;font-size:13px;font-weight:600;color:#8b93a1}
+.pprice,.svc-p,.pitem-price{color:#fff;font-weight:600}
+.pbadge{background:#fff;color:#000}
+.addbtn{background:#fff;color:#000;border-radius:999px;font-weight:700}
+.add-icon-btn{background:#fff;border-radius:999px}
+.chip,.bchip{border-color:rgba(255,255,255,.14);color:#8b93a1}
+.chip.on,.bchip.on{background:#fff;color:#000;border-color:#fff}
+.g-search-wrap input,.p-search-wrap input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);border-radius:999px}
+#bnav{background:rgba(0,0,0,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top-color:rgba(255,255,255,.07)}
+.nb{color:#5d6573;font-size:10px;font-weight:600}.nb.on{color:#fff}
+#cart-dr{background:#0a0a0c;border-top-color:rgba(255,255,255,.1)}
+.cpn-wrap{background:rgba(150,120,255,.08);border-color:rgba(150,120,255,.25);border-radius:18px}
+.cpn-row input{background:#000;border-radius:999px}
+.cpn-row button{border-radius:999px}
+.cpn-get{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#25d366;text-decoration:none}
+.total-row{background:rgba(255,255,255,.05);border-radius:16px}.total-row strong{color:#fff}
+.pay-btn{border-radius:999px;font-weight:700}
+.pay-btn.wa{background:#fff;color:#000}
+/* coupon banner on home */
+.cpn-banner{display:flex;align-items:center;gap:12px;margin:0 16px 14px;padding:14px 16px;border-radius:20px;text-decoration:none;color:#f5f7fa;background:linear-gradient(120deg,rgba(37,211,102,.16),rgba(150,120,255,.12));border:1px solid rgba(37,211,102,.35)}
+.cpn-b-i{font-size:26px}
+.cpn-b-t{flex:1;display:flex;flex-direction:column;gap:2px}.cpn-b-t b{font-size:15.5px;font-weight:700}.cpn-b-t small{font-size:12.5px;color:#aab2bf;font-weight:400}
+.cpn-b-go{background:#25d366;color:#fff;font-weight:700;font-size:12.5px;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.qgrid{grid-template-columns:1fr 1fr}
+@media(min-width:700px){#pages{border-color:rgba(255,255,255,.07)}}
 </style>
 </head>
 <body>
@@ -200,17 +248,24 @@ button,input{font-family:inherit;color:inherit}
   <div id="pg-home" class="page active">
     <div class="hero">
       <h1>תיקון מהיר.<br><em>עבודה נקייה.</em></h1>
-      <p>מעל 15 שנות ניסיון · שירות עד הבית · מודיעין והסביבה</p>
+      <p>מעל 15 שנות ניסיון · מעבדה מקצועית · מודיעין</p>
     </div>
     <div class="home-btns">
       <button class="hbtn wa" onclick="window.open('https://wa.me/972547474646?text=שלום, רוצה לפתוח פנייה','_blank')">💬 פתיחת פנייה בוואטסאפ</button>
       <button class="hbtn tel" onclick="window.location='tel:0547474646'">📞 054-747-4646</button>
     </div>
+    <a class="cpn-banner" href="https://wa.me/972547474646?text=%D7%A7%D7%95%D7%A4%D7%95%D7%9F" target="_blank" rel="noopener">
+      <span class="cpn-b-i">🎟️</span>
+      <span class="cpn-b-t"><b>₪50 הנחה על תיקון</b><small>שלחו "קופון" לבוט בוואטסאפ וקבלו קוד</small></span>
+      <span class="cpn-b-go">לקבלת קופון</span>
+    </a>
     <div class="qgrid">
       <div class="qcard" onclick="go('shop')"><div class="qcard-icon">🛒</div><div class="qcard-title">חנות</div><div class="qcard-sub">מכשירים</div></div>
       <div class="qcard" onclick="go('prices')"><div class="qcard-icon">💰</div><div class="qcard-title">מחירון</div><div class="qcard-sub">תיקונים</div></div>
       <div class="qcard" onclick="go('gadgets')"><div class="qcard-icon">🎮</div><div class="qcard-title">גאדג׳טים</div><div class="qcard-sub">123 מוצרים</div></div>
       <div class="qcard" onclick="window.open('https://waze.com/ul?q=%D7%97%D7%99%D7%99%D7%9D%20%D7%95%D7%99%D7%A6%D7%9E%D7%9F%201%20%D7%9E%D7%95%D7%93%D7%99%D7%A2%D7%99%D7%9F&navigate=yes','_blank')"><div class="qcard-icon">📍</div><div class="qcard-title">ניווט</div><div class="qcard-sub">מודיעין</div></div>
+      <div class="qcard" onclick="window.open('https://wa.me/972547474646?text=%D7%94%D7%99%D7%99','_blank')"><div class="qcard-icon">🤖</div><div class="qcard-title">בוט חכם</div><div class="qcard-sub">וואטסאפ · 24/7</div></div>
+      <div class="qcard" onclick="window.open('https://t.me/expresphon_inc_bot','_blank')"><div class="qcard-icon">✈️</div><div class="qcard-title">בוט טלגרם</div><div class="qcard-sub">שאלות ותורים</div></div>
     </div>
   </div>
 
@@ -267,12 +322,13 @@ button,input{font-family:inherit;color:inherit}
 
     <!-- COUPON -->
     <div class="cpn-wrap">
-      <div class="cpn-label">🎟️ קוד קופון</div>
+      <div class="cpn-label">🎟️ קוד קופון מהבוט</div>
       <div class="cpn-row">
         <input id="cpn-in" placeholder="הכנס קוד קופון..." onkeydown="if(event.key==='Enter')cpn()">
         <button onclick="cpn()">החל</button>
       </div>
       <div id="cpn-msg"></div>
+      <a class="cpn-get" href="https://wa.me/972547474646?text=%D7%A7%D7%95%D7%A4%D7%95%D7%9F" target="_blank" rel="noopener">אין לכם קוד? קבלו ₪50 הנחה מהבוט בוואטסאפ</a>
     </div>
 
     <!-- DISCOUNT ROW -->
