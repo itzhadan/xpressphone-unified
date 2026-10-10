@@ -181,12 +181,19 @@ function splitSources(text) {
   const links = [...m[0].matchAll(/https?:\/\/[^\s<>"')\]]+/g)].map((x) => x[0]).slice(0, 5);
   return [text.slice(0, m.index).trimEnd(), links];
 }
+// קישורים מוצגים רק אם הלקוח ביקש אותם בשאלה האחרונה (קישור / לינק / מקור / אתר...)
+const ASKED_LINKS = /קישור|לינק|לינקים|link|url|מקור|אתר של|באיזה אתר|כתובת אתר/i;
+function askedForLinks() {
+  const us = document.querySelectorAll('#ai-msgs .msg.user');
+  const last = us[us.length - 1];
+  return !!(last && ASKED_LINKS.test(last._text || last.textContent || ''));
+}
 function renderText(node, full) {
   const [text, links] = splitSources(full || '');
   renderBody(node, text);
-  if (links.length) {
-    const d = document.createElement('details'); d.className = 'ai-src';
-    const sm = document.createElement('summary'); sm.textContent = `מקורות (${links.length})`; d.append(sm);
+  if (links.length && askedForLinks()) {
+    const d = document.createElement('details'); d.className = 'ai-src'; d.open = true;
+    const sm = document.createElement('summary'); sm.textContent = `קישורים (${links.length})`; d.append(sm);
     for (const href of links) {
       try { const u = new URL(href); const a = document.createElement('a'); a.href = u.href; a.target = '_blank'; a.rel = 'noopener'; a.dir = 'ltr'; a.textContent = u.hostname.replace(/^www\./, ''); d.append(a); } catch (_) {}
     }

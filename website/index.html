@@ -782,9 +782,11 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
     full=full||'';const m=full.match(/\n*[ \t]*(?:🔗\s*)?קישורים שנמצאו בחיפוש:?[\s\S]*$/);
     const text=m?full.slice(0,m.index).trimEnd():full;
     renderAnswerBody(el,text);
-    if(m){const links=[...m[0].matchAll(/https?:\/\/[^\s<>"')\]]+/g)].map(x=>x[0]).slice(0,5);
-      if(links.length){const d=document.createElement('details');d.style.cssText='margin-top:10px;font-size:13px';
-        const sm=document.createElement('summary');sm.textContent='🔗 מקורות ('+links.length+')';sm.style.cssText='cursor:pointer;color:#8b93a1';d.appendChild(sm);
+    const users=chat?chat.querySelectorAll('.xp-user'):[];const lastQ=users.length?users[users.length-1].textContent:'';
+    const asked=/קישור|לינק|לינקים|link|url|מקור|אתר של|באיזה אתר|כתובת אתר/i.test(lastQ);
+    if(m&&asked){const links=[...m[0].matchAll(/https?:\/\/[^\s<>"')\]]+/g)].map(x=>x[0]).slice(0,5);
+      if(links.length){const d=document.createElement('details');d.open=true;d.style.cssText='margin-top:10px;font-size:13px';
+        const sm=document.createElement('summary');sm.textContent='🔗 קישורים ('+links.length+')';sm.style.cssText='cursor:pointer;color:#8b93a1';d.appendChild(sm);
         for(const h of links){try{const u=new URL(h);const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.dir='ltr';a.textContent=u.hostname.replace(/^www\./,'');a.style.cssText='display:block;margin-top:5px;color:#29d5ff;text-decoration:none';d.appendChild(a)}catch(_){}}
         el.appendChild(d)}}
   }
