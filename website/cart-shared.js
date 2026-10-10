@@ -37,6 +37,11 @@
     {href:'about.html', label:'אודות', icon:'i', color:'#fb7185'}
   ];
 
+  // Netlify "pretty URLs" turns fix.html into /fix and index.html into / — compare by bare page name
+  function pageKey(h){
+    h = (h || '').split('?')[0].split('#')[0].split('/').pop().toLowerCase().replace(/\.html$/, '');
+    return h || 'index';
+  }
   function currentPage(){
     const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     return file || 'index.html';
@@ -46,10 +51,10 @@
     ensureNavStyle();
     const page = currentPage();
     document.querySelectorAll('.mainnav .nav-a').forEach(a => {
-      const href = (a.getAttribute('href') || '').split('/').pop().toLowerCase();
-      const item = NAV_ITEMS.find(n => n.href.toLowerCase() === href);
+      const key = pageKey(a.getAttribute('href'));
+      const item = NAV_ITEMS.find(n => pageKey(n.href) === key);
       if(item) a.style.setProperty('--nc', item.color);
-      a.classList.toggle('nav-active', href === page || (page === '' && href === 'index.html'));
+      a.classList.toggle('nav-active', key === pageKey(location.pathname));
     });
     ensureBottomNav(page);
   }
@@ -86,7 +91,7 @@
       document.body.appendChild(nav);
     }
     nav.innerHTML = NAV_ITEMS.map(item => {
-      const active = page === item.href.toLowerCase() || (page === '' && item.href === 'index.html');
+      const active = pageKey(item.href) === pageKey(location.pathname);
       return `<a class="xp-nav-item${active ? ' active' : ''}" href="${item.href}" style="--nav-color:${item.color}"><span class="xp-nav-ico">${item.icon}</span><span class="xp-nav-label">${item.label}</span></a>`;
     }).join('');
   }
