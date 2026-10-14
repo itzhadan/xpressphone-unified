@@ -282,8 +282,8 @@ def site_delete():
     try:
         con.execute("DELETE FROM site_users WHERE username=?", (user,))
         vid = request.headers.get("X-Visitor-Id", "").strip()
-        if AI_VISITOR_RE.match(vid):
-            owner = "visitor:" + vid
+        owners = ["user:" + user] + (["visitor:" + vid] if AI_VISITOR_RE.match(vid) else [])
+        for owner in owners:
             ids = [r[0] for r in con.execute("SELECT id FROM ai_conversations WHERE username=?", (owner,))]
             for cid in ids:
                 con.execute("DELETE FROM ai_messages WHERE conversation_id=?", (cid,))
@@ -318,10 +318,32 @@ def site_ai_switch():
     return jsonify(ok=True, enabled=bool(enabled))
 
 
-# ---------- saved conversations (per device: visitor:<id>) ----------
+# ---------- saved conversations ----------
+# Logged in: per user (user:<name>), so the site and the app show the same conversations.
+# Not logged in: per device (visitor:<id>).
 def owner_id():
     vid = request.headers.get("X-Visitor-Id", "").strip()
-    return "visitor:" + vid if AI_VISITOR_RE.match(vid) else ""
+    visitor = "visitor:" + vid if AI_VISITOR_RE.match(vid) else ""
+    user, _role = site_user()
+    if not user:
+        return visitor
+    owner = "user:" + user
+    if visitor:
+        # conversations this device saved before logging in move to the user
+        con = db()
+        try:
+            con.execute("UPDATE ai_conversations SET username=? WHERE username=?", (owner, visitor))
+            con.commit()
+        finally:
+            con.close()
+    return owner
+
+
+def _owner_info():
+    user, _role = site_user()
+    if user:
+        return {"kind": "user", "username": user, "display_name": user}
+    return {"kind": "visitor", "username": "", "display_name": "אורח"}
 
 
 def _conv_dict(row):
@@ -344,7 +366,7 @@ def _off():
 def me():
     if not owner_id():
         return jsonify(ok=False, error="not logged in"), 401
-    return jsonify(ok=True, kind="visitor", username="", display_name="אורח")
+    return jsonify(ok=True, **_owner_info())
 
 
 @xp_site_bp.route("/api/ai/conversations", methods=["GET", "POST", "OPTIONS"])
@@ -376,8 +398,7 @@ def conversations():
             WHERE c.username=? AND c.deleted=0
               AND EXISTS (SELECT 1 FROM ai_messages m WHERE m.conversation_id=c.id)
             ORDER BY c.updated_at DESC, c.id DESC LIMIT 100""", (owner,)).fetchall()
-        return jsonify(ok=True, kind="visitor", username="", display_name="אורח",
-                       conversations=[_conv_dict(r) for r in rows])
+        return jsonify(ok=True, conversations=[_conv_dict(r) for r in rows], **_owner_info())
     finally:
         con.close()
 
