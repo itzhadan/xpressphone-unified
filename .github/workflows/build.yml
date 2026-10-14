@@ -95,6 +95,10 @@ jobs:
         run: |
           mkdir pub && cd pub
           find ../out -type f \( -name '*.apk' -o -name '*.ipa' \) -exec cp {} . \;
+          # מספר הגרסה בשם הקובץ (באתר נשאר Xpressphone.apk)
+          V=1.0.${GITHUB_RUN_NUMBER}
+          mv Xpressphone.apk Xpressphone-v$V.apk
+          mv Xpressphone-unsigned.ipa Xpressphone-v$V-unsigned.ipa
           ls -lh
           git init -q -b builds
           git config user.name "github-actions"
