@@ -81,6 +81,7 @@ def _read_form(image, directory, data, align=False, offset=0):
         if shift>0:image=ImageOps.expand(image,border=(0,shift,0,0),fill='white')
         elif shift<0:image=image.crop((0,-shift,image.width,image.height))
     # This geometry is enabled only after recognizing the form's printed title.
+    native_image=image.copy()
     image=image.resize((1860,round(image.height*1860/image.width)))
     if offset:
         delta=round(image.width*offset)
@@ -100,7 +101,11 @@ def _read_form(image, directory, data, align=False, offset=0):
         args=['tesseract',str(file),'stdout','-l',lang,'--psm',psm]
         if data.is_dir():args+=['--tessdata-dir',str(data)]
         if digits:args+=['-c','tessedit_char_whitelist=0123456789-/.']
-        r=subprocess.run(args,capture_output=True,check=True,timeout=45,env={**os.environ, 'OMP_THREAD_LIMIT':'1', 'OMP_NUM_THREADS':'1'})
+        try:
+            r=subprocess.run(args,capture_output=True,check=True,timeout=8,env={**os.environ, 'OMP_THREAD_LIMIT':'1', 'OMP_NUM_THREADS':'1'})
+        except subprocess.SubprocessError:
+            # A failed optional cell must not erase successfully read fields.
+            return ''
         return re.sub(r'\s+',' ',r.stdout.decode('utf-8',errors='replace')).strip()
     title_pattern = r'ר[ישוי]+ון\s+(?:ה)?רכב'
     header=cell((.18,0,.98,.10))
@@ -121,11 +126,35 @@ def _read_form(image, directory, data, align=False, offset=0):
         products=[int(c)*(1+i%2) for i,c in enumerate(ident)]
         if sum(n if n<10 else n-9 for n in products)%10:del found['id_number']
         else:found['id_number']=ident
+    if 'id_number' not in found:
+        alternate=read_native_identifier(native_image,directory,data,(.05,.140,.29,.176),r'\d{7,8}-?\d','identity')
+        if alternate:
+            ident=alternate.replace('-','').zfill(9)
+            products=[int(c)*(1+i%2) for i,c in enumerate(ident)]
+            if sum(n if n<10 else n-9 for n in products)%10==0:
+                found['id_number']=ident
     vin=cell((.012,.248,.44,.285),'eng')
     candidates=set(re.findall(r'(?<![A-Z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Z0-9])',vin.upper()))
     vin_second=cell((.012,.248,.44,.285),'eng',scale=2).upper()
     second_candidates=set(re.findall(r'(?<![A-Z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Z0-9])',vin_second))
-    if len(candidates)==1 and candidates==second_candidates:found['chassis_number']=candidates.pop()
+    vin_reads=[candidates,second_candidates]
+    if len(candidates)!=1 or candidates!=second_candidates:
+        # A rescaled crop may add a glyph inside a valid VIN. Try a different
+        # segmentation of the same cell; never fix or truncate identifier digits.
+        for mode in ('6','8'):
+            retry=cell((.012,.248,.44,.285),'eng',psm=mode).upper()
+            vin_reads.append(set(re.findall(r'(?<![A-Z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Z0-9])',retry)))
+            agreed={value for reading in vin_reads for value in reading
+                    if sum(reading=={value} for reading in vin_reads)>=2}
+            if len(agreed)==1:
+                found['chassis_number']=agreed.pop()
+                break
+    else:
+        found['chassis_number']=next(iter(candidates))
+    if 'chassis_number' not in found:
+        alternate=read_native_identifier(native_image,directory,data,(.012,.248,.44,.285),r'[A-HJ-NPR-Z0-9]{17}','vin')
+        if alternate:
+            found['chassis_number']=alternate
     number('engine_capacity',(.57,.304,.70,.34),r'\d{2,5}')
     date_reads=[cell((.55,.253,.67,.279),'eng',digits=True,scale=scale).strip(' .,:;|') for scale in (1,2)]
     if date_reads[0]==date_reads[1] and re.fullmatch(r'(0?[1-9]|1[0-2])[/.-](19|20)\d{2}',date_reads[0]):
@@ -158,8 +187,101 @@ def _read_form(image, directory, data, align=False, offset=0):
             found['manufacturer_model'] = 'קימקו' if maker in ('קואנג', 'ליקמן') else maker
             if model_match:
                 found['manufacturer_model'] += ' ' + model_match[0]
+            else:
+                # Use the native pixels for small model text. Repeatedly
+                # enlarging an already enlarged image can change 5 into S.
+                model_code=read_model(native_image,directory,data,offset=offset)
+                if model_code:
+                    found['manufacturer_model'] += ' ' + model_code
             break
+    if found.get('license_number') and not found.get('chassis_number'):
+        found['_plate_confirmed']=verify_coupon_plate(native_image,directory,data,found['license_number'])
     return found
+
+
+def read_native_identifier(image,directory,data,box,pattern,label):
+    """Retry original pixels twice, without changing or truncating characters."""
+    w=image.width
+    crop=image.crop(tuple(round(v*w) for v in box))
+    crop=crop.resize((crop.width*2,crop.height*2))
+    grey=ImageOps.autocontrast(ImageOps.grayscale(crop))
+    readings=[]
+    expression=re.compile(r'(?<![A-Z0-9])(?:'+pattern+r')(?![A-Z0-9])')
+    for number,variant in enumerate((crop,grey.point(lambda value:0 if value<170 else 255))):
+        file=Path(directory)/('native-'+label+'-'+str(number)+'.png')
+        variant.save(file)
+        args=['tesseract',str(file),'stdout','-l','eng','--psm','7']
+        if data.is_dir():args+=['--tessdata-dir',str(data)]
+        try:
+            result=subprocess.run(args,capture_output=True,check=True,timeout=8,
+                                  env={**os.environ,'OMP_THREAD_LIMIT':'1','OMP_NUM_THREADS':'1'})
+        except subprocess.SubprocessError:
+            return None
+        readings.append(set(expression.findall(result.stdout.decode('utf8',errors='replace').upper())))
+    if len(readings[0])==1 and readings[0]==readings[1]:
+        return next(iter(readings[0]))
+    return None
+
+
+def read_model(image,directory,data,offset=0):
+    """Prefer trade name, then a model code; require two preprocessing reads."""
+    for number,box in enumerate(((.60,.750,.90,.785),(.37,.700,.53,.740))):
+        w=image.width
+        x0,y0,x1,y1=box
+        # _read_form moves the rendered page down by offset * width.
+        y0-=offset;y1-=offset
+        if y0<0 or y1*w>image.height:
+            continue
+        crop=image.crop(tuple(round(v*w) for v in (x0,y0,x1,y1)))
+        crop=crop.resize((crop.width*2,crop.height*2))
+        grey=ImageOps.autocontrast(ImageOps.grayscale(crop))
+        variants=(crop,grey.point(lambda value:0 if value<170 else 255))
+        readings=[]
+        for variant_number,variant in enumerate(variants):
+            file=Path(directory)/('model-'+str(number)+'-'+str(variant_number)+'.png')
+            variant.save(file)
+            args=['tesseract',str(file),'stdout','-l','eng','--psm','7']
+            if data.is_dir():args+=['--tessdata-dir',str(data)]
+            try:
+                result=subprocess.run(args,capture_output=True,check=True,timeout=8,
+                                      env={**os.environ,'OMP_THREAD_LIMIT':'1','OMP_NUM_THREADS':'1'})
+            except subprocess.SubprocessError:
+                return None
+            raw=result.stdout.decode('utf8',errors='replace').upper()
+            if number==0:
+                values=set(re.findall(r'\b[A-Z][A-Z0-9-]{1,20}\s+[A-Z0-9-]{2,16}\b',raw))
+            else:
+                values=set()
+            if not values:
+                values={token for token in re.findall(r'(?<![A-Z0-9])[A-Z0-9][A-Z0-9./-]{1,20}(?![A-Z0-9])',raw)
+                        if re.search(r'[A-Z]',token) and re.search(r'\d',token)}
+            readings.append(values)
+        if len(readings[0])==1 and readings[0]==readings[1]:
+            return next(iter(readings[0]))
+    return None
+
+
+def verify_coupon_plate(image,directory,data,plate):
+    """Corroborate a plate with the separate renewal coupon on the same form."""
+    w=image.width
+    if image.height<w*1.48:
+        return False
+    crop=image.crop(tuple(round(v*w) for v in (.02,1.38,.43,1.48)))
+    crop=crop.resize((crop.width*2,crop.height*2))
+    file=Path(directory)/'coupon-plate.png'
+    crop.save(file)
+    for psm in ('6','11'):
+        args=['tesseract',str(file),'stdout','-l','eng','--psm',psm]
+        if data.is_dir():args+=['--tessdata-dir',str(data)]
+        try:
+            result=subprocess.run(args,capture_output=True,check=True,timeout=8,
+                                  env={**os.environ,'OMP_THREAD_LIMIT':'1','OMP_NUM_THREADS':'1'})
+        except subprocess.SubprocessError:
+            return False
+        matches=set(re.findall(r'(?<!\d)(\d{7,8})-\d{2}-\d(?!\d)',result.stdout.decode('utf8',errors='replace')))
+        if matches!={plate}:
+            return False
+    return True
 
 
 def legacy_crop(image):
@@ -191,7 +313,10 @@ def read_weight(image,directory,data):
         values=set()
         for line in result.stdout.decode('utf8',errors='replace').splitlines():
             line=re.sub(r'[\u200e\u200f\u202a-\u202e]','',line)
-            match=re.search(r'משקל\s*[כנבג]ו?לל\s*[:|=]?\s*(\d{2,6})(?![\d/])',line)
+            # Compression can erase the first glyph of "כולל" or render the
+            # printed separator as a dash. Still require the weight caption
+            # and matching values in two independent reads.
+            match=re.search(r'משקל\s*[כנבגק]?ו?לל\s*[:|=\-–—]?\s*(\d{2,6})(?![\d/])',line)
             if match and 30<=int(match[1])<=80000:values.add(match[1])
         readings.append(values)
     if len(readings[0])==1 and readings[0]==readings[1]:return readings[0].pop()
@@ -199,9 +324,13 @@ def read_weight(image,directory,data):
 
 
 def complete_form(fields,image,directory,data):
-    weight=read_weight(image,directory,data)
+    try:
+        weight=read_weight(image,directory,data)
+    except subprocess.SubprocessError:
+        weight=None
     if weight:fields['vehicle_weight']=weight
     fields=read_owner_coupon(fields,image,directory,data)
+    fields.pop('_plate_confirmed',None)
     return fields
 
 
@@ -253,11 +382,18 @@ def read_owner_coupon(fields,image,directory,data):
 
 def read_form(image,directory,data):
     candidates=[]
+    anchored_vehicle=None
     for align,offset in ((True,0),(False,0),(True,.01),(True,-.01),(True,.02),(True,-.02)):
         fields=_read_form(image,directory,data,align=align,offset=offset)
         if fields.get('license_number'):
+            identity=(fields['license_number'],fields.get('chassis_number'))
+            if anchored_vehicle and (identity[0]!=anchored_vehicle[0] or
+                                     (identity[1] and anchored_vehicle[1] and identity[1]!=anchored_vehicle[1])):
+                continue
+            if anchored_vehicle is None and (fields.get('chassis_number') or fields.get('_plate_confirmed')):
+                anchored_vehicle=identity
             candidates.append(fields)
-            if all(fields.get(key) for key in ('chassis_number','policy_holder_name','policy_holder_address','registration_date')):
+            if (fields.get('chassis_number') or fields.get('_plate_confirmed')) and all(fields.get(key) for key in ('policy_holder_name','policy_holder_address','registration_date')):
                 return complete_form(fields,image,directory,data)
     if not candidates:return {}
     # Never salvage names/model text from a layout without a verified plate.
@@ -265,9 +401,9 @@ def read_form(image,directory,data):
     primary=candidates[0]
     same_vehicle=[f for f in candidates if f.get('license_number')==primary.get('license_number')
                   and f.get('chassis_number')==primary.get('chassis_number')]
-    best=max(same_vehicle if primary.get('chassis_number') else candidates,
+    best=max(same_vehicle if primary.get('chassis_number') or primary.get('_plate_confirmed') else candidates,
              key=lambda f:('chassis_number' in f,len(f)))
-    if 'chassis_number' not in best:
+    if 'chassis_number' not in best and not best.get('_plate_confirmed'):
         return {k:v for k,v in best.items() if k in ('license_number','vehicle_type')}
     # Only merge unambiguous fields from layouts identifying the same vehicle.
     matching=[f for f in candidates if f.get('license_number')==best.get('license_number')
