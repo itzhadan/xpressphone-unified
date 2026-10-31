@@ -109,6 +109,9 @@ def _read_local_license(encoded):
         with tempfile.TemporaryDirectory(prefix='vehicle-license-', ignore_cleanup_errors=True) as directory:
             from israeli_license import read_form
             form = read_form(image,directory,Path(__file__).with_name('tessdata'))
+            if not all(form.get(k) for k in ('license_number','chassis_number','policy_holder_name')):
+                from license_preprocess import recover_form
+                form = recover_form(image,directory,Path(__file__).with_name('tessdata'),form,read_form)
             if form.get('license_number'):
                 return form
             file = Path(directory)/'input.png'
