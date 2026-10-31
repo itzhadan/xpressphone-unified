@@ -31,6 +31,27 @@ FORGET = {'שכח התחברות', 'התנתק מהחשבון'}
 CANCEL = {'בטל', 'ביטול', 'יציאה', 'תפריט', '/start', 'menu', 'ראשי'}
 
 
+def source_review(state):
+    """Compare the draft with the retained OCR values, never certify the image."""
+    source = state.get('source_fields', {})
+    fixed = {'amount', 'total_premium', 'secondary_agent_number', 'vehicle_type'}
+    lines = ['בדיקת הטיוטה מול הקריאה מהמקור:']
+    for key, label in FIELDS:
+        value = state['fields'].get(key, '')
+        if key in fixed:
+            status = 'הגדרת הטופס; לא אימות מהרישיון'
+        elif not source.get(key):
+            status = 'לא אומת מול המקור — נדרשת בדיקה ידנית'
+        elif value == source[key]:
+            status = 'תואם לערך שנקרא אוטומטית'
+        else:
+            status = 'שונה מהקריאה במקור: ' + source[key]
+        lines.append(label + ': ' + (value or '—') + ' [' + status + ']')
+    lines.append('ההשוואה היא לקריאה האוטומטית בלבד, שעלולה לטעות; אין כאן אישור שכל פרט תואם לתמונה. יש להשוות לרישיון לפני האישור.')
+    lines.append('כתוב אשר להפקה, תקן ושם השדה לתיקון (למשל תקן מספר רישוי), או בטל.')
+    return '\n'.join(lines)
+
+
 def check_password_hash(encoded, password):
     try:
         salt, expected = encoded.split(':')
@@ -163,12 +184,16 @@ def _handle_policy_text(phone, text, send_text, send_document):
                     state['index'] += 1
                 if state['index'] == len(FIELDS):
                     state['step'] = 'confirm'
-                    reply = 'בדוק את הפרטים:\n' + '\n'.join(label + ': ' + (state['fields'][key] or '—') for key,label in FIELDS)
-                    reply += '\n\nכתוב אשר להפקה, תקן ושם השדה לתיקון (למשל תקן מספר רישוי), או בטל.'
+                    reply = source_review(state)
+                    state['source_review_shown'] = True
                 else:
                     reply = 'כתוב את ' + FIELDS[state['index']][1] + ':'
         elif state['step'] == 'confirm':
-            if text.strip() not in ('אשר', 'מאשר', 'מאשרת', 'אישור'):
+            if not state.get('source_review_shown'):
+                # Existing sessions must see the new review before confirming.
+                reply = source_review(state)
+                state['source_review_shown'] = True
+            elif text.strip() not in ('אשר', 'מאשר', 'מאשרת', 'אישור'):
                 reply = 'כתוב אשר להפקה, חזור לתיקון או בטל.'
             elif not (BASE / 'template.png').is_file() or not (BASE / 'Rubik-Medium.ttf').is_file():
                 reply = 'קובצי התבנית חסרים בשרת. פנה למנהל; הפרטים נשמרו זמנית.'
@@ -234,9 +259,10 @@ def handle_policy_media(phone, media, download, send_text):
             if not fields:
                 fields = {}
             fields = {k:v for k,v in fields.items() if k in dict(FIELDS) and isinstance(v,str)}
+            source_fields = {k:v for k,v in fields.items() if v and k not in ('amount','total_premium','secondary_agent_number','vehicle_type')}
             fields.update(amount=FIXED_AMOUNT, total_premium=FIXED_AMOUNT, secondary_agent_number='44', vehicle_type='')
             fields.setdefault('vehicle_weight', '')
-            state = {'step':'fields','fields':fields,'index':0,'credential':credential}
+            state = {'step':'fields','fields':fields,'index':0,'credential':credential,'source_fields':source_fields}
             while state['index'] < len(FIELDS) and FIELDS[state['index']][0] in fields:
                 state['index'] += 1
             detected = {k:v for k,v in fields.items() if k not in ('amount', 'total_premium', 'secondary_agent_number', 'vehicle_type', 'vehicle_weight') and v}
@@ -245,7 +271,8 @@ def handle_policy_media(phone, media, download, send_text):
             summary += '\n'.join(label+': '+fields[key] for key,label in FIELDS if key in fields)
             if state['index'] == len(FIELDS):
                 state['step']='confirm'
-                reply=summary+'\n\nכתוב אשר להפקה, תקן ושם השדה לתיקון (למשל תקן מספר רישוי), או בטל.'
+                reply=source_review(state)
+                state['source_review_shown']=True
             else:
                 reply=summary+'\n\nחסר או לא נקרא בבירור: '+FIELDS[state['index']][1]+'. כתוב אותו, או דלג להשארה ריקה. לתיקון קודם: חזור.'
         except Exception as exc:

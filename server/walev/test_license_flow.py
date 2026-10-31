@@ -113,6 +113,29 @@ class LicenseTests(unittest.TestCase):
         self.login();self.upload({'license_number':'12345678','chassis_number':'OLD'})
         self.upload({'license_number':'87654321'})
         self.assertNotIn('chassis_number',self.state()['fields'])
+        self.assertNotIn('chassis_number',self.state()['source_fields'])
+    def test_source_review_reports_manual_difference_without_overwriting_source(self):
+        self.login();self.upload({k:'test' for k,_ in flow.FIELDS})
+        self.say('תקן מספר רישוי');self.say('87654321')
+        self.assertEqual(self.state()['source_fields']['license_number'],'test')
+        self.assertIn('שונה מהקריאה במקור: test',self.messages[-1])
+        self.assertIn('הגדרת הטופס; לא אימות מהרישיון',self.messages[-1])
+        self.assertTrue(self.state()['source_review_shown'])
+    def test_manual_fields_are_not_presented_as_verified(self):
+        report=flow.source_review({'fields':{'license_number':'12345678'}})
+        self.assertIn('לא אומת מול המקור',report)
+        self.assertNotIn('תואם לערך שנקרא אוטומטית',report)
+    def test_legacy_confirmation_displays_review_before_rendering(self):
+        self.login();self.upload({k:'test' for k,_ in flow.FIELDS})
+        state=self.state();state.pop('source_review_shown');state.pop('source_fields')
+        with closing(flow.connect()) as c,c:
+            c.execute('UPDATE policy_state SET state=? WHERE phone=?',(json.dumps(state),'123'))
+        from unittest.mock import Mock
+        send_document=Mock()
+        flow.handle_policy_text('123','אשר',self.send,send_document)
+        send_document.assert_not_called()
+        self.assertEqual(self.state()['step'],'confirm')
+        self.assertIn('לא אומת מול המקור',self.messages[-1])
     def test_cancellation_drops_ocr_result(self):
         self.login()
         def download(mid): self.say('בטל');return 'test'
