@@ -21,3 +21,8 @@ license_*_backup_*/
 *.autofill_new
 *.pdf_fix_new
 customer_documents/
+.bot_secrets.lock
+.vision_settings_*
+policy_review_backup_*/
+license_image_backup_*/
+*_deployment.json

@@ -1,4 +1,4 @@
-"""Local OCR; documents and extracted personal data never go to an AI service."""
+"""Local OCR with an explicitly enabled OpenAI image fallback."""
 import base64
 import io
 import csv
@@ -61,6 +61,28 @@ def extract_fields(text):
     return found
 
 def read_license(encoded):
+    # Validate before either reader so invalid/oversized input cannot be sent.
+    raw = base64.b64decode(encoded, validate=True)
+    if len(raw) > 5*1024*1024:
+        raise ValueError('Image too large')
+    try:
+        local = _read_local_license(encoded)
+    except Exception:
+        from license_vision import configuration
+        if not configuration():
+            raise
+        local = {}
+    try:
+        from license_vision import augment
+        return augment(encoded, local)
+    except Exception as exc:
+        # Never expose provider bodies, keys or extracted data in diagnostics.
+        import logging
+        logging.warning('LICENSE_VISION_FAILURE type=%s', type(exc).__name__)
+        return local
+
+
+def _read_local_license(encoded):
     from PIL import Image, ImageOps
     raw = base64.b64decode(encoded, validate=True)
     if len(raw) > 5*1024*1024: raise ValueError('Image too large')
