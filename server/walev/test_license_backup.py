@@ -23,6 +23,13 @@ class BackupTests(unittest.TestCase):
         self.assertIsNone(backup.normalized('id_number',111111111))
         self.assertIsNone(backup.normalized('license_number',123456789))
 
+    def test_matching_local_vin_can_anchor_name_when_plate_is_unreadable(self):
+        local={'license_number':PLATE,'chassis_number':VIN}
+        cloud={'license_number':PLATE+'-27-5','chassis_number':VIN,'policy_holder_name':'שם לדוגמה'}
+        self.assertEqual(backup.merge(local,cloud,cloud),{**local,'policy_holder_name':'שם לדוגמה'})
+        cloud['license_number']='87654321'
+        self.assertEqual(backup.merge(local,cloud,cloud),local)
+
     def test_disabled_never_sends_or_decodes(self):
         with patch.object(backup, 'settings', return_value=[]), patch.object(backup, 'request_read') as send:
             self.assertEqual(backup.augment('bad base64', {'license_number':PLATE}), {'license_number':PLATE})

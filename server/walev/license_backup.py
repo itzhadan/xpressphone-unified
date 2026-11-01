@@ -176,10 +176,12 @@ def merge(local, first, second):
         value = normalized(key, first.get(key))
         if value and value == normalized(key, second.get(key)):
             agreed[key] = value
-    if not agreed.get('license_number'):
-        return dict(local)
-    # Starting from no local plate requires two agreed vehicle identifiers.
-    if not local.get('license_number') and not agreed.get('chassis_number'):
+    # Existing local identity may be anchored by a matching plate OR full VIN.
+    # Invalid coupon suffixes remain invalid; they are never truncated into plates.
+    shared = any(normalized(k, local.get(k)) and normalized(k, local.get(k)) == agreed.get(k)
+                 for k in ('license_number', 'chassis_number'))
+    if not shared and not (not local.get('license_number') and not local.get('chassis_number')
+                           and agreed.get('license_number') and agreed.get('chassis_number')):
         return dict(local)
     for key in ('license_number', 'chassis_number', 'id_number'):
         if local.get(key) and agreed.get(key) and normalized(key, local[key]) != agreed[key]:
