@@ -1,4 +1,4 @@
-"""Local OCR with an explicitly enabled OpenAI image fallback."""
+"""Local OCR followed by explicitly enabled server-side backup readers."""
 import base64
 import io
 import csv
@@ -69,16 +69,23 @@ def read_license(encoded):
         local = _read_local_license(encoded)
     except Exception:
         from license_vision import configuration
-        if not configuration():
+        from license_backup import settings
+        if not configuration() and not settings():
             raise
         local = {}
     try:
         from license_vision import augment
-        return augment(encoded, local)
+        local = augment(encoded, local)
     except Exception as exc:
         # Never expose provider bodies, keys or extracted data in diagnostics.
         import logging
         logging.warning('LICENSE_VISION_FAILURE type=%s', type(exc).__name__)
+    try:
+        from license_backup import augment as backup
+        return backup(encoded, local)
+    except Exception as exc:
+        import logging
+        logging.warning('LICENSE_BACKUP_FAILURE type=%s', type(exc).__name__)
         return local
 
 

@@ -26,3 +26,6 @@ customer_documents/
 policy_review_backup_*/
 license_image_backup_*/
 *_deployment.json
+
+.backup_settings_*
+policy_cloud_backup_*/
