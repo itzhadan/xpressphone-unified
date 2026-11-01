@@ -17,6 +17,12 @@ class BackupTests(unittest.TestCase):
         output = io.BytesIO(); image.save(output, format='PNG')
         self.encoded = base64.b64encode(output.getvalue()).decode()
 
+    def test_numeric_json_identifiers_are_validated_without_digit_repair(self):
+        self.assertEqual(backup.normalized('license_number',12345678),PLATE)
+        self.assertIsNone(backup.normalized('license_number',True))
+        self.assertIsNone(backup.normalized('id_number',111111111))
+        self.assertIsNone(backup.normalized('license_number',123456789))
+
     def test_disabled_never_sends_or_decodes(self):
         with patch.object(backup, 'settings', return_value=[]), patch.object(backup, 'request_read') as send:
             self.assertEqual(backup.augment('bad base64', {'license_number':PLATE}), {'license_number':PLATE})
