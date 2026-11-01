@@ -88,6 +88,8 @@ def credentials():
 
 
 def _handle_policy_text(phone, text, send_text, send_document):
+    from policy_menu_hint import with_menu_hint
+    send_text = with_menu_hint(send_text)
     phone = str(phone).lstrip('+')
     text = text.strip()
     now = time.time()
@@ -230,6 +232,8 @@ def _handle_policy_text(phone, text, send_text, send_document):
 
 def handle_policy_media(phone, media, download, send_text):
     """Reserve one authenticated session before OCR; ignore stale/cancelled results."""
+    from policy_menu_hint import with_menu_hint
+    send_text = with_menu_hint(send_text)
     phone = str(phone).lstrip('+')
     now = time.time()
     credential = credentials().get(phone)
