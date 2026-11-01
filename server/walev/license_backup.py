@@ -41,6 +41,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def post(url, body, headers):
+    headers = {'User-Agent': 'xpressphone-license-reader/1.0', **headers}
     request = urllib.request.Request(url, data=body, headers=headers, method='POST')
     with urllib.request.build_opener(NoRedirect).open(request, timeout=25) as response:
         raw = response.read(256 * 1024 + 1)
@@ -75,7 +76,10 @@ def views(raw):
     result = []
     for second in (False, True):
         view = ImageOps.autocontrast(image) if second else image.copy()
-        if second:
+        target_width = 2000 if second else 1600
+        if selected is not None:
+            view = view.resize((target_width, round(view.height * target_width / view.width)))
+        elif second:
             view = view.resize((round(view.width * 1.35), round(view.height * 1.35)))
         view.thumbnail((2200, 2200))
         output = io.BytesIO()
@@ -145,7 +149,7 @@ def request_read(provider, key, jpeg):
     body = {'model': 'qwen/qwen3.8-27b', 'temperature': 0,
             'max_completion_tokens': 1400, 'stream': False,
             'response_format': {'type': 'json_object'}, 'messages': [
-                {'role': 'system', 'content': PROMPT + '\nReturn a JSON object with is_vehicle_license boolean and fields object. Fields: ' + ', '.join(KEYS)},
+                {'role': 'system', 'content': PROMPT + '\nThe image may be a cropped license header with its title outside the crop. Return a JSON object with is_vehicle_license boolean and fields object. Fields: ' + ', '.join(KEYS)},
                 {'role': 'user', 'content': [
                     {'type': 'text', 'text': 'Transcribe the printed license fields. Use null when uncertain.'},
                     {'type': 'image_url', 'image_url': {'url': data_url}}]}]}
