@@ -109,6 +109,17 @@ class LicenseTests(unittest.TestCase):
         self.say('תקן סכום');self.assertEqual(self.state()['fields']['amount'],'4799')
         self.say('תקן מספר רישוי');self.say('87654321')
         self.assertEqual(self.state()['step'],'confirm');self.assertEqual(self.state()['fields']['license_number'],'87654321')
+    def test_partial_upload_prompts_for_only_missing_field(self):
+        self.login()
+        original = {key: 'test' for key, _ in flow.FIELDS if key != 'chassis_number'}
+        self.upload(dict(original, chassis_number=' '))
+        self.assertIn('נשאר להשלים פרט אחד בלבד', self.messages[-1])
+        self.assertIn('שלח עכשיו רק את מספר שלדה', self.messages[-1])
+        self.say('1HGCM82633A004352')
+        self.assertEqual(self.state()['step'], 'confirm')
+        self.assertEqual(self.state()['fields']['license_number'], original['license_number'])
+        self.assertIn('כתוב אשר להפקה', self.messages[-1])
+
     def test_repeat_upload_starts_fresh(self):
         self.login();self.upload({'license_number':'12345678','chassis_number':'OLD'})
         self.upload({'license_number':'87654321'})

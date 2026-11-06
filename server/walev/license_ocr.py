@@ -154,6 +154,12 @@ def _read_local_license(encoded):
                     value=reads[0] if len(reads)==2 and reads[0]==reads[1] and re.fullmatch(r'\d{7,9}',reads[0]) else None
                 lines.setdefault(key,[]).append(value)
             text='\n'.join(' '.join(words) for words in lines.values() if words and None not in words)
-    generic=extract_fields(text)
+            generic=extract_fields(text)
+            if not generic.get('license_number'):
+                from license_photo import read_folded_plate
+                plate = read_folded_plate(image, directory, data)
+                if plate:
+                    # Other unanchored fields may belong to a different document.
+                    return {'license_number': plate}
     # Unanchored OCR text must not populate personal or model fields.
     return {k:v for k,v in generic.items() if k in ('license_number','chassis_number','id_number','engine_capacity','vehicle_weight','registration_date')}

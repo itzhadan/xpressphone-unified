@@ -35,6 +35,14 @@ FORGET = {'שכח התחברות', 'התנתק מהחשבון'}
 CANCEL = {'בטל', 'ביטול', 'יציאה', 'תפריט', '/start', 'menu', 'ראשי'}
 
 
+def missing_field_prompt(state):
+    missing = sum(key not in state['fields'] for key, _ in FIELDS)
+    label = FIELDS[state['index']][1]
+    prompt = 'נשאר להשלים פרט אחד בלבד.' if missing == 1 else f'נשארו להשלמה {missing} פרטים.'
+    return (prompt + '\nהפרטים שכבר מולאו נשמרו. שלח עכשיו רק את ' + label +
+            '. אפשר לכתוב דלג כדי להשאיר את השדה ריק.')
+
+
 def source_review(state):
     """Compare the draft with the retained OCR values, never certify the image."""
     source = state.get('source_fields', {})
@@ -193,7 +201,8 @@ def _handle_policy_text(phone, text, send_text, send_document):
                     reply = source_review(state)
                     state['source_review_shown'] = True
                 else:
-                    reply = 'כתוב את ' + FIELDS[state['index']][1] + ':'
+                    reply = (missing_field_prompt(state) if 'source_fields' in state
+                             else 'כתוב את ' + FIELDS[state['index']][1] + ':')
         elif state['step'] == 'confirm':
             if not state.get('source_review_shown'):
                 # Existing sessions must see the new review before confirming.
@@ -266,7 +275,7 @@ def handle_policy_media(phone, media, download, send_text):
             fields = read_license(encoded)
             if not fields:
                 fields = {}
-            fields = {k:v for k,v in fields.items() if k in dict(FIELDS) and isinstance(v,str)}
+            fields = {k:v for k,v in fields.items() if k in dict(FIELDS) and isinstance(v,str) and v.strip()}
             source_fields = {k:v for k,v in fields.items() if v and k not in ('amount','total_premium','secondary_agent_number','vehicle_type')}
             fields.update(amount=FIXED_AMOUNT, total_premium=FIXED_AMOUNT, secondary_agent_number='44', vehicle_type='')
             fields.setdefault('vehicle_weight', '')
@@ -282,7 +291,7 @@ def handle_policy_media(phone, media, download, send_text):
                 reply=source_review(state)
                 state['source_review_shown']=True
             else:
-                reply=summary+'\n\nחסר או לא נקרא בבירור: '+FIELDS[state['index']][1]+'. כתוב אותו, או דלג להשארה ריקה. לתיקון קודם: חזור.'
+                reply=summary+'\n\n'+missing_field_prompt(state)
         except Exception as exc:
             logging.warning('LICENSE_READ_FAILURE stage=%s type=%s',locals().get('stage','start'),type(exc).__name__)
             state = {'step':'fields', 'index':0, 'credential':credential,
