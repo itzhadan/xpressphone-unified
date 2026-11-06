@@ -26,7 +26,11 @@ FIELDS = [
 FIXED_AMOUNT = '4799'
 START = {'העלאת רישיון רכב', 'העלה רישיון רכב', 'הפקת מסמך ביטוח', 'הפקת מסמך', 'הפקת פוליסה', '/policy'}
 REMEMBERED_LOGIN_NOTICE = 'הכניסה נשמרה למספר הוואטסאפ המורשה. להתנתקות כתוב שכח התחברות.'
-READY_REPLY = 'דוגמה ללימוד בלבד — לא אישור ביטוח.\nבחר: 1 — מילוי ידני, 2 — העלאת רישיון רכב. אפשר גם לשלוח ישר תמונה או PDF.\nהסכום קבוע: 4,799 ₪; מספר הפוליסה נשאר מהדוגמה. פרטים שלא ייקראו יישאלו בנפרד.'
+LICENSE_UPLOAD_HINT = ('לפני הצילום או ההעלאה: פרוס את הרישיון על משטח שטוח, בלי קיפולים. '
+                       'צלם ישר, באור אחיד, בלי צל או השתקפות. '
+                       'ודא שכל הדף בתמונה ושהשם, המספרים ושאר הפרטים חדים וקריאים. '
+                       'אם יש לך PDF מקורי, אפשר לשלוח אותו ישירות.')
+READY_REPLY = 'דוגמה ללימוד בלבד — לא אישור ביטוח.\nבחר: 1 — מילוי ידני, 2 — העלאת רישיון רכב. אפשר גם לשלוח ישר תמונה או PDF.\nהסכום קבוע: 4,799 ₪; מספר הפוליסה נשאר מהדוגמה. פרטים שלא ייקראו יישאלו בנפרד.' + '\n\n' + LICENSE_UPLOAD_HINT
 FORGET = {'שכח התחברות', 'התנתק מהחשבון'}
 CANCEL = {'בטל', 'ביטול', 'יציאה', 'תפריט', '/start', 'menu', 'ראשי'}
 
@@ -152,9 +156,9 @@ def _handle_policy_text(phone, text, send_text, send_document):
                      'fields':{'amount':FIXED_AMOUNT, 'total_premium':FIXED_AMOUNT, 'secondary_agent_number':'44', 'vehicle_type':''}}
             reply = 'מילוי ידני לדוגמת לימוד. הסכום ומספר הפוליסה קבועים.\nכתוב את '+FIELDS[0][1]+':\nאפשר לכתוב דלג לשדה חסר, חזור לתיקון או בטל.'
         elif state['step'] == 'license' and text in ('2', 'העלאה', 'העלאת רישיון', 'העלה רישיון'):
-            reply = 'שלח צילום או PDF של רישיון הרכב. אקרא את הפרטים ואבקש רק מה שחסר. המסמך שיופק הוא דוגמה ללימוד בלבד.'
+            reply = 'שלח צילום או PDF של רישיון הרכב. אקרא את הפרטים ואבקש רק מה שחסר. המסמך שיופק הוא דוגמה ללימוד בלבד.' + '\n\n' + LICENSE_UPLOAD_HINT
         elif state['step'] in ('license', 'processing'):
-            reply = 'בחר 1 למילוי ידני, או שלח צילום/PDF של רישיון הרכב לקריאה אוטומטית.' if state['step'] == 'license' else 'הרישיון בבדיקה. אפשר לכתוב בטל.'
+            reply = 'בחר 1 למילוי ידני, או שלח צילום/PDF של רישיון הרכב לקריאה אוטומטית.\n\n' + LICENSE_UPLOAD_HINT if state['step'] == 'license' else 'הרישיון בבדיקה. אפשר לכתוב בטל.'
         elif text.startswith('תקן '):
             target = text[4:].strip()
             index = int(target)-1 if target.isdigit() else next((i for i,(_,label) in enumerate(FIELDS) if label==target), -1)
@@ -221,7 +225,7 @@ def _handle_policy_text(phone, text, send_text, send_document):
             result = send_document(phone, str(path), caption='📄 דוגמה ללימוד בלבד — לא אישור ביטוח')
             if isinstance(result, tuple) and not 200 <= result[0] < 300:
                 raise RuntimeError('Document delivery rejected')
-            send_text(phone, 'דוגמת הלימוד נשלחה. למסמך נוסף כתוב 1 למילוי ידני או העלה רישיון חדש. הסכום נשאר 4,799 ₪.')
+            send_text(phone, 'דוגמת הלימוד נשלחה. למסמך נוסף כתוב 1 למילוי ידני או העלה רישיון חדש. הסכום נשאר 4,799 ₪.' + '\n\n' + LICENSE_UPLOAD_HINT)
         except Exception:
             send_text(phone, 'הפקת המסמך או שליחתו לא הושלמה. פנה למנהל ונסה מחדש באמצעות הפקת מסמך.')
         finally:
