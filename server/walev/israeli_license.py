@@ -120,6 +120,12 @@ def _read_form(image, directory, data, align=False, offset=0):
         values=[re.sub(r'[ -]','',x.strip(' .,:;|')) for x in reads]
         if values[0]==values[1] and re.fullmatch(pattern,values[0]):found[key]=values[0]
     number('license_number',(.68,.111,.98,.149),r'\d{7,8}')
+    if precise is not None and 'license_number' not in found:
+        plate = read_native_identifier(
+            precise, directory, data, (.68, .12, .94, .148), r'\d{7,8}', 'plate',
+        )
+        if plate and verify_coupon_plate(precise, directory, data, plate):
+            found['license_number'] = plate
     number('id_number',(.05,.140,.29,.176),r'\d{7,9}')
     if 'id_number' in found:
         ident=found['id_number'].zfill(9)
