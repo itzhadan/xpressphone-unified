@@ -200,6 +200,27 @@ def _read_form(image, directory, data, align=False, offset=0):
                 if model_code:
                     found['manufacturer_model'] += ' ' + model_code
             break
+    if precise is not None and found.get('license_number') and found.get('chassis_number') and not found.get('manufacturer_model'):
+        maker = read_agreed_cell(precise, directory, data, (.72, .715, .90, .744), 'heb')
+        if re.fullmatch(r"[א-ת׳״'-]+(?: [א-ת׳״'-]+){0,3}", maker) and maker.split()[0] in known_makers:
+            model = read_agreed_cell(precise, directory, data, (.72, .746, .86, .776), 'eng')
+            if not re.fullmatch(r'(?=.*[A-Z])(?=.*[0-9])[A-Z0-9][A-Z0-9 ./-]{1,19}', model):
+                model = read_model(precise, directory, data)
+            if model:
+                found['manufacturer_model'] = maker + ' ' + model
+    if precise is not None and found.get('license_number') and found.get('chassis_number'):
+        if 'vehicle_type_category' not in found:
+            category = read_agreed_cell(precise, directory, data, (.552, .118, .608, .145), 'eng')
+            if re.fullmatch(r'[LMN][1-9][A-Z]?', category):
+                found['vehicle_type_category'] = category
+        if 'registration_date' not in found:
+            date = read_agreed_cell(precise, directory, data, (.56, .25, .67, .281), 'eng')
+            if re.fullmatch(r'(?:0?[1-9]|1[0-2])/(?:19|20)\d{2}', date):
+                found['registration_date'] = date
+        if 'engine_capacity' not in found:
+            capacity = read_agreed_cell(precise, directory, data, (.57, .304, .68, .335), 'eng')
+            if re.fullmatch(r'\d{2,5}', capacity):
+                found['engine_capacity'] = capacity
     if found.get('license_number') and not found.get('chassis_number'):
         found['_plate_confirmed']=verify_coupon_plate(native_image,directory,data,found['license_number'])
     return found
@@ -227,6 +248,29 @@ def read_native_identifier(image,directory,data,box,pattern,label):
     if len(readings[0])==1 and readings[0]==readings[1]:
         return next(iter(readings[0]))
     return None
+
+
+def read_agreed_cell(image, directory, data, box, language):
+    """Read an isolated cell from the aligned form at two scales."""
+    bounds = tuple(round(value * image.width) for value in box)
+    if bounds[3] > image.height:
+        return ''
+    crop = ImageOps.autocontrast(ImageOps.grayscale(image.crop(bounds)))
+    file = Path(directory) / 'lower-vehicle-cell.png'
+    args = ['tesseract', str(file), 'stdout', '-l', language, '--psm', '7']
+    if data.is_dir():
+        args += ['--tessdata-dir', str(data)]
+    reads = []
+    for scale in (3, 4):
+        resized = crop.resize((crop.width * scale, crop.height * scale), Image.Resampling.LANCZOS)
+        ImageOps.expand(resized, border=15, fill=255).save(file)
+        try:
+            result = subprocess.run(args, capture_output=True, check=True, timeout=5,
+                                    env={**os.environ, 'OMP_THREAD_LIMIT': '1', 'OMP_NUM_THREADS': '1'})
+        except (OSError, subprocess.SubprocessError):
+            return ''
+        reads.append(' '.join(result.stdout.decode('utf8', errors='replace').split()))
+    return reads[0] if reads[0] == reads[1] else ''
 
 
 def read_model(image,directory,data,offset=0):
@@ -335,6 +379,18 @@ def complete_form(fields,image,directory,data):
     except subprocess.SubprocessError:
         weight=None
     if weight:fields['vehicle_weight']=weight
+    if image is not None and fields.get('license_number') and fields.get('chassis_number'):
+        paper = stripe_crop(image)
+        if paper is not None:
+            header = read_agreed_cell(paper, directory, data, (.68, .144, .94, .175), 'heb')
+            if re.fullmatch(r"[א-ת׳״'-]{2,}(?: [א-ת׳״'-]{2,}){1,4}", header):
+                coupon = read_agreed_cell(paper, directory, data, (.33, 1.465, .64, 1.51), 'heb')
+                if header == coupon:
+                    fields['policy_holder_name'] = header
+                    address = read_agreed_cell(paper, directory, data, (.48, .171, .945, .197), 'heb')
+                    if (re.fullmatch(r'[א-ת][א-ת0-9 .״׳"/\-]{5,90} \d{5}(?:\d{2})?', address)
+                            and re.search(r'\b\d{1,4}\b', address)):
+                        fields['policy_holder_address'] = address
     fields=read_owner_coupon(fields,image,directory,data)
     fields.pop('_plate_confirmed',None)
     return fields
