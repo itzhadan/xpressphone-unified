@@ -15,6 +15,7 @@ const json = (req, o, s = 200) => new Response(JSON.stringify(o), { status: s, h
 async function whoIs(token) {
   if (!token) return null;
   const r = await fetch(`${ACCOUNTS}/api/ai/site-status?ts=${Date.now()}`, {
+    signal: AbortSignal.timeout(4000),
     headers: { "X-Site-Token": token, Origin: "https://www.expresphone.com", Referer: "https://www.expresphone.com/", "X-Client": "xpressphone-site" },
   });
   if (!r.ok) return null;
@@ -31,7 +32,7 @@ export default async (req) => {
   if (!user || !allowed.includes(user.toLowerCase())) return json(req, { items: [] });
   const q = (new URL(req.url).searchParams.get("q") || "").slice(0, 300);
   if (!q.trim()) return json(req, { items: [] });
-  const r = await fetch(FEED + "?q=" + encodeURIComponent(q), { headers: { "X-Partner-Key": key } }).catch(() => null);
+  const r = await fetch(FEED + "?q=" + encodeURIComponent(q), { headers: { "X-Partner-Key": key }, signal: AbortSignal.timeout(5000) }).catch(() => null);
   if (!r || !r.ok) return json(req, { items: [], error: "feed" });
   const d = await r.json().catch(() => ({}));
   return json(req, { items: Array.isArray(d.items) ? d.items.slice(0, 14) : [] });

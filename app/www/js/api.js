@@ -215,7 +215,11 @@ export function b64ToBlob(b64, type) {
 export async function tpPrices(q) {
   if (!account.token || !q) return '';
   try {
-    const r = await nativeFetch(`${CONFIG.siteUrl}/api/tp-prices?q=${encodeURIComponent(q.slice(0, 300))}`, { cache: 'no-store', credentials: 'omit', headers: { 'X-Site-Token': account.token } });
+    // never hold the answer for long: after 6 s the AI answers without Total Phone's list
+    const r = await Promise.race([
+      nativeFetch(`${CONFIG.siteUrl}/api/tp-prices?q=${encodeURIComponent(q.slice(0, 300))}`, { cache: 'no-store', credentials: 'omit', headers: { 'X-Site-Token': account.token } }),
+      new Promise((_, no) => setTimeout(() => no(new Error('slow')), 6000)),
+    ]);
     const d = r.ok ? await r.json() : {};
     const it = Array.isArray(d.items) ? d.items : [];
     if (!it.length) return '';
