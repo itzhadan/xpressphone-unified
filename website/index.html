@@ -688,6 +688,15 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
   // Site admin (leviydan): keeps the AI open here even when the Cozy admin switch is off
   let SITE_TOKEN='';
   try{SITE_TOKEN=localStorage.getItem('xp_site_token')||''}catch(_){}
+  /* Total Phone's live price list, for allowed accounts only (the server decides; others get nothing) */
+  async function tpPrices(q){
+    if(!SITE_TOKEN)return '';
+    try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);
+      const r=await fetch('/api/tp-prices?q='+encodeURIComponent(q.slice(0,300)),{headers:{'X-Site-Token':SITE_TOKEN},signal:ctl.signal,cache:'no-store'});clearTimeout(t);
+      const d=r.ok?await r.json():{};const it=Array.isArray(d.items)?d.items:[];if(!it.length)return '';
+      return '[מחירון Total Phone עדכני (ספק החלקים) – פריטים שמתאימים לשאלה. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה לפי הרשימה הזו וציין שזה מחיר Total Phone:]\n'+it.map(x=>'- '+x.name+(x.type?' ('+x.type+')':'')+' · מק"ט '+x.sku+' · ₪'+x.price+' · '+(x.inStock?'במלאי':'אזל מהמלאי')).join('\n')+'\n[סוף המחירון]\n\nהשאלה: ';
+    }catch(_){return ''}
+  }
   function setSiteToken(token){SITE_TOKEN=token||'';try{if(SITE_TOKEN)localStorage.setItem('xp_site_token',SITE_TOKEN);else localStorage.removeItem('xp_site_token')}catch(_){}}
   const GREETING_NEW='שיחה חדשה 👋 זה מה שאני יודע לעשות:';
   const historyPanel=byId('xp-history'),historyList=byId('xp-h-list'),historyOpen=byId('xp-history-open'),historyClose=byId('xp-history-close'),newConv=byId('xp-new-conv'),userLabel=byId('xp-user-label'),hUser=byId('xp-h-user');
@@ -1150,7 +1159,9 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
       const modelText=video?video.note+NLx+NLx+'הבקשה של המשתמש: '+(text||'הסבר מה רואים בסרטון ומה קורה בו.'):null;
       const contextForModel=convMessages.slice(-12).map(m=>({role:m.role,content:m.content.slice(0,4000)}));
       saveMessage('user',shownText,!!picture);convMessages.push({role:'user',content:modelText||shownText});
-      const payload={message:modelText||text||(picture?'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.':''),model:model.value};
+      const tpCtx=(!picture&&!video&&text)?await tpPrices(text):'';
+      if(current!==runId)return;
+      const payload={message:modelText||(tpCtx?tpCtx+text:text)||(picture?'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.':''),model:model.value};
       if(picture)payload.images=[picture.split(',')[1]];
       if(conversationId)payload.conversation_id=conversationId;
       if(contextForModel.length)payload.history=contextForModel;

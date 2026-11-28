@@ -1,6 +1,6 @@
 // לשונית העוזר החכם (AI) — צ'אט, תמונה, קול, וידאו, תרגום קולי ו-PDF
 import { CONFIG } from './config.js';
-import { account, checkStatus, conv, chat, transcribe, videoPrepare, transcribeMedia, speak, pdfPlan, pdfApply, b64ToBlob } from './api.js';
+import { account, checkStatus, conv, chat, tpPrices, transcribe, videoPrepare, transcribeMedia, speak, pdfPlan, pdfApply, b64ToBlob } from './api.js';
 import { openAuth, confirmLogout } from './account.js';
 import { haptic, storage, saveFile, copyText, share } from './native.js';
 import { el, esc, icon, toast, openSheet, push, $, $$ } from './ui.js';
@@ -283,7 +283,9 @@ async function send() {
     const modelText = video ? video.note + '\n\nהבקשה של המשתמש: ' + (text || 'הסבר מה רואים בסרטון ומה קורה בו.') : null;
     const history = st.msgs.slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
     save('user', shown, !!pic); st.msgs.push({ role: 'user', content: modelText || shown });
-    const payload = { message: modelText || text || 'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.', model: st.model };
+    const tpCtx = (!pic && !video && text) ? await tpPrices(text) : '';
+    if (run !== st.runId) return;
+    const payload = { message: modelText || (tpCtx ? tpCtx + text : text) || 'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.', model: st.model };
     if (pic) payload.images = [pic.split(',')[1]];
     if (st.convId) payload.conversation_id = st.convId;
     if (history.length) payload.history = history;

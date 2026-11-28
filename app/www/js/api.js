@@ -210,3 +210,17 @@ export function b64ToBlob(b64, type) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Blob([bytes], { type });
 }
+
+// Total Phone's live price list, for allowed accounts only (the site's server decides; others get nothing)
+export async function tpPrices(q) {
+  if (!account.token || !q) return '';
+  try {
+    const r = await nativeFetch(`${CONFIG.siteUrl}/api/tp-prices?q=${encodeURIComponent(q.slice(0, 300))}`, { cache: 'no-store', credentials: 'omit', headers: { 'X-Site-Token': account.token } });
+    const d = r.ok ? await r.json() : {};
+    const it = Array.isArray(d.items) ? d.items : [];
+    if (!it.length) return '';
+    return '[מחירון Total Phone עדכני (ספק החלקים) – פריטים שמתאימים לשאלה. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה לפי הרשימה הזו וציין שזה מחיר Total Phone:]\n'
+      + it.map((x) => `- ${x.name}${x.type ? ` (${x.type})` : ''} · מק"ט ${x.sku} · ₪${x.price} · ${x.inStock ? 'במלאי' : 'אזל מהמלאי'}`).join('\n')
+      + '\n[סוף המחירון]\n\nהשאלה: ';
+  } catch (e) { return ''; }
+}
