@@ -3989,6 +3989,26 @@ def ai_answer(wa_id: str, text: str, images=None):
         return "הגעת למגבלת השאלות לשעה הזו. אפשר להמשיך בעוד זמן קצר, או לבחור נציג מהתפריט.", []
 
     remembered = ("[תמונה] " + question).strip() if images else question
+    if not images:
+        # Total Phone SKUs and prices: only for allowed numbers (TP_PRICE_PHONES), like Leviydan on the site.
+        try:
+            import tp_prices
+            tp_reply = tp_prices.reply_for(wa_id, question, ADMIN_PHONES, log)
+        except Exception as e:
+            log(f"TP PRICES HOOK ERROR {type(e).__name__}")
+            tp_reply = None
+        if tp_reply:
+            if re.search(r"מחיר|עולה|עלות|החלפ|price|cost", question, re.I):
+                try:
+                    from device_assistant import price_reply
+                    own = price_reply(question, load_price_catalog_from_source)
+                    if own and own.startswith("מחירון החלפת מסך"):
+                        tp_reply = own + "\n\n" + tp_reply
+                except Exception as e:
+                    log(f"TP OWN QUOTE ERROR {type(e).__name__}")
+            ai_memory_add(wa_id, "user", remembered)
+            ai_memory_add(wa_id, "assistant", tp_reply[:1500])
+            return tp_reply, []
     if not images and re.search(r"מחיר|עולה|עלות|החלפ|price|cost", question, re.I):
         # Deterministic quotes only for real price questions. Other repair talk ("מתי התיקון מוכן?") goes to the AI.
         from device_assistant import price_reply
