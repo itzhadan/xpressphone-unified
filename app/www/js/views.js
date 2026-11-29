@@ -37,6 +37,7 @@ document.addEventListener('click', (e) => {
   haptic.tap();
   if (v === 'wa') openExternal(WA('שלום, אשמח לעזרה 🙂'));
   else if (v === 'call') openExternal('tel:' + CONFIG.phone);
+  else if (v === 'mail') openExternal('mailto:' + CONFIG.email);
   else if (v === 'tg') openExternal(TG());
   else if (v === 'waze') openExternal(WAZE());
   else if (v === 'wabot') openExternal(BOT('שלום'));
@@ -400,6 +401,7 @@ export function moreScreen() {
       ${row('wa', 'chat', 'bg-wa', 'וואטסאפ', CONFIG.phoneDisplay)}
       ${row('call', 'phone', 'bg-green', 'חיוג', CONFIG.phoneDisplay)}
       ${row('tg', 'send', 'bg-tg', 'טלגרם', '@' + CONFIG.telegramBot)}
+      ${row('mail', 'mail', 'bg-blue', 'מייל', CONFIG.email)}
       ${row('waze', 'pin', 'bg-blue', 'ניווט ב-Waze', esc(CONFIG.address))}
       ${row('wabot', 'bot', 'bg-wa', 'בוט חכם בוואטסאפ', 'אבחון, מחיר ותור · 24/7')}
       ${row('coupon', 'tag', 'bg-orange', 'קופון ₪50 הנחה', 'מקבלים מהבוט בוואטסאפ · בקנייה מעל ₪499')}
