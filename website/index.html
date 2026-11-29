@@ -689,16 +689,31 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
   let SITE_TOKEN='';
   try{SITE_TOKEN=localStorage.getItem('xp_site_token')||''}catch(_){}
   /* Xpressphone's price list (Total Phone × 3 by SKU) for the AI: everyone gets the customer price;
-     the admin (Leviydan) also gets Total Phone's price and his own stock. Only for price / part / SKU questions. */
+     the admin (Leviydan) also gets Total Phone's price and his own stock. Only for price / part / SKU questions.
+     Follow-ups ("וכמה אצלנו באתר?", "מה המחיר באקספרספון?") reuse the items of the last price answer,
+     and the business's own name is never sent to a web search. */
   const TP_ASK=/מחיר|עול[הים]|עלות|כמה|מלאי|יש ל[כך]|מק"?ט|מקט|מסך|מסכים|סולל|גב |שקע|פלט|מצלמ|חלק|ציוד|מלחם|price|cost|stock|sku|screen|battery|\b\d{4,6}\b/i;
+  const XP_OWN=/אקספר[א-ת]*|אקספרס\s*פון|אקס\s*פרס|expres+\s*phone|xpres+\s*phone|xpres+|expres+|אצל(?:נו|ינו|י|כם)\b|שלנו|שלכם|שלי\b|באתר|האתר|כפול\s*3|×\s*3|x3\b/i;
+  let tpLast={items:null,admin:false,at:0};
+  function tpText(it,admin,follow){
+    const head=follow?'[המשך שיחה: המשתמש שואל על אותם פריטים מהתשובה הקודמת. ':'[';
+    if(admin)return head+'מחירון Xpressphone – המשתמש הוא המנהל. "מחיר באתר" = המחיר של Xpressphone ללקוח (מחיר Total Phone כפול 3). לכל פריט הצג תמיד: מק"ט, קודם המחיר באתר ואחריו מחיר Total Phone. כשמשווים זול/יקר, השווה לפי המחיר באתר. Xpressphone/אקספרספון זה העסק של המשתמש, לא חברה אחרת. אל תחפש באינטרנט ואל תשתמש במחירון אחר:]\n'+it.map(x=>'- '+x.name+(x.type?' ('+x.type+')':'')+' · מק"ט '+x.sku+' · מחיר באתר ₪'+x.price+' · מחיר Total Phone ₪'+x.tpPrice+' · מלאי Total Phone: '+(x.tpStock?'יש':'אין')+' · המלאי שלי: '+(x.mine||0)).join('\n')+'\n[סוף המחירון]\n\nהשאלה: ';
+    return head+'מחירון Xpressphone – זה המחירון היחיד. Xpressphone/אקספרספון זה העסק שלנו. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה רק לפי הרשימה הזו, עם המחיר והמק"ט שבה. אל תחפש באינטרנט, אל תמציא מחירים ואל תזכיר ספקים:]\n'+it.map(x=>'- '+x.name+(x.type?' ('+x.type+')':'')+' · מק"ט '+x.sku+' · ₪'+x.price+' · '+(x.inStock?'במלאי':'אזל מהמלאי')).join('\n')+'\n[סוף המחירון]\n\nהשאלה: ';
+  }
   async function tpPrices(q){
-    if(!SITE_TOKEN&&!TP_ASK.test(q))return '';
+    if(!q)return '';
+    const own=XP_OWN.test(q),recent=tpLast.items&&Date.now()-tpLast.at<30*60*1000;
+    if(!SITE_TOKEN&&!TP_ASK.test(q)&&!(own&&recent))return '';
+    /* a follow-up names only us / "the site" and no item: answer about the items of the last price answer */
+    const MODEL=/\d|[a-z]{2,}|מסך|מסכים|סולל|גב |שקע|פלט|מצלמ|אייפון|איפון|סמסונג|שיאומי|גלקסי|רדמי|חלק|ציוד|מלחם/i;
+    if(own&&recent&&!MODEL.test(q.replace(XP_OWN,' '))){tpLast.at=Date.now();return tpText(tpLast.items,tpLast.admin,true)}
+    let it=[],admin=false;
     try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);
-      const r=await fetch('/api/tp-prices?q='+encodeURIComponent(q.slice(0,300)),{headers:SITE_TOKEN?{'X-Site-Token':SITE_TOKEN}:{},signal:ctl.signal,cache:'no-store'});clearTimeout(t);
-      const d=r.ok?await r.json():{};const it=Array.isArray(d.items)?d.items:[];if(!it.length)return '';
-      if(d.admin)return '[מחירון Xpressphone – המשתמש הוא המנהל. לכל פריט שאתה מזכיר הצג תמיד: מק"ט, המחיר באתר (ללקוח) ומחיר Total Phone. פריט זמין אם יש במלאי אצל Total Phone או אצלי. אל תשתמש במחירון אחר:]\n'+it.map(x=>'- '+x.name+(x.type?' ('+x.type+')':'')+' · מק"ט '+x.sku+' · מחיר באתר ₪'+x.price+' · מחיר Total Phone ₪'+x.tpPrice+' · מלאי Total Phone: '+(x.tpStock?'יש':'אין')+' · המלאי שלי: '+(x.mine||0)).join('\n')+'\n[סוף המחירון]\n\nהשאלה: ';
-      return '[מחירון Xpressphone – זה המחירון היחיד. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה רק לפי הרשימה הזו, עם המחיר והמק"ט שבה. אל תמציא מחירים ואל תזכיר ספקים:]\n'+it.map(x=>'- '+x.name+(x.type?' ('+x.type+')':'')+' · מק"ט '+x.sku+' · ₪'+x.price+' · '+(x.inStock?'במלאי':'אזל מהמלאי')).join('\n')+'\n[סוף המחירון]\n\nהשאלה: ';
-    }catch(_){return ''}
+      const r=await fetch('/api/tp-prices?q='+encodeURIComponent(q.replace(XP_OWN,' ').slice(0,300)),{headers:SITE_TOKEN?{'X-Site-Token':SITE_TOKEN}:{},signal:ctl.signal,cache:'no-store'});clearTimeout(t);
+      const d=r.ok?await r.json():{};it=Array.isArray(d.items)?d.items:[];admin=!!d.admin;
+    }catch(_){}
+    if(it.length){tpLast={items:it,admin:admin,at:Date.now()};return tpText(it,admin,false)}
+    return '';
   }
   function setSiteToken(token){SITE_TOKEN=token||'';try{if(SITE_TOKEN)localStorage.setItem('xp_site_token',SITE_TOKEN);else localStorage.removeItem('xp_site_token')}catch(_){}}
   const GREETING_NEW='שיחה חדשה 👋 זה מה שאני יודע לעשות:';
@@ -1165,7 +1180,7 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
       const tpCtx=(!picture&&!video&&text)?await tpPrices(text):'';
       if(current!==runId)return;
       const payload={message:modelText||(tpCtx?tpCtx+text:text)||(picture?'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.':''),model:model.value};
-      if(tpCtx)payload.web='off';/* answer from Total Phone's list right away: no slow web search */
+      if(tpCtx||XP_OWN.test(text||''))payload.web='off';/* price list attached, or a question about our own business: never a web search */
       if(picture)payload.images=[picture.split(',')[1]];
       if(conversationId)payload.conversation_id=conversationId;
       if(contextForModel.length)payload.history=contextForModel;

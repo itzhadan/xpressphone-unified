@@ -213,27 +213,48 @@ export function b64ToBlob(b64, type) {
 
 // Xpressphone's price list (Total Phone × 3 by SKU) for the AI: everyone gets the customer price;
 // the admin (Leviydan) also gets Total Phone's price and his own stock. Only for price / part / SKU questions.
+// Follow-ups ("וכמה אצלנו באתר?", "מה המחיר באקספרספון?") reuse the items of the last price answer,
+// and the business's own name is never sent to a web search.
 const TP_ASK = /מחיר|עול[הים]|עלות|כמה|מלאי|יש ל[כך]|מק"?ט|מקט|מסך|מסכים|סולל|גב |שקע|פלט|מצלמ|חלק|ציוד|מלחם|price|cost|stock|sku|screen|battery|\b\d{4,6}\b/i;
+export const XP_OWN = /אקספר[א-ת]*|אקספרס\s*פון|אקס\s*פרס|expres+\s*phone|xpres+\s*phone|xpres+|expres+|אצל(?:נו|ינו|י|כם)\b|שלנו|שלכם|שלי\b|באתר|האתר|כפול\s*3|×\s*3|x3\b/i;
+let tpLast = { items: null, admin: false, at: 0 };
+function tpText(it, admin, follow) {
+  const head = follow ? '[המשך שיחה: המשתמש שואל על אותם פריטים מהתשובה הקודמת. ' : '[';
+  if (admin) {
+    return head + 'מחירון Xpressphone – המשתמש הוא המנהל. "מחיר באתר" = המחיר של Xpressphone ללקוח (מחיר Total Phone כפול 3). לכל פריט הצג תמיד: מק"ט, קודם המחיר באתר ואחריו מחיר Total Phone. כשמשווים זול/יקר, השווה לפי המחיר באתר. Xpressphone/אקספרספון זה העסק של המשתמש, לא חברה אחרת. אל תחפש באינטרנט ואל תשתמש במחירון אחר:]\n'
+      + it.map((x) => `- ${x.name}${x.type ? ` (${x.type})` : ''} · מק"ט ${x.sku} · מחיר באתר ₪${x.price} · מחיר Total Phone ₪${x.tpPrice} · מלאי Total Phone: ${x.tpStock ? 'יש' : 'אין'} · המלאי שלי: ${x.mine || 0}`).join('\n')
+      + '\n[סוף המחירון]\n\nהשאלה: ';
+  }
+  return head + 'מחירון Xpressphone – זה המחירון היחיד. Xpressphone/אקספרספון זה העסק שלנו. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה רק לפי הרשימה הזו, עם המחיר והמק"ט שבה. אל תחפש באינטרנט, אל תמציא מחירים ואל תזכיר ספקים:]\n'
+    + it.map((x) => `- ${x.name}${x.type ? ` (${x.type})` : ''} · מק"ט ${x.sku} · ₪${x.price} · ${x.inStock ? 'במלאי' : 'אזל מהמלאי'}`).join('\n')
+    + '\n[סוף המחירון]\n\nהשאלה: ';
+}
 export async function tpPrices(q) {
-  if (!q || (!account.token && !TP_ASK.test(q))) return '';
+  if (!q) return '';
+  const own = XP_OWN.test(q);
+  const recent = tpLast.items && Date.now() - tpLast.at < 30 * 60 * 1000;
+  if (!account.token && !TP_ASK.test(q) && !(own && recent)) return '';
+  // a follow-up names only us / "the site" and no item: answer about the items of the last price answer
+  const MODEL = /\d|[a-z]{2,}|מסך|מסכים|סולל|גב |שקע|פלט|מצלמ|אייפון|איפון|סמסונג|שיאומי|גלקסי|רדמי|חלק|ציוד|מלחם/i;
+  if (own && recent && !MODEL.test(q.replace(XP_OWN, ' '))) {
+    tpLast.at = Date.now();
+    return tpText(tpLast.items, tpLast.admin, true);
+  }
+  let it = [], admin = false;
   try {
     // never hold the answer for long: after 6 s the AI answers without the list
     const r = await Promise.race([
-      nativeFetch(`${CONFIG.siteUrl}/api/tp-prices?q=${encodeURIComponent(q.slice(0, 300))}`, { cache: 'no-store', credentials: 'omit', headers: account.token ? { 'X-Site-Token': account.token } : {} }),
+      nativeFetch(`${CONFIG.siteUrl}/api/tp-prices?q=${encodeURIComponent(q.replace(XP_OWN, " ").slice(0, 300))}`, { cache: 'no-store', credentials: 'omit', headers: account.token ? { 'X-Site-Token': account.token } : {} }),
       new Promise((_, no) => setTimeout(() => no(new Error('slow')), 6000)),
     ]);
     const d = r.ok ? await r.json() : {};
-    const it = Array.isArray(d.items) ? d.items : [];
-    if (!it.length) return '';
-    if (d.admin) {
-      return '[מחירון Xpressphone – המשתמש הוא המנהל. לכל פריט שאתה מזכיר הצג תמיד: מק"ט, המחיר באתר (ללקוח) ומחיר Total Phone. פריט זמין אם יש במלאי אצל Total Phone או אצלי. אל תשתמש במחירון אחר:]\n'
-        + it.map((x) => `- ${x.name}${x.type ? ` (${x.type})` : ''} · מק"ט ${x.sku} · מחיר באתר ₪${x.price} · מחיר Total Phone ₪${x.tpPrice} · מלאי Total Phone: ${x.tpStock ? 'יש' : 'אין'} · המלאי שלי: ${x.mine || 0}`).join('\n')
-        + '\n[סוף המחירון]\n\nהשאלה: ';
-    }
-    return '[מחירון Xpressphone – זה המחירון היחיד. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה רק לפי הרשימה הזו, עם המחיר והמק"ט שבה. אל תמציא מחירים ואל תזכיר ספקים:]\n'
-      + it.map((x) => `- ${x.name}${x.type ? ` (${x.type})` : ''} · מק"ט ${x.sku} · ₪${x.price} · ${x.inStock ? 'במלאי' : 'אזל מהמלאי'}`).join('\n')
-      + '\n[סוף המחירון]\n\nהשאלה: ';
-  } catch (e) { return ''; }
+    it = Array.isArray(d.items) ? d.items : []; admin = !!d.admin;
+  } catch (e) { /* no list this time */ }
+  if (it.length) {
+    tpLast = { items: it, admin, at: Date.now() };
+    return tpText(it, admin, false);
+  }
+  return '';
 }
 
 // Xpressphone's whole price list (Total Phone × 3 by SKU). With the admin's sign-in rows also carry tpPrice, tpStock, mine.

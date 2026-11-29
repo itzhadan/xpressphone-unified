@@ -1,6 +1,6 @@
 // לשונית העוזר החכם (AI) — צ'אט, תמונה, קול, וידאו, תרגום קולי ו-PDF
 import { CONFIG } from './config.js';
-import { account, checkStatus, conv, chat, tpPrices, transcribe, videoPrepare, transcribeMedia, speak, pdfPlan, pdfApply, b64ToBlob } from './api.js';
+import { account, checkStatus, conv, chat, tpPrices, XP_OWN, transcribe, videoPrepare, transcribeMedia, speak, pdfPlan, pdfApply, b64ToBlob } from './api.js';
 import { openAuth, confirmLogout } from './account.js';
 import { haptic, storage, saveFile, copyText, share } from './native.js';
 import { el, esc, icon, toast, openSheet, push, $, $$ } from './ui.js';
@@ -286,7 +286,7 @@ async function send() {
     const tpCtx = (!pic && !video && text) ? await tpPrices(text) : '';
     if (run !== st.runId) return;
     const payload = { message: modelText || (tpCtx ? tpCtx + text : text) || 'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.', model: st.model };
-    if (tpCtx) payload.web = 'off'; // answer from Total Phone's list right away: no slow web search
+    if (tpCtx || XP_OWN.test(text || '')) payload.web = 'off'; // price list attached, or a question about our own business: never a web search
     if (pic) payload.images = [pic.split(',')[1]];
     if (st.convId) payload.conversation_id = st.convId;
     if (history.length) payload.history = history;
