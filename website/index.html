@@ -1162,6 +1162,7 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
       const tpCtx=(!picture&&!video&&text)?await tpPrices(text):'';
       if(current!==runId)return;
       const payload={message:modelText||(tpCtx?tpCtx+text:text)||(picture?'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.':''),model:model.value};
+      if(tpCtx)payload.web='off';/* answer from Total Phone's list right away: no slow web search */
       if(picture)payload.images=[picture.split(',')[1]];
       if(conversationId)payload.conversation_id=conversationId;
       if(contextForModel.length)payload.history=contextForModel;

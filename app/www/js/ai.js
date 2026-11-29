@@ -286,6 +286,7 @@ async function send() {
     const tpCtx = (!pic && !video && text) ? await tpPrices(text) : '';
     if (run !== st.runId) return;
     const payload = { message: modelText || (tpCtx ? tpCtx + text : text) || 'תאר מה רואים בתמונה וקרא טקסט ברור. אל תנחש פרטים שאינם קריאים.', model: st.model };
+    if (tpCtx) payload.web = 'off'; // answer from Total Phone's list right away: no slow web search
     if (pic) payload.images = [pic.split(',')[1]];
     if (st.convId) payload.conversation_id = st.convId;
     if (history.length) payload.history = history;
