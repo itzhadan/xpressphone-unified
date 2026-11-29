@@ -35,6 +35,10 @@ export default async (req) => {
   const r = await fetch(FEED + "?q=" + encodeURIComponent(q), { headers: { "X-Partner-Key": key }, signal: AbortSignal.timeout(5000) }).catch(() => null);
   if (!r || !r.ok) return json(req, { items: [], error: "feed" });
   const d = await r.json().catch(() => ({}));
-  return json(req, { items: Array.isArray(d.items) ? d.items.slice(0, 14) : [] });
+  // The AI server treats "מקור"/"קישור"/"link"/"source" anywhere in the text as "send me links" and answers with web links
+  // instead of the list (iPhone screens are "מקורי"). Say "Original" instead, so the answer comes from the list.
+  const safe = t => String(t || "").replace(/מקור[\u0590-\u05ff]*/g, "Original").replace(/קישור[\u0590-\u05ff]*|לינק[\u0590-\u05ff]*|\b(link|url|source)\b/gi, "");
+  const items = Array.isArray(d.items) ? d.items.slice(0, 14).map(x => ({ ...x, name: safe(x.name), type: safe(x.type) })) : [];
+  return json(req, { items });
 };
 export const config = { path: "/api/tp-prices" };
