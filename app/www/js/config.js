@@ -8,6 +8,7 @@ export const CONFIG = {
 
   phone: '0547474646',
   phoneDisplay: '054-747-4646',
+  email: 'info@expresphone.com',
   whatsapp: '972547474646',
   telegramBot: 'expresphon_inc_bot',
   // הבוט החכם בוואטסאפ (מספר נפרד) — אבחון, מחיר, תור וקופונים
