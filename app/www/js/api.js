@@ -211,20 +211,37 @@ export function b64ToBlob(b64, type) {
   return new Blob([bytes], { type });
 }
 
-// Total Phone's live price list, for allowed accounts only (the site's server decides; others get nothing)
+// Xpressphone's price list (Total Phone × 3 by SKU) for the AI: everyone gets the customer price;
+// the admin (Leviydan) also gets Total Phone's price and his own stock. Only for price / part / SKU questions.
+const TP_ASK = /מחיר|עול[הים]|עלות|כמה|מלאי|יש ל[כך]|מק"?ט|מקט|מסך|מסכים|סולל|גב |שקע|פלט|מצלמ|חלק|ציוד|מלחם|price|cost|stock|sku|screen|battery|\b\d{4,6}\b/i;
 export async function tpPrices(q) {
-  if (!account.token || !q) return '';
+  if (!q || (!account.token && !TP_ASK.test(q))) return '';
   try {
-    // never hold the answer for long: after 6 s the AI answers without Total Phone's list
+    // never hold the answer for long: after 6 s the AI answers without the list
     const r = await Promise.race([
-      nativeFetch(`${CONFIG.siteUrl}/api/tp-prices?q=${encodeURIComponent(q.slice(0, 300))}`, { cache: 'no-store', credentials: 'omit', headers: { 'X-Site-Token': account.token } }),
+      nativeFetch(`${CONFIG.siteUrl}/api/tp-prices?q=${encodeURIComponent(q.slice(0, 300))}`, { cache: 'no-store', credentials: 'omit', headers: account.token ? { 'X-Site-Token': account.token } : {} }),
       new Promise((_, no) => setTimeout(() => no(new Error('slow')), 6000)),
     ]);
     const d = r.ok ? await r.json() : {};
     const it = Array.isArray(d.items) ? d.items : [];
     if (!it.length) return '';
-    return '[מחירון Total Phone עדכני (ספק החלקים) – פריטים שמתאימים לשאלה. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה לפי הרשימה הזו וציין שזה מחיר Total Phone:]\n'
+    if (d.admin) {
+      return '[מחירון Xpressphone – המשתמש הוא המנהל. לכל פריט שאתה מזכיר הצג תמיד: מק"ט, המחיר באתר (ללקוח) ומחיר Total Phone. פריט זמין אם יש במלאי אצל Total Phone או אצלי. אל תשתמש במחירון אחר:]\n'
+        + it.map((x) => `- ${x.name}${x.type ? ` (${x.type})` : ''} · מק"ט ${x.sku} · מחיר באתר ₪${x.price} · מחיר Total Phone ₪${x.tpPrice} · מלאי Total Phone: ${x.tpStock ? 'יש' : 'אין'} · המלאי שלי: ${x.mine || 0}`).join('\n')
+        + '\n[סוף המחירון]\n\nהשאלה: ';
+    }
+    return '[מחירון Xpressphone – זה המחירון היחיד. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה רק לפי הרשימה הזו, עם המחיר והמק"ט שבה. אל תמציא מחירים ואל תזכיר ספקים:]\n'
       + it.map((x) => `- ${x.name}${x.type ? ` (${x.type})` : ''} · מק"ט ${x.sku} · ₪${x.price} · ${x.inStock ? 'במלאי' : 'אזל מהמלאי'}`).join('\n')
       + '\n[סוף המחירון]\n\nהשאלה: ';
   } catch (e) { return ''; }
+}
+
+// Xpressphone's whole price list (Total Phone × 3 by SKU). With the admin's sign-in rows also carry tpPrice, tpStock, mine.
+export async function xpList() {
+  const r = await nativeFetch(`${CONFIG.siteUrl}/api/xp-list`, { cache: account.token ? 'no-store' : 'default', credentials: 'omit', headers: account.token ? { 'X-Site-Token': account.token } : {} });
+  if (!r.ok) throw new Error('list');
+  const d = await r.json();
+  const items = (d.items || []).filter((i) => i && i.sku && Number(i.price) > 0);
+  items.sort((a, b) => (b.inStock - a.inStock) || a.cat.localeCompare(b.cat, 'he') || a.name.localeCompare(b.name, 'he'));
+  return { items, admin: !!d.admin };
 }

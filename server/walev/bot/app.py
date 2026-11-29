@@ -2063,6 +2063,15 @@ def parse_price_catalog_from_html(page_html: str):
 
 
 def load_price_catalog_from_source():
+    # 29.11.2026: the one price list is Xpressphone's ×3 list (Total Phone × 3 by SKU), same as the site and the app.
+    try:
+        import tp_prices
+        rows = tp_prices.catalog_rows(log)
+        if rows:
+            return rows
+    except Exception as e:
+        log(f"XP LIST LOAD ERROR {type(e).__name__}")
+    return []
     if PRICE_HTML_PATH and os.path.isfile(PRICE_HTML_PATH):
         try:
             return parse_price_catalog_from_html(Path(PRICE_HTML_PATH).read_text(encoding="utf-8", errors="ignore"))
@@ -2092,9 +2101,10 @@ def get_price_catalog():
         _price_catalog_cache = rows
         _price_catalog_loaded_at = now
         return rows
-    _price_catalog_cache = PRICE_CATALOG
-    _price_catalog_loaded_at = now
-    return PRICE_CATALOG
+    # no old built-in prices any more: only the ×3 list (empty for a minute if the site can't be reached)
+    _price_catalog_cache = []
+    _price_catalog_loaded_at = now - PRICE_CATALOG_CACHE_TTL + 60
+    return []
 
 _EN_TO_HE_KEYS = str.maketrans({
     "q": "/", "w": "'", "e": "ק", "r": "ר", "t": "א", "y": "ט", "u": "ו", "i": "ן", "o": "ם", "p": "פ",
@@ -2574,7 +2584,7 @@ def handle_smart_flow(wa_id: str, text: str) -> bool:
         # Total Phone prices for allowed numbers, when the question names Total Phone (before the repair-price flow)
         try:
             import tp_prices
-            if tp_prices._TP_WORDS.search(t or ""):
+            if tp_prices.is_admin(wa_id, ADMIN_PHONES) or tp_prices._TP_WORDS.search(t or ""):
                 _tp = tp_prices.reply_for(wa_id, t, ADMIN_PHONES, log)
                 if _tp:
                     log("TP PRICES MENU HIT")
@@ -4009,7 +4019,7 @@ def ai_answer(wa_id: str, text: str, images=None):
             log(f"TP PRICES HOOK ERROR {type(e).__name__}")
             tp_reply = None
         if tp_reply:
-            if re.search(r"מחיר|עולה|עלות|החלפ|price|cost", question, re.I):
+            if False:  # 29.11.2026: no second (old) price list next to the ×3 list
                 try:
                     from device_assistant import price_reply
                     own = price_reply(question, load_price_catalog_from_source)

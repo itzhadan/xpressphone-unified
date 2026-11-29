@@ -7,7 +7,8 @@ def price(t):
     m=re.findall(r'[\d,]+',t.replace('₪',' ')); return int(m[0].replace(',','')) if m else None
 T=lambda e:e.get_text(' ',strip=True) if e else ''
 
-# ---- repair prices
+# ---- repair prices: retired 29.11.2026. The app's price list is live now (/api/xp-list, Total Phone × 3 by SKU);
+# prices.html no longer holds a static list, so repairs.json is written empty.
 b=soup('prices.html')
 services=[]
 for f in b.select('.formula-card'):
@@ -34,7 +35,8 @@ for s in b.select('.brand-section'):
             if sm: sm.extract()
             rows.append({'model':T(pm),'type':typ,'series':series,'price':price(T(el.select_one('.p-final'))),'q':(el.get('data-model') or '').lower()})
     brands.append({'id':bid,'emoji':em,'name':name,'rows':rows})
-notice=T(b.select_one('.data-notice'))
+notice=T(b.select_one('.data-notice')) if b.select_one('.data-notice') else ''
+notice=notice or ''
 json.dump({'services':services,'brands':brands,'notice':notice},open(f'{OUT}/repairs.json','w'),ensure_ascii=False,indent=1)
 print('repairs',sum(len(x['rows']) for x in brands))
 

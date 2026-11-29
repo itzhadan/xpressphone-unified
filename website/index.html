@@ -688,13 +688,16 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
   // Site admin (leviydan): keeps the AI open here even when the Cozy admin switch is off
   let SITE_TOKEN='';
   try{SITE_TOKEN=localStorage.getItem('xp_site_token')||''}catch(_){}
-  /* Total Phone's live price list, for allowed accounts only (the server decides; others get nothing) */
+  /* Xpressphone's price list (Total Phone × 3 by SKU) for the AI: everyone gets the customer price;
+     the admin (Leviydan) also gets Total Phone's price and his own stock. Only for price / part / SKU questions. */
+  const TP_ASK=/מחיר|עול[הים]|עלות|כמה|מלאי|יש ל[כך]|מק"?ט|מקט|מסך|מסכים|סולל|גב |שקע|פלט|מצלמ|חלק|ציוד|מלחם|price|cost|stock|sku|screen|battery|\b\d{4,6}\b/i;
   async function tpPrices(q){
-    if(!SITE_TOKEN)return '';
+    if(!SITE_TOKEN&&!TP_ASK.test(q))return '';
     try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);
-      const r=await fetch('/api/tp-prices?q='+encodeURIComponent(q.slice(0,300)),{headers:{'X-Site-Token':SITE_TOKEN},signal:ctl.signal,cache:'no-store'});clearTimeout(t);
+      const r=await fetch('/api/tp-prices?q='+encodeURIComponent(q.slice(0,300)),{headers:SITE_TOKEN?{'X-Site-Token':SITE_TOKEN}:{},signal:ctl.signal,cache:'no-store'});clearTimeout(t);
       const d=r.ok?await r.json():{};const it=Array.isArray(d.items)?d.items:[];if(!it.length)return '';
-      return '[מחירון Total Phone עדכני (ספק החלקים) – פריטים שמתאימים לשאלה. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה לפי הרשימה הזו וציין שזה מחיר Total Phone:]\n'+it.map(x=>'- '+x.name+(x.type?' ('+x.type+')':'')+' · מק"ט '+x.sku+' · ₪'+x.price+' · '+(x.inStock?'במלאי':'אזל מהמלאי')).join('\n')+'\n[סוף המחירון]\n\nהשאלה: ';
+      if(d.admin)return '[מחירון Xpressphone – המשתמש הוא המנהל. לכל פריט שאתה מזכיר הצג תמיד: מק"ט, המחיר באתר (ללקוח) ומחיר Total Phone. פריט זמין אם יש במלאי אצל Total Phone או אצלי. אל תשתמש במחירון אחר:]\n'+it.map(x=>'- '+x.name+(x.type?' ('+x.type+')':'')+' · מק"ט '+x.sku+' · מחיר באתר ₪'+x.price+' · מחיר Total Phone ₪'+x.tpPrice+' · מלאי Total Phone: '+(x.tpStock?'יש':'אין')+' · המלאי שלי: '+(x.mine||0)).join('\n')+'\n[סוף המחירון]\n\nהשאלה: ';
+      return '[מחירון Xpressphone – זה המחירון היחיד. אם שואלים על מחיר, מלאי או מק"ט של חלק, ענה רק לפי הרשימה הזו, עם המחיר והמק"ט שבה. אל תמציא מחירים ואל תזכיר ספקים:]\n'+it.map(x=>'- '+x.name+(x.type?' ('+x.type+')':'')+' · מק"ט '+x.sku+' · ₪'+x.price+' · '+(x.inStock?'במלאי':'אזל מהמלאי')).join('\n')+'\n[סוף המחירון]\n\nהשאלה: ';
     }catch(_){return ''}
   }
   function setSiteToken(token){SITE_TOKEN=token||'';try{if(SITE_TOKEN)localStorage.setItem('xp_site_token',SITE_TOKEN);else localStorage.removeItem('xp_site_token')}catch(_){}}

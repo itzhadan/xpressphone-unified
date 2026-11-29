@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>מלאי ומדבקות | Xpressphone INC</title>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070f;--surf:#0e1526;--surf2:#131d30;--border:rgba(255,255,255,.08);--border2:rgba(0,212,255,.25);--accent:#00d4ff;--text:#eef2ff;--muted:#7d8fb5;--green:#22c55e;--red:#ff6b6b;--yellow:#facc15}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Assistant',system-ui,Arial;background:var(--bg);color:var(--text);min-height:100vh;font-size:16px}
+a{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:24px;font-weight:800;margin:6px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1 small{font-size:13px;color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:9px 16px;border-radius:999px;border:1px solid var(--border2);background:var(--surf);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.tab.on{background:var(--accent);color:#04121a}
+.box{background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+input,select,button{font:inherit}
+input[type=search],input[type=text],input[type=password],select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border2);background:var(--surf2);color:var(--text);font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 180px}
+.btn{padding:11px 16px;border-radius:12px;border:1px solid var(--border2);background:var(--surf2);color:var(--text);font-weight:700;cursor:pointer;flex:0 0 auto}
+.btn.main{background:var(--accent);color:#04121a;border-color:var(--accent)}
+.btn.red{background:rgba(255,107,107,.15);border-color:rgba(255,107,107,.4);color:#ffb4b4}
+.btn.sm{padding:6px 10px;border-radius:9px;font-size:14px}
+.mode{display:flex;gap:6px;flex:0 0 auto}
+.mode .btn.on{outline:2px solid var(--accent)}
+.msg{min-height:22px;font-weight:700;margin-top:8px}
+.msg.ok{color:var(--green)}.msg.err{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
+th{color:var(--muted);font-size:13px;font-weight:700}
+td.sku{direction:ltr;text-align:right;color:var(--muted);font-size:13px;white-space:nowrap}
+td.n{font-weight:600}
+.cnt{display:flex;align-items:center;gap:4px}
+.cnt input{width:64px;padding:6px;text-align:center;border-radius:8px;border:1px solid var(--border2);background:var(--surf2);color:var(--text);font-size:16px}
+.price{white-space:nowrap}
+.tp{color:var(--yellow);font-size:13px;white-space:nowrap}
+.in{color:var(--green)}.out{color:var(--red)}
+.muted{color:var(--muted);font-size:14px}
+.hide-sm{}
+@media(max-width:700px){.hide-sm{display:none}table{font-size:14px}}
+#login{max-width:380px;margin:40px auto}
+#login .row>*{flex:1 1 100%}
+label.chk{display:flex;gap:6px;align-items:center;flex:0 0 auto;cursor:pointer}
+/* stickers */
+#print{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .wrap{display:none}
+  #print{display:block}
+}
+.st{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#000;background:#fff;font-family:Arial,Helvetica,sans-serif;page-break-inside:avoid;break-inside:avoid}
+.st .top{display:flex;justify-content:space-between;align-items:baseline;gap:2mm}
+.st .brand{font-weight:800}
+.st .pr{font-weight:800;direction:ltr}
+.st .nm{font-weight:700;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.st svg{display:block;width:100%}
+.st .code{text-align:center;font-weight:700;direction:ltr;letter-spacing:.5px}
+.preview{background:#fff;border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;max-height:340px;overflow:auto}
+.preview .st{outline:1px dashed #bbb}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📦 מלאי ומדבקות – Xpressphone <small id="who"></small></h1>
+
+  <div id="login" class="box" hidden>
+    <p style="margin-bottom:10px;font-weight:700">כניסת מנהל</p>
+    <div class="row">
+      <input id="lu" type="text" placeholder="שם משתמש" autocomplete="username">
+      <input id="lp" type="password" placeholder="סיסמה" autocomplete="current-password" inputmode="numeric">
+      <button class="btn main" id="lgo">כניסה</button>
+    </div>
+    <div class="msg err" id="lerr"></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="tabs">
+      <button class="tab on" data-t="stock">מלאי</button>
+      <button class="tab" data-t="stickers">מדבקות</button>
+      <button class="tab" data-t="log">יומן</button>
+      <a class="tab" href="prices.html" style="text-decoration:none">← למחירון</a>
+    </div>
+
+    <section id="t-stock">
+      <div class="box">
+        <div class="row">
+          <input id="scan" type="search" placeholder="סרוק מדבקה או הקלד מק״ט / שם חלק" autocomplete="off" autofocus>
+          <div class="mode">
+            <button class="btn on" data-m="use" title="סריקה מורידה 1 מהמלאי">➖ שימוש בתיקון</button>
+            <button class="btn" data-m="add" title="סריקה מוסיפה 1 למלאי">➕ קליטה</button>
+            <button class="btn" data-m="find" title="סריקה רק מחפשת">🔍 חיפוש</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="chk"><input type="checkbox" id="onlyMine"> רק מה שיש לי במלאי</label>
+          <span class="muted" id="sum"></span>
+        </div>
+        <div class="msg" id="smsg"></div>
+      </div>
+      <div class="box" style="overflow-x:auto">
+        <table><thead><tr><th>פריט</th><th class="hide-sm">מק״ט</th><th>מחיר ללקוח</th><th>Total Phone</th><th>המלאי שלי</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+        <button class="btn" id="more" style="margin-top:10px" hidden>הצג עוד</button>
+      </div>
+    </section>
+
+    <section id="t-stickers" hidden>
+      <div class="box">
+        <div class="row">
+          <select id="size">
+            <option value="50x30">מדבקה 50×30 מ״מ (מדפסת מדבקות)</option>
+            <option value="40x30">מדבקה 40×30 מ״מ</option>
+            <option value="40x20">מדבקה 40×20 מ״מ</option>
+            <option value="58x40">מדבקה 58×40 מ״מ</option>
+            <option value="a4">דף A4 – 24 מדבקות (70×37 מ״מ)</option>
+            <option value="a4-65">דף A4 – 65 מדבקות (38×21 מ״מ)</option>
+          </select>
+          <select id="which">
+            <option value="mine">כל מה שיש לי במלאי (מדבקה לכל יחידה)</option>
+            <option value="mine1">כל מה שיש לי במלאי (מדבקה אחת לכל מק״ט)</option>
+            <option value="search">לפי חיפוש (מדבקה אחת לכל מק״ט)</option>
+            <option value="all">כל המק״טים במחירון (מדבקה אחת לכל מק״ט)</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <input id="sq" type="search" placeholder="חיפוש (למשל: מסך אייפון 13)" hidden>
+          <label class="chk"><input type="checkbox" id="withPrice" checked> להדפיס מחיר ללקוח</label>
+          <button class="btn main" id="print-go">🖨️ הדפסה</button>
+        </div>
+        <p class="muted" id="sinfo" style="margin-top:8px"></p>
+      </div>
+      <div class="preview" id="prev"></div>
+    </section>
+
+    <section id="t-log" hidden>
+      <div class="box" style="overflow-x:auto"><table><thead><tr><th>מתי</th><th>פריט</th><th>לפני</th><th>אחרי</th><th>הערה</th></tr></thead><tbody id="logrows"></tbody></table></div>
+    </section>
+  </div>
+</div>
+<div id="print"></div>
+
+<script src="jsbarcode.min.js"></script>
+<script src="xp-list.js?v=1"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = n => '₪' + Number(n || 0).toLocaleString('he-IL', {maximumFractionDigits: 2});
+  const ACC = 'https://walev.pythonanywhere.com';
+  let all = [], bySku = {}, mode = 'use', shown = 50;
+
+  function msg(el, text, ok){ el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  async function api(method, body){
+    const r = await fetch('/api/xp-stock', {method, headers: {'X-Site-Token': XPList.token(), 'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'שגיאה');
+    return d;
+  }
+
+  // ---------- sign-in ----------
+  async function start(){
+    $('who').textContent = 'טוען...';
+    let d;
+    try { d = await XPList.load(); } catch(e){ $('who').textContent = 'המחירון לא נטען. רענן בעוד דקה.'; return; }
+    if (!d.admin){ $('who').textContent = ''; $('login').hidden = false; $('app').hidden = true; return; }
+    all = d.items; bySku = {}; all.forEach(i => bySku[norm(i.sku)] = i);
+    $('login').hidden = true; $('app').hidden = false;
+    $('who').textContent = `${all.length.toLocaleString('he-IL')} מק״טים · מתעדכן מ-Total Phone`;
+    draw(); drawStickers();
+  }
+  const norm = s => String(s || '').trim().toLowerCase();
+  $('lgo').onclick = async () => {
+    const u = $('lu').value.trim(), p = $('lp').value.trim();
+    if (!u || !p) return msg($('lerr'), 'מלא שם משתמש וסיסמה.');
+    msg($('lerr'), 'בודק...', true);
+    try {
+      const r = await fetch(ACC + '/api/ai/site-login', {method: 'POST', credentials: 'omit', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({username: u, pin: p})});
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.ok !== true) return msg($('lerr'), d.error || 'הכניסה נכשלה.');
+      try { localStorage.setItem('xp_site_token', d.token); } catch(e){}
+      $('lp').value = ''; msg($('lerr'), '', true);
+      start();
+    } catch(e){ msg($('lerr'), 'אין חיבור. נסה שוב.'); }
+  };
+  $('lp').onkeydown = e => { if (e.key === 'Enter') $('lgo').click(); };
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.tab[data-t]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tab[data-t]').forEach(x => x.classList.toggle('on', x === b));
+    ['stock', 'stickers', 'log'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t);
+    if (b.dataset.t === 'log') drawLog();
+    if (b.dataset.t === 'stickers') drawStickers();
+  });
+  document.querySelectorAll('.mode .btn').forEach(b => b.onclick = () => {
+    mode = b.dataset.m;
+    document.querySelectorAll('.mode .btn').forEach(x => x.classList.toggle('on', x === b));
+    $('scan').focus();
+  });
+
+  // ---------- stock ----------
+  function list(){
+    const q = $('scan').value.trim();
+    let l = q ? XPList.search(all, q) : all;
+    if ($('onlyMine').checked) l = l.filter(i => i.mine > 0);
+    return l;
+  }
+  function draw(){
+    const l = list();
+    const units = all.reduce((s, i) => s + (i.mine || 0), 0), skus = all.filter(i => i.mine > 0).length;
+    $('sum').textContent = `אצלי במלאי: ${skus} מק״טים, ${units} יחידות`;
+    $('rows').innerHTML = l.slice(0, shown).map(i => `<tr data-sku="${esc(i.sku)}">
+      <td class="n">${esc(i.name)}${i.type ? ` <span class="muted">(${esc(i.type)})</span>` : ''}<div class="muted">${esc(i.cat)}</div></td>
+      <td class="sku hide-sm">${esc(i.sku)}</td>
+      <td class="price">${money(i.price)}</td>
+      <td class="tp">${money(i.tpPrice)}<br><span class="${i.tpStock ? 'in' : 'out'}">${i.tpStock ? 'במלאי' : 'אזל'}</span></td>
+      <td><div class="cnt"><button class="btn sm" data-a="-1">−</button><input type="number" min="0" inputmode="numeric" value="${i.mine || 0}"><button class="btn sm" data-a="1">+</button></div></td>
+      <td><button class="btn sm red" data-a="use" title="השתמשתי בחלק בתיקון">🔧 תיקון</button></td>
+    </tr>`).join('') || '<tr><td colspan="6" class="muted">לא נמצא. בדוק את המק״ט.</td></tr>';
+    $('more').hidden = l.length <= shown;
+  }
+  async function change(sku, body, note){
+    const it = all.find(i => i.sku === sku);
+    try {
+      const d = await api('POST', Object.assign({sku, note}, body));
+      if (it) { it.mine = d.count; it.inStock = it.tpStock || d.count > 0; }
+      msg($('smsg'), `${it ? it.name : sku}: במלאי שלי עכשיו ${d.count}`, true);
+      draw();
+    } catch(e){ msg($('smsg'), 'לא נשמר: ' + e.message); }
+  }
+  $('rows').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const sku = b.closest('tr').dataset.sku;
+    if (b.dataset.a === 'use') change(sku, {add: -1}, 'שימוש בתיקון');
+    else change(sku, {add: Number(b.dataset.a)}, b.dataset.a === '1' ? 'הוספה' : 'הורדה');
+  };
+  $('rows').onchange = e => {
+    if (e.target.tagName !== 'INPUT') return;
+    change(e.target.closest('tr').dataset.sku, {set: Math.max(0, Math.floor(Number(e.target.value) || 0))}, 'עדכון כמות');
+  };
+  let t = null;
+  $('scan').oninput = () => { clearTimeout(t); t = setTimeout(() => { shown = 50; draw(); }, 200); };
+  $('scan').onkeydown = e => {
+    if (e.key !== 'Enter') return;
+    const v = $('scan').value.trim(), it = bySku[norm(v)];
+    if (!it) { shown = 50; draw(); return; }
+    if (mode === 'use') change(it.sku, {add: -1}, 'שימוש בתיקון (סריקה)');
+    else if (mode === 'add') change(it.sku, {add: 1}, 'קליטה (סריקה)');
+    else { draw(); return; }
+    $('scan').value = ''; setTimeout(() => { $('scan').value = it.sku; draw(); $('scan').value = ''; $('scan').focus(); }, 50);
+  };
+  $('onlyMine').onchange = () => { shown = 50; draw(); };
+  $('more').onclick = () => { shown += 50; draw(); };
+
+  // ---------- log ----------
+  async function drawLog(){
+    $('logrows').innerHTML = '<tr><td colspan="5" class="muted">טוען...</td></tr>';
+    try {
+      const d = await api('GET');
+      $('logrows').innerHTML = (d.log || []).map(x => { const it = all.find(i => i.sku === x.sku); return `<tr><td class="muted">${new Date(x.at).toLocaleString('he-IL')}</td><td>${esc(it ? it.name : '')} <span class="muted">${esc(x.sku)}</span></td><td>${x.before}</td><td>${x.after}</td><td class="muted">${esc(x.note)}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">עוד אין שינויים.</td></tr>';
+    } catch(e){ $('logrows').innerHTML = '<tr><td colspan="5" class="muted">היומן לא נטען.</td></tr>'; }
+  }
+
+  // ---------- stickers ----------
+  const SIZES = {
+    '50x30': {w: 50, h: 30, page: '50mm 30mm', cols: 0}, '40x30': {w: 40, h: 30, page: '40mm 30mm', cols: 0},
+    '40x20': {w: 40, h: 20, page: '40mm 20mm', cols: 0}, '58x40': {w: 58, h: 40, page: '58mm 40mm', cols: 0},
+    'a4': {w: 70, h: 37, page: 'A4', cols: 3, rows: 8, mt: 4.5, ml: 0}, 'a4-65': {w: 38.1, h: 21.2, page: 'A4', cols: 5, rows: 13, mt: 10.7, ml: 4.7}
+  };
+  function stickerItems(){
+    const w = $('which').value;
+    if (w === 'mine') return all.filter(i => i.mine > 0).flatMap(i => Array(Math.min(i.mine, 200)).fill(i));
+    if (w === 'mine1') return all.filter(i => i.mine > 0);
+    if (w === 'search') { const q = $('sq').value.trim(); return q ? XPList.search(all, q) : []; }
+    return all;
+  }
+  function sticker(i, s, withPrice){
+    const small = s.h <= 22, fs = small ? 2.2 : s.h <= 30 ? 2.7 : 3.2;
+    const pad = small ? 1 : 1.6;
+    return `<div class="st" style="width:${s.w}mm;height:${s.h}mm;padding:${pad}mm ${pad + .4}mm">
+      <div class="top" style="font-size:${fs}mm"><span class="brand">Xpressphone</span>${withPrice ? `<span class="pr">${money(i.price)}</span>` : ''}</div>
+      <div class="nm" style="font-size:${fs}mm">${esc(i.name)}${i.type ? ' · ' + esc(i.type) : ''}</div>
+      <svg class="bc" data-code="${esc(i.sku)}" style="height:${(s.h * (small ? .32 : .36)).toFixed(1)}mm"></svg>
+      <div class="code" style="font-size:${fs}mm">${esc(i.sku)}</div>
+    </div>`;
+  }
+  function barcodes(root){
+    if (!window.JsBarcode) return;
+    root.querySelectorAll('svg.bc').forEach(el => { try { JsBarcode(el, el.dataset.code, {format: 'CODE128', displayValue: false, margin: 0, height: 40, width: 2}); el.setAttribute('preserveAspectRatio', 'none'); } catch(e){} });
+  }
+  function drawStickers(){
+    $('sq').hidden = $('which').value !== 'search';
+    const items = stickerItems(), s = SIZES[$('size').value];
+    const sheets = s.cols ? Math.ceil(items.length / (s.cols * s.rows)) : 0;
+    $('sinfo').textContent = items.length ? `${items.length.toLocaleString('he-IL')} מדבקות${sheets ? ` · ${sheets} דפי A4` : ''}. בתצוגה למטה 12 הראשונות.` : ($('which').value === 'mine' || $('which').value === 'mine1' ? 'עוד אין לך פריטים במלאי. הזן כמויות בלשונית "מלאי".' : 'הקלד חיפוש.');
+    $('prev').innerHTML = items.slice(0, 12).map(i => sticker(i, s, $('withPrice').checked)).join('');
+    barcodes($('prev'));
+  }
+  ['size', 'which', 'withPrice'].forEach(id => $(id).onchange = drawStickers);
+  let st = null; $('sq').oninput = () => { clearTimeout(st); st = setTimeout(drawStickers, 250); };
+  $('print-go').onclick = () => {
+    const items = stickerItems(), s = SIZES[$('size').value], wp = $('withPrice').checked;
+    if (!items.length) return;
+    if (items.length > 3000 && !confirm(`להדפיס ${items.length} מדבקות?`)) return;
+    let html = '';
+    if (s.cols) {
+      const per = s.cols * s.rows;
+      for (let p = 0; p < items.length; p += per)
+        html += `<div style="width:210mm;height:297mm;padding:${s.mt}mm ${s.ml}mm 0;display:grid;grid-template-columns:repeat(${s.cols},${s.w}mm);grid-auto-rows:${s.h}mm;justify-content:center;page-break-after:always;break-after:page">${items.slice(p, p + per).map(i => sticker(i, s, wp)).join('')}</div>`;
+    } else html = items.map(i => sticker(i, s, wp).replace('class="st"', 'class="st" style-break="1"')).join('');
+    let ps = document.getElementById('page-style');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'page-style'; document.head.appendChild(ps); }
+    ps.textContent = `@page{size:${s.page};margin:0} @media print{.st[style-break]{page-break-after:always;break-after:page}}`;
+    $('print').innerHTML = html;
+    barcodes($('print'));
+    setTimeout(() => window.print(), 300);
+  };
+
+  start();
+})();
+</script>
+</body>
+</html>
