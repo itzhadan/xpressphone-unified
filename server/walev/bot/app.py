@@ -184,7 +184,6 @@ ADMIN_PHONES = {"972547474646"}  # בלי +
 BUSINESS_NAME = "Expresphone"
 BUSINESS_SUB = "מעבדה לתיקון סלולר עד בית הלקוח"
 BUSINESS_PHONE = "054-7474646"
-BUSINESS_EMAIL = "info@expresphone.com"
 BUSINESS_NOTE_1 = "עוסק פטור – ללא מע״מ"
 BUSINESS_NOTE_2 = "אחריות על תיקון לפי סוג עבודה • ללא אחריות על נזקי מים"
 NOTE_DEFAULT = "יתכנו שינויים לרכיבים מקוריים/פירוק"
@@ -3739,7 +3738,6 @@ def _tool_business_info(wa_id: str, args: dict):
     parts = [
         f"{BUSINESS_NAME} — {BUSINESS_SUB}",
         f"טלפון: {BUSINESS_PHONE}",
-        f"מייל: {BUSINESS_EMAIL}",
         BUSINESS_NOTE_1,
         BUSINESS_NOTE_2,
         f"אתר: {SITE_URL}",
@@ -5186,7 +5184,7 @@ def quick_answer(wa_id: str, text: str) -> bool:
         send_website(wa_id)
         return True
     if _PHONE_RE.search(t):
-        wa_send_text(wa_id, f"📞 {BUSINESS_PHONE} (גם בווטסאפ)\n📧 {BUSINESS_EMAIL}\nאפשר גם לכתוב לי כאן ואעביר לנציג 🙂")
+        wa_send_text(wa_id, f"📞 {BUSINESS_PHONE} (גם בווטסאפ). אפשר גם לכתוב לי כאן ואעביר לנציג 🙂")
         return True
     if _DELIVERY_RE.search(t):
         wa_send_buttons(
