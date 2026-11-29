@@ -2571,6 +2571,17 @@ def handle_smart_flow(wa_id: str, text: str) -> bool:
     # --- זיהוי כוונה ראשונית ---
     if not step:
         intent = detect_intent(t)
+        # Total Phone prices for allowed numbers, when the question names Total Phone (before the repair-price flow)
+        try:
+            import tp_prices
+            if tp_prices._TP_WORDS.search(t or ""):
+                _tp = tp_prices.reply_for(wa_id, t, ADMIN_PHONES, log)
+                if _tp:
+                    log("TP PRICES MENU HIT")
+                    wa_send_text(wa_id, _tp)
+                    return True
+        except Exception as _e:
+            log(f"TP PRICES MENU ERROR {type(_e).__name__}")
 
         if intent == "water":
             offer_fixed_price_service(wa_id, "טיפול / עיכוב קורוזיה", CORROSION_TREATMENT_PRICE, CORROSION_TREATMENT_TEXT)
