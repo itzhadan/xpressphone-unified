@@ -15,9 +15,9 @@ CORE_FIELDS = ('license_number', 'chassis_number', 'policy_holder_name', 'id_num
 def _spatial_recovery(image, directory, data, form):
     """Retry sampled text at different resolutions, retaining verified fields."""
     from license_sparse import read_sparse
-    deadline = time.monotonic() + 40
+    deadline = time.monotonic() + 60
     rejected = set()
-    for scale in (1, .85):
+    for scale in (1, .85, .75):
         if all(form.get(key) for key in CORE_FIELDS):
             break
         remaining = deadline - time.monotonic()

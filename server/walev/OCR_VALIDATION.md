@@ -106,3 +106,21 @@ exception class, never extracted values, provider bodies or keys.
 owner at the accepted scales; it must request that missing field. A 150% trial
 produced a truncated name and was deliberately not added. No universal reading
 or end-to-end WhatsApp success is claimed from these tests.
+
+### Exact WhatsApp upload from 01:41
+
+The actual JPEG was downloaded from the user's WhatsApp conversation into a
+private local test file (1,525,228 bytes, matching the live request byte count;
+4032×3024 pixels). The production two-resolution pipeline returned no fields
+for these exact bytes locally as well. At the correct rotation the sparse
+engine misread the document title as a truncated word, so its title-pair gate
+rejected the page before extracting otherwise visible fields. The additional
+75% sampling pass recovered the plate, VIN, ID and full owner name exactly in
+the complete local pipeline (10 seconds). Other exploratory scales produced a
+truncated owner, so those scales were not enabled. The shared spatial budget
+is now 60 seconds for three passes; it does not relax identity checks.
+
+102 synthetic tests passed. The exact-upload local test is distinct from the
+previous WSGI tests on re-encoded photographs. External OCR providers are not
+configured in the production bot. This change adds a local reading strategy,
+not an independent cloud provider or a guarantee of no recognition errors.

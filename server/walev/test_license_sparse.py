@@ -131,7 +131,6 @@ class IntegrationTests(unittest.TestCase):
              patch('license_preprocess.recover_form',side_effect=lambda image,directory,data,first,reader:first):
             self.assertEqual(license_ocr._read_local_license(base64.b64encode(body.getvalue()).decode()),first)
 
-if __name__=='__main__':unittest.main()
 
 class ResolutionRecoveryTests(unittest.TestCase):
     def test_empty_first_pass_retries_at_another_resolution(self):
@@ -145,7 +144,7 @@ class ResolutionRecoveryTests(unittest.TestCase):
     def test_retry_from_different_vehicle_does_not_mix_people(self):
         first={'license_number':PLATE,'id_number':'123456782'}
         other={'license_number':'87654321','policy_holder_name':'אחר לדוגמה'}
-        with patch.object(sparse,'read_sparse',side_effect=[{},other]):
+        with patch.object(sparse,'read_sparse',side_effect=[{},other,{}]):
             result=license_ocr._spatial_recovery(Image.new('RGB',(1200,1800)),'.',Path('.'),first.copy())
         self.assertEqual(result,first)
 
@@ -164,3 +163,13 @@ class ResolutionRecoveryTests(unittest.TestCase):
         with patch.object(sparse,'read_sparse',return_value=fields),self.assertLogs(level='WARNING') as log:
             license_ocr._spatial_recovery(Image.new('RGB',(1200,1800)),'.',Path('.'),{})
         self.assertFalse(any(value in '\n'.join(log.output) for value in fields.values()))
+
+    def test_third_resolution_can_recover_whatsapp_sampling_failure(self):
+        fields=dict(license_number=PLATE,chassis_number=VIN,
+                    id_number='123456782',policy_holder_name='אדם לדוגמה')
+        with patch.object(sparse,'read_sparse',side_effect=[{}, {}, fields]) as reader:
+            result=license_ocr._spatial_recovery(Image.new('RGB',(1200,1800)),'.',Path('.'),{})
+        self.assertEqual(result,fields)
+        self.assertEqual(reader.call_args_list[2].args[0].size,(900,1350))
+
+if __name__=='__main__':unittest.main()
