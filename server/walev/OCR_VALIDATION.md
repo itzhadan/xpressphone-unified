@@ -38,3 +38,28 @@
 הקוד נשמר בענף השינויים ב־Git; עדכון המאגר אינו פריסה. צריך להתקין את
 הגרסה שנבדקה בשרת הקיים, לבצע Reload, ולבדוק מסמך מורשה בווטסאפ. כניסת
 Flask הפעילה וקבצי יצירת המסמך אינם חלק מהעותק המקומי ולכן לא הוחלפו.
+
+## 2026-12-01 — spatial fallback for phone photographs
+
+`license_sparse.py` adds a local fallback using Tesseract sparse-text segmentation,
+word coordinates, ordinary rotations, and repeated isolated-word reads. A recognized
+vehicle-license title and an agreed plate anchor the document. Numeric identifiers
+must repeat without changing characters; identity numbers also pass the checksum.
+Name words must form a contiguous row next to the owners caption and repeat.
+One unread field does not discard other confirmed fields. A 25-second deadline
+limits new subprocess work; each OCR call also has an eight-second cap.
+
+The fallback supplements plate, VIN, identity number and owner name. Other fields
+continue through the existing readers. It does not claim complete extraction,
+independent authenticity verification, or accuracy on every photograph. The PDF
+review/confirmation and authorization flows remain unchanged. No new external
+provider, API key or client-computer dependency was added.
+
+Private local validation on two supplied paper-license photographs (one sideways,
+one upright) after size-limited JPEG conversion recovered all four core fields
+correctly through `_read_local_license`, approximately three seconds per image.
+Photographs and expected personal values are excluded from this repository.
+A separate JPEG re-encoding variation still omitted some core fields, showing that
+compression/segmentation remains a limitation. This is an improvement, not a claim
+that the entire form is read or all difficult images are solved. Server deployment
+and WhatsApp validation must be recorded separately.

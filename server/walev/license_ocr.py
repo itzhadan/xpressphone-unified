@@ -116,6 +116,28 @@ def _read_local_license(encoded):
         with tempfile.TemporaryDirectory(prefix='vehicle-license-', ignore_cleanup_errors=True) as directory:
             from israeli_license import read_form
             form = read_form(image,directory,Path(__file__).with_name('tessdata'))
+            if not all(form.get(k) for k in ('license_number','chassis_number','policy_holder_name','id_number')):
+                # Spatial word detection handles rotated/faded photos without
+                # depending on a single fixed table crop. It remains local.
+                try:
+                    from license_sparse import read_sparse
+                    sparse=read_sparse(image,directory,Path(__file__).with_name('tessdata'),first=form)
+                except (OSError,subprocess.SubprocessError,ValueError):
+                    sparse={}
+                same_vehicle=(not form.get('license_number') or
+                              sparse.get('license_number')==form['license_number'])
+                same_vin=(not form.get('chassis_number') or not sparse.get('chassis_number') or
+                          sparse['chassis_number']==form['chassis_number'])
+                same_id=(not form.get('id_number') or not sparse.get('id_number') or
+                         sparse['id_number']==form['id_number'])
+                if sparse.get('license_number') and same_vehicle and same_vin and same_id:
+                    for key,value in sparse.items():
+                        if key in form and form[key]!=value:
+                            # Preserve other fields, but leave a disagreement
+                            # for the user's explicit review/completion.
+                            form.pop(key,None)
+                        else:
+                            form[key]=value
             if not all(form.get(k) for k in ('license_number','chassis_number','policy_holder_name')):
                 from license_preprocess import recover_form
                 form = recover_form(image,directory,Path(__file__).with_name('tessdata'),form,read_form)
