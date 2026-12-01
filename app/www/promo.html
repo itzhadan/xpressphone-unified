@@ -1,0 +1,502 @@
+<!doctype html>
+<!-- Generated from website/telegram.html (without the passcode screen). The app shows it only to the admin. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Xpressphone קידום טלגרם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap">
+<style>
+/* Layout: dark brand shell, one column; order widget is the centerpiece, prices table below. Single dark theme by choice (matches the Xpressphone logo). */
+:root{
+  --bg:#05070d; --surface:#0c111c; --surface-2:#111827; --line:#1e2a3c;
+  --fg:#e8eef8; --muted:#93a1b8;
+  --cyan:#22d3ee; --violet:#a78bfa; --ok:#34d399;
+  --grad:linear-gradient(90deg,var(--cyan),var(--violet));
+  --display:"Rubik","Heebo",system-ui,sans-serif;
+  --body:"Heebo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;direction:rtl}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--cyan)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.25;margin:0}
+h2{font-size:clamp(1.5rem,3.2vw,2rem)}
+h3{font-size:1.1rem}
+p{margin:0}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg)}
+.brand svg{width:36px;height:36px;flex:none}
+.brand b{font-family:var(--display);font-size:1.25rem;letter-spacing:.2px;direction:ltr}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:.92rem}
+.nav a{color:var(--muted);text-decoration:none}
+.nav a:hover{color:var(--fg)}
+@media (max-width:640px){.nav{display:none}}
+
+.crumbs{font-size:.85rem;color:var(--muted);padding-block:18px 0}
+.crumbs span{margin-inline:6px;opacity:.6}
+
+/* hero */
+.hero{padding-block:28px 12px;display:grid;gap:18px}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:800}
+.hero p.lead{color:var(--muted);font-size:1.1rem;max-width:60ch}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.steps3 div{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--muted)}
+.steps3 i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:.85rem;color:var(--bg);background:var(--grad)}
+@media (max-width:720px){.steps3{grid-template-columns:1fr}}
+
+/* tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-block:22px 14px}
+.tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:.92rem;background:transparent;font-family:inherit;cursor:default}
+.tab[aria-current="true"]{color:var(--fg);border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 12%,transparent)}
+.tab small{opacity:.7;margin-inline-start:4px}
+
+/* order widget */
+.order{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:22px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;position:relative;overflow:hidden}
+.order::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad)}
+@media (max-width:820px){.order{grid-template-columns:1fr}}
+.order label.h{font-family:var(--display);font-weight:700;font-size:1.15rem;display:block;margin-bottom:12px}
+.qty-big{font-family:var(--display);font-size:2.4rem;font-weight:800}
+.qty-big small{font-size:1rem;color:var(--muted);font-weight:500;margin-inline-start:6px}
+input[type=range]{width:100%;accent-color:var(--cyan);margin-block:10px 4px}
+.range-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;padding:7px 12px;font-family:inherit;font-size:.9rem;cursor:pointer}
+.chip:hover{border-color:var(--cyan)}
+.chip[aria-pressed="true"]{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 14%,var(--surface-2))}
+.exact{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.exact span{color:var(--muted);font-size:.9rem}
+.stepper{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper button{width:38px;background:var(--surface-2);border:0;color:var(--fg);font-size:1.2rem;cursor:pointer}
+.stepper input{width:100px;text-align:center;background:var(--bg);color:var(--fg);border:0;font:inherit;padding:8px 4px}
+.side{display:grid;gap:14px;align-content:start}
+.side .lbl{font-size:.9rem;color:var(--muted)}
+.side input[type=url],.side input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--fg);font:inherit;direction:ltr;text-align:left}
+.price-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-block:12px;border-block:1px solid var(--line)}
+.price-line b{font-family:var(--display);font-size:2rem}
+.price-line .per{color:var(--muted);font-size:.85rem}
+.cta{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:14px;font-family:var(--display);font-weight:700;font-size:1.05rem;color:#05070d;background:var(--grad);cursor:pointer;text-decoration:none}
+.cta:hover{filter:brightness(1.08)}
+.fine{font-size:.82rem;color:var(--muted)}
+.done{border:1px solid color-mix(in srgb,var(--ok) 50%,var(--line));background:color-mix(in srgb,var(--ok) 8%,var(--surface));border-radius:12px;padding:12px;font-size:.9rem}
+
+/* sections */
+section{padding-block:56px 0}
+.sec-head{display:grid;gap:8px;margin-bottom:22px}
+.sec-head p{color:var(--muted);max-width:62ch}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.grid3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:8px;align-content:start}
+.card p{color:var(--muted);font-size:.95rem}
+.ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--cyan) 12%,transparent);color:var(--cyan)}
+.ico svg{width:18px;height:18px}
+
+/* featured prices */
+.pkg{position:relative;text-align:center;gap:6px;padding-block:26px}
+.pkg .q{font-family:var(--display);font-size:1.6rem;font-weight:800}
+.pkg .q small{display:block;font-size:.85rem;color:var(--muted);font-weight:500}
+.pkg .p{font-family:var(--display);font-size:2.2rem;font-weight:800}
+.pkg .save{color:var(--ok);font-size:.85rem}
+.pkg button{margin-top:8px}
+.pkg.hot{border-color:color-mix(in srgb,var(--violet) 60%,var(--line))}
+.badge{position:absolute;top:-11px;inset-inline-start:50%;translate:50% 0;background:var(--grad);color:#05070d;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+
+/* table */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:18px}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{padding:12px 16px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:.8rem;letter-spacing:.4px;color:var(--muted);font-weight:500;background:var(--surface)}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface)}
+td.save{color:var(--ok)}
+
+/* lists */
+.checks{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.checks li{display:flex;gap:10px;align-items:flex-start;color:var(--muted)}
+.checks li::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--grad)}
+.checks b{color:var(--fg);font-weight:500}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.size-row{display:flex;justify-content:space-between;gap:12px;padding-block:10px;border-bottom:1px solid var(--line)}
+.size-row:last-child{border-bottom:0}
+.size-row span{color:var(--muted)}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding-block:14px}
+summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--cyan);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);padding-top:8px;max-width:70ch}
+
+/* closing */
+.closing{margin-top:56px;border:1px solid var(--line);border-radius:18px;padding:32px 22px;text-align:center;display:grid;gap:14px;justify-items:center;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--violet) 14%,transparent),transparent 60%),var(--surface)}
+.closing .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ghost{border:1px solid var(--line);border-radius:12px;padding:13px 20px;color:var(--fg);text-decoration:none;font-family:var(--display);font-weight:500}
+.closing .cta{width:auto;padding-inline:26px}
+.related{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px;font-size:.9rem}
+.related a{color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none}
+
+footer{margin-top:64px;border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:.88rem}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
+footer h4{color:var(--fg);font-family:var(--display);margin:0 0 8px;font-size:.95rem}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+footer .bottom{margin-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="xg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+  </defs>
+  <symbol id="xlogo" viewBox="0 0 40 40">
+    <rect x="1" y="1" width="38" height="38" rx="10" fill="#0c111c" stroke="url(#xg)" stroke-opacity=".55"/>
+    <path d="M12 12 L28 28 M28 12 L12 28" stroke="url(#xg)" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </symbol>
+</svg>
+
+<style>
+.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:8px}
+@media (max-width:980px){.hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.hub{grid-template-columns:1fr}}
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden;cursor:pointer;text-align:right;color:var(--fg);font:inherit}
+.svc::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad);opacity:.5}
+.svc:hover,.svc[aria-pressed="true"]{border-color:var(--cyan)}
+.svc[aria-pressed="true"]::before{opacity:1}
+.svc .ico{width:44px;height:44px;border-radius:12px}
+.svc .ico svg{width:22px;height:22px}
+.svc h3{font-size:1.08rem}
+.svc p{color:var(--muted);font-size:.9rem;min-height:2.9em}
+.svc .from{font-size:.85rem;color:var(--muted)}
+.svc .from b{font-family:var(--display);font-size:1.6rem;color:var(--fg);margin-inline-start:4px}
+.svc .go{display:inline-flex;align-items:center;gap:6px;justify-self:start;margin-top:4px;padding:9px 16px;border-radius:999px;background:var(--grad);color:#05070d;font-family:var(--display);font-weight:700;font-size:.9rem}
+.tab{cursor:pointer}
+.tab:hover{color:var(--fg)}
+.aud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.aud span{color:var(--muted);font-size:.9rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:var(--surface-2);border:0;color:var(--muted);padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.seg button[aria-pressed="true"]{color:#05070d;background:var(--grad);font-weight:700}
+</style>
+
+
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Xpressphone">
+      <svg><use href="#xlogo"/></svg>
+      <b class="grad">Xpressphone</b>
+    </a>
+    <nav class="nav" aria-label="ניווט">
+      <a href="#services">שירותים</a>
+      <a href="#buy">הזמנה</a>
+      <a href="#prices">מחירון</a>
+      <a href="#faq">שאלות נפוצות</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="crumbs">בית<span>/</span>קידום ברשתות<span>/</span>טלגרם</div>
+
+  <div class="hero">
+    <h1>קידום <span class="grad">טלגרם</span> בלי סיסמה ובלי הרשאות</h1>
+    <p class="lead">מנויים לערוץ, חברים לקבוצה וצפיות לפוסטים. בוחרים שירות וכמות, מדביקים קישור, והמספרים מתחילים לעלות. החל מ־38 ₪.</p>
+    <div class="steps3">
+      <div><i>1</i><span>בוחרים שירות וכמות: כמות מוכנה או גרירה של הסרגל</span></div>
+      <div><i>2</i><span>מדביקים קישור או שם משתמש, עכשיו או אחרי התשלום</span></div>
+      <div><i>3</i><span>משלמים באשראי או בביט ועוקבים אחרי ההתקדמות</span></div>
+    </div>
+  </div>
+
+  <!-- SERVICES HUB -->
+  <section id="services" style="padding-top:28px">
+    <div class="hub" id="hub"></div>
+  </section>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-svc="subscribers">מנויים לערוץ</button>
+    <button class="tab" role="tab" data-svc="members">חברים לקבוצה</button>
+    <button class="tab" role="tab" data-svc="views">צפיות לפוסט</button>
+  </div>
+
+  <!-- ORDER -->
+  <div class="order" id="buy">
+    <div>
+      <div class="aud" id="audRow" hidden>
+        <span>מאיפה הקהל?</span>
+        <div class="seg">
+          <button type="button" id="audWorld" aria-pressed="true">מכל העולם</button>
+          <button type="button" id="audIl" aria-pressed="false">מישראל</button>
+        </div>
+      </div>
+      <label class="h" for="qtyRange" id="qtyLabel">כמה חברים להוסיף?</label>
+      <div class="qty-big num"><span id="qtyBig"></span><small id="unitBig">חברים</small></div>
+      <input type="range" id="qtyRange" min="0" max="1000" step="1" aria-label="כמות">
+      <div class="range-ends num"><span id="minLbl"></span><span id="maxLbl"></span></div>
+      <div class="chips" id="chips"></div>
+      <div class="exact">
+        <span>כמות מדויקת:</span>
+        <div class="stepper">
+          <button type="button" id="minus" aria-label="פחות">−</button>
+          <input type="number" id="qtyInput" inputmode="numeric" class="num" aria-label="כמות מדויקת">
+          <button type="button" id="plus" aria-label="יותר">+</button>
+        </div>
+      </div>
+    </div>
+    <form class="side" id="orderForm">
+      <div>
+        <label class="lbl" for="link" id="linkLbl">קישור לקבוצה (אפשר גם אחרי התשלום)</label>
+        <input type="text" id="link" autocomplete="off">
+      </div>
+      <div class="price-line">
+        <div><div class="lbl">סה״כ לתשלום</div><span class="per num" id="perK"></span></div>
+        <b class="num grad" id="price"></b>
+      </div>
+      <button class="cta" type="submit" id="addBtn">הזמנה בוואטסאפ</button>
+      <p class="fine" id="fineTxt">תשלום באשראי או בביט. המחירים כוללים מע״מ. המשלוח נעשה בהדרגה כדי לשמור על בטיחות החשבון.</p>
+      <div class="done" id="done" hidden></div>
+    </form>
+  </div>
+
+  <!-- WHY -->
+  <section>
+    <div class="sec-head">
+      <h2>למה זה עושה הבדל</h2>
+      <p>אנשים מצטרפים למקום שכבר יש בו אנשים, וקוראים פוסט שכבר קראו אותו אחרים. המספרים הם הרושם הראשון.</p>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.4 4.5 4"/></svg></div>
+        <h3>ערוץ וקבוצה שנראים חיים</h3>
+        <p>מי שנכנס רואה קהילה פעילה ולא חדר ריק, ונשאר.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>פוסטים עם מונה צפיות שמתאים להם</h3>
+        <p>מונה צפיות גבוה גורם לאנשים לעצור ולקרוא את ההודעה.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-6h4v6"/></svg></div>
+        <h3>פתיחה חזקה לקהילה</h3>
+        <p>מתאים להשקה של ערוץ חדש, מותג, קורס או קהילת לקוחות.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICES -->
+  <section id="prices">
+    <div class="sec-head">
+      <h2 id="pricesTitle">כמה זה עולה?</h2>
+      <p>שלוש הכמויות הפופולריות, ומתחת המחירון המלא. כל כמות בטווח זמינה בסרגל, והמחיר המדויק מוצג לפני התשלום.</p>
+    </div>
+    <div class="grid3" id="featured"></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>כמות</th><th>מחיר</th><th>מחיר ל־1,000</th><th>חיסכון</th></tr></thead>
+        <tbody id="priceRows"></tbody>
+      </table>
+    </div>
+    <p class="fine" style="margin-top:10px">החיסכון מחושב לעומת המחיר ליחידה בכמות הקטנה ביותר. לחיצה על שורה בוחרת את הכמות.</p>
+  </section>
+
+  <!-- ALL PRICES OVERVIEW -->
+  <section>
+    <div class="sec-head"><h2>כל המחירים במקום אחד</h2></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>כמות</th><th>מנויים לערוץ</th><th>חברים לקבוצה</th><th>צפיות לפוסט</th><th>צפיות מישראל</th></tr></thead>
+        <tbody id="allRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PREP -->
+  <section id="prep">
+    <div class="two">
+      <div class="card">
+        <h2 style="font-size:1.35rem">איך מכינים את הערוץ או הקבוצה</h2>
+        <ul class="checks">
+          <li><span><b>ציבורי עם שם קבוע.</b> בהגדרות בוחרים "ציבורי" וקובעים כתובת t.me/השם.</span></li>
+          <li><span><b>הצטרפות פתוחה.</b> בקבוצה, אם מופעל "אישור חברים חדשים", מכבים אותו עד סוף המשלוח.</span></li>
+          <li><span><b>לא משנים שם בזמן המשלוח.</b> שינוי הכתובת באמצע עוצר את ההזמנה.</span></li>
+          <li><span><b>לצפיות: קישור להודעה עצמה.</b> לחיצה ארוכה על ההודעה ← העתקת קישור (t.me/הערוץ/מספר).</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2 style="font-size:1.35rem">כמה לבחור</h2>
+        <div>
+          <div class="size-row"><b>ערוץ או קבוצה שרק נפתחו</b><span class="num">500–1,000</span></div>
+          <div class="size-row"><b>קהילה של עסק קטן או קורס</b><span class="num">2,500–5,000</span></div>
+          <div class="size-row"><b>מותג או קהילה פעילה</b><span class="num">10,000–25,000</span></div>
+          <div class="size-row"><b>צפיות לפוסט רגיל</b><span class="num">1,000–5,000</span></div>
+        </div>
+        <p class="fine">עדיף להתחיל בכמות שמתאימה לגודל הערוץ ולהוסיף בהמשך.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="sec-head"><h2>שאלות נפוצות</h2></div>
+    <div>
+      <details><summary>צריך לתת סיסמה או הרשאות ניהול?</summary><p>לא. צריך רק קישור ציבורי: לערוץ, לקבוצה או להודעה. אין צורך בסיסמה, בקוד או בהרשאת מנהל.</p></details>
+      <details><summary>איזה קישור להדביק?</summary><p>למנויים ולחברים: t.me/השם או השם עם @. לצפיות: הקישור להודעה הספציפית, בצורה t.me/הערוץ/מספר.</p></details>
+      <details><summary>אפשר להזמין לערוץ או קבוצה פרטיים?</summary><p>לא. השירות עובד על ערוצים וקבוצות ציבוריים עם שם קבוע. אפשר לשנות לציבורי בהגדרות ואז להזמין.</p></details>
+      <details><summary>מה ההבדל בין מנויים לערוץ לחברים בקבוצה?</summary><p>בערוץ רק המנהלים מפרסמים והמנויים קוראים. בקבוצה כל החברים יכולים לכתוב.</p></details>
+      <details><summary>מה ההבדל בין צפיות מכל העולם לצפיות מישראל?</summary><p>צפיות מכל העולם הן האפשרות הזולה. צפיות מישראל מתאימות לפוסט שמכוון לקהל מקומי. בוחרים ב"מאיפה הקהל?" בטופס ההזמנה.</p></details>
+      <details><summary>צריך לכבות אישור חברים בקבוצה?</summary><p>כן, אם הוא מופעל, אחרת החברים יחכו לאישור. אפשר להפעיל אותו שוב בסוף המשלוח.</p></details>
+      <details><summary>מתי זה מתחיל?</summary><p>ההזמנה מתחילה לרוץ אחרי התשלום, והמשלוח נעשה בהדרגה.</p></details>
+      <details><summary>אפשר לשנות את שם הערוץ באמצע?</summary><p>רק אחרי שהמשלוח הסתיים.</p></details>
+      <details><summary>המחיר כולל מע״מ? אפשר לשלם בביט?</summary><p>כן לשניהם. כל המחירים בשקלים וכוללים מע״מ, ואפשר לשלם בביט או באשראי.</p></details>
+      <details><summary>מי יכול להזמין?</summary><p>השירות מיועד למזמינים מגיל 18 ומעלה. התמיכה בעברית.</p></details>
+    </div>
+  </section>
+
+  <div class="closing">
+    <h2>מוכנים להתחיל?</h2>
+    <p style="color:var(--muted)">בוחרים שירות וכמות, מדביקים קישור, והערוץ מתחיל לגדול.</p>
+    <div class="row">
+      <a class="cta" href="#buy">לבחירת כמות</a>
+      <a class="ghost" href="#services">לכל השירותים</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="#top"><svg><use href="#xlogo"/></svg><b class="grad">Xpressphone</b></a>
+        <p style="margin-top:8px">אפליקציות · אתרים · טק</p>
+      </div>
+      <div><h4>שירותי טלגרם</h4><ul><li>מנויים לערוץ</li><li>חברים לקבוצה</li><li>צפיות לפוסט</li><li>צפיות מישראל</li></ul></div>
+      <div><h4>מידע</h4><ul><li><a href="#faq">שאלות נפוצות</a></li><li>תנאי שימוש</li><li>מדיניות ביטולים</li><li>הצהרת נגישות</li></ul></div>
+      <div><h4>תשלום</h4><ul><li>Visa · Mastercard · Bit</li><li>המחירים כוללים מע״מ</li></ul></div>
+    </div>
+    <div class="bottom"><span>© 2026 Xpressphone · expresphone.com</span><span>תמיכה בעברית</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // All prices = reference price list ×2 (ILS, incl. VAT).
+  // views-il: only the 1,000 price is confirmed (35×2=70); other rows are scaled by the same ratio — ESTIMATE, to confirm.
+  const ICONS={
+    users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.4 4.5 4"/></svg>',
+    chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v10H9l-5 4z"/></svg>',
+    eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
+  };
+  const MEMBERS=[[100,38],[250,58],[500,70],[1000,98],[2500,198],[5000,318],[10000,478],[20000,698],[25000,838],[50000,1658]];
+  const VIEWS=[[1000,48],[2500,108],[5000,198],[10000,358],[25000,798]];
+  const VIEWS_IL=VIEWS.map(([q,p])=>[q,Math.round(p*70/48)]);
+  const S={
+    subscribers:{tab:'subscribers',name:'מנויים לערוץ',hubTitle:'מנויים לערוץ טלגרם',tag:'ערוץ שנראה כמו מקום שקוראים בו',icon:'users',unit:'מנויים',q:'כמה מנויים להוסיף?',link:'קישור לערוץ (אפשר גם אחרי התשלום)',ph:'t.me/your_channel או @your_channel',tiers:MEMBERS,feat:[1000,5000,10000],def:1000},
+    members:{tab:'members',name:'חברים לקבוצה',hubTitle:'חברים לקבוצת טלגרם',tag:'קבוצה שמזמינה להצטרף לשיחה',icon:'chat',unit:'חברים',q:'כמה חברים להוסיף?',link:'קישור לקבוצה (אפשר גם אחרי התשלום)',ph:'t.me/your_group או @your_group',tiers:MEMBERS,feat:[1000,5000,10000],def:1000},
+    views:{tab:'views',name:'צפיות לפוסט',hubTitle:'צפיות לפוסט בטלגרם',tag:'הודעה בערוץ עם מונה צפיות שמתאים לה',icon:'eye',unit:'צפיות',q:'כמה צפיות להוסיף?',link:'קישור להודעה (אפשר גם אחרי התשלום)',ph:'t.me/your_channel/123',tiers:VIEWS,feat:[2500,5000,10000],def:2500},
+    'views-il':{tab:'views',name:'צפיות מישראל',hubTitle:'צפיות מישראל בטלגרם',tag:'צפיות מישראל להודעה שמדברת לקהל המקומי',icon:'pin',unit:'צפיות מישראל',q:'כמה צפיות מישראל להוסיף?',link:'קישור להודעה (אפשר גם אחרי התשלום)',ph:'t.me/your_channel/123',tiers:VIEWS_IL,feat:[2500,5000,10000],def:2500}
+  };
+  const ORDER=['subscribers','members','views','views-il'];
+  const fmt=n=>n.toLocaleString('he-IL');
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const $=id=>document.getElementById(id);
+  const minQ=s=>s.tiers[0][0], maxQ=s=>s.tiers[s.tiers.length-1][0];
+  function priceFor(s,q){
+    const T=s.tiers;q=Math.max(q,minQ(s));
+    const L=T[T.length-1];if(q>L[0])return Math.round(q*L[1]/L[0]); // above the list: same price per unit as the largest tier
+    for(let i=0;i<T.length-1;i++){const[q1,p1]=T[i],[q2,p2]=T[i+1];if(q<=q2)return Math.round(p1+(p2-p1)*(q-q1)/(q2-q1));}
+    return T[T.length-1][1];
+  }
+  const savePct=(s,q,p)=>Math.floor((1-p/(q*s.tiers[0][1]/s.tiers[0][0]))*100);
+
+  let cur='members',qty=1000;
+  const range=$('qtyRange'),input=$('qtyInput'),chips=$('chips');
+  const toSlider=q=>{const s=S[cur],a=Math.log(minQ(s)),b=Math.log(maxQ(s));return Math.min(1000,Math.round((Math.log(q)-a)/(b-a)*1000));};
+  const fromSlider=v=>{const s=S[cur],a=Math.log(minQ(s)),b=Math.log(maxQ(s));let q=Math.exp(a+(b-a)*v/1000);q=q<1000?Math.round(q/10)*10:Math.round(q/50)*50;return clamp(q,minQ(s),maxQ(s));};
+
+  // hub
+  $('hub').innerHTML=ORDER.map(k=>{const s=S[k];return `<button type="button" class="svc" data-k="${k}"><div class="ico">${ICONS[s.icon]}</div><h3>${s.hubTitle}</h3><p>${s.tag}</p><div class="from">החל מ־<b class="num">${fmt(s.tiers[0][1])}</b> ₪</div><span class="go">בחרו כמות ←</span></button>`}).join('');
+  $('hub').querySelectorAll('.svc').forEach(b=>b.addEventListener('click',()=>{select(b.dataset.k);$('buy').scrollIntoView({behavior:'smooth'});}));
+  $('tabs').querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>select(t.dataset.svc==='views'&&cur==='views-il'?'views-il':t.dataset.svc)));
+  $('audWorld').textContent='מכל העולם · החל מ־'+fmt(VIEWS[0][1])+' ₪';$('audIl').textContent='מישראל · החל מ־'+fmt(VIEWS_IL[0][1])+' ₪';
+  $('audWorld').addEventListener('click',()=>select('views',true));
+  $('audIl').addEventListener('click',()=>select('views-il',true));
+
+  // all-prices overview
+  const qs=[...new Set([...MEMBERS,...VIEWS].map(r=>r[0]))].sort((a,b)=>a-b);
+  const look=(T,q)=>{const r=T.find(x=>x[0]===q);return r?fmt(r[1])+' ₪':'—';};
+  $('allRows').innerHTML=qs.map(q=>`<tr><td class="num">${fmt(q)}</td><td class="num">${look(MEMBERS,q)}</td><td class="num">${look(MEMBERS,q)}</td><td class="num">${look(VIEWS,q)}</td><td class="num">${look(VIEWS_IL,q)}</td></tr>`).join('');
+
+  function select(k,keepQty){
+    const prevQ=qty;cur=k;const s=S[k];
+    document.querySelectorAll('.svc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false'));
+    document.querySelectorAll('#tabs .tab').forEach(t=>{const on=t.dataset.svc===s.tab;t.setAttribute('aria-current',on?'true':'false');t.setAttribute('aria-selected',on?'true':'false');});
+    $('audRow').hidden=s.tab!=='views';
+    $('audWorld').setAttribute('aria-pressed',k==='views'?'true':'false');
+    $('audIl').setAttribute('aria-pressed',k==='views-il'?'true':'false');
+    $('qtyLabel').textContent=s.q;$('unitBig').textContent=s.unit;
+    $('linkLbl').textContent=s.link;$('link').placeholder=s.ph;
+    $('minLbl').textContent=fmt(minQ(s));$('maxLbl').textContent=fmt(maxQ(s))+'+';
+    input.min=minQ(s);input.removeAttribute('max');
+    $('pricesTitle').textContent='כמה עולות '+s.name+'?';
+    if(k==='members'||k==='subscribers')$('pricesTitle').textContent='כמה עולים '+s.name+'?';
+    chips.innerHTML='';
+    s.tiers.forEach(([q])=>{const b=document.createElement('button');b.type='button';b.className='chip num';b.textContent=fmt(q);b.dataset.q=q;b.addEventListener('click',()=>set(q));chips.appendChild(b);});
+    $('featured').innerHTML=s.feat.map((q,i)=>{const p=priceFor(s,q),sv=savePct(s,q,p);return `<div class="card pkg${i===1?' hot':''}">${i===1?'<span class="badge">הכי משתלם</span>':''}<div class="q num">${fmt(q)}<small>${s.unit}</small></div><div class="p num grad">${fmt(p)} ₪</div><div class="save num">${sv>0?'חיסכון של '+sv+'%':'&nbsp;'}</div><button type="button" class="cta" data-q="${q}">בחירה</button></div>`}).join('');
+    $('featured').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{set(+b.dataset.q);$('buy').scrollIntoView({behavior:'smooth'});}));
+    $('priceRows').innerHTML=s.tiers.map(([q,p])=>{const sv=savePct(s,q,p);return `<tr data-q="${q}" tabindex="0"><td class="num">${fmt(q)} ${s.unit}</td><td class="num"><b>${fmt(p)} ₪</b></td><td class="num">${fmt(Math.round(p/q*1000))} ₪</td><td class="save num">${sv>0?sv+'%':'—'}</td></tr>`}).join('');
+    $('priceRows').querySelectorAll('tr').forEach(tr=>{const go=()=>{set(+tr.dataset.q);$('buy').scrollIntoView({behavior:'smooth'});};tr.addEventListener('click',go);tr.addEventListener('keydown',e=>{if(e.key==='Enter')go();});});
+    try{history.replaceState(null,'','#'+k);}catch(e){}
+    set(keepQty?Math.max(prevQ,minQ(s)):s.def);
+  }
+  function set(q,fromRange){
+    const s=S[cur];qty=clamp(Math.round(q)||minQ(s),minQ(s),1e9); // no upper limit
+    const p=priceFor(s,qty);
+    $('qtyBig').textContent=fmt(qty);
+    if(!fromRange)range.value=toSlider(qty);
+    if(document.activeElement!==input)input.value=qty;
+    $('price').textContent=fmt(p)+' ₪';
+    $('addBtn').textContent='הזמנה בוואטסאפ · '+fmt(p)+' ₪';
+    $('perK').textContent=fmt(Math.round(p/qty*1000))+' ₪ ל־1,000 '+s.unit;
+    chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.q===qty?'true':'false'));
+    $('done').hidden=true;
+  }
+  range.addEventListener('input',()=>set(fromSlider(+range.value),true));
+  input.addEventListener('change',()=>set(+input.value));
+  input.addEventListener('blur',()=>{input.value=qty;});
+  const stepOf=q=>q<1000?50:q<10000?500:1000;
+  $('minus').addEventListener('click',()=>set(qty-stepOf(qty-1)));
+  $('plus').addEventListener('click',()=>set(qty+stepOf(qty)));
+  $('orderForm').addEventListener('submit',e=>{
+    e.preventDefault();const s=S[cur];const link=$('link').value.trim().replace(/[<>&"]/g,'');
+    const d=$('done');
+    d.innerHTML=`ההזמנה: <b class="num">${fmt(qty)}</b> ${s.unit} · <b class="num">${fmt(priceFor(s,qty))} ₪</b>${link?`<br>קישור: <span dir="ltr">${link}</span>`:''}<br><span class="fine">נפתח וואטסאפ עם פרטי ההזמנה. שלחו את ההודעה ונחזור אליכם עם קישור לתשלום.</span>`;
+    d.hidden=false;
+    const msg='שלום, אני רוצה להזמין '+s.hubTitle+': '+fmt(qty)+' '+s.unit+' ב־'+fmt(priceFor(s,qty))+' ₪'+(link?'\nקישור: '+link:'');
+    const wa='https://wa.me/972547474646?text='+encodeURIComponent(msg);
+    if(window.parent!==window){window.parent.postMessage({type:'xp-open',url:wa},'*');}else{window.open(wa,'_blank','noopener');}
+  });
+  const h=(location.hash||'').slice(1);
+  select(S[h]?h:'members');
+})();
+</script>
+
+</body>
+</html>

@@ -50,6 +50,7 @@ document.addEventListener('click', (e) => {
   else if (v === 'privacy') openPrivacy();
   else if (v === 'bookings') openMyBookings();
   else if (v === 'admin') openAdmin();
+  else if (v === 'promo') openPromo();
   else if (v === 'site') openExternal(CONFIG.siteUrl, { inApp: true });
   else if (v.startsWith('tab:')) showTab(v.slice(4));
 });
@@ -386,7 +387,10 @@ export function moreScreen() {
     </div>
     ${account.admin ? `<div class="section" style="margin-top:14px"><button class="card admin-card pressable" data-go="admin">
       <span class="ri-ic bg-ink" style="width:44px;height:44px;border-radius:12px">${icon('shield')}</span>
-      <div class="ri-main"><div class="ri-title" style="font-weight:700">ניהול 👑</div><div class="ri-sub">מלאי החנות, פרסום לאתר, מתג AI וסטטיסטיקות</div></div>${icon('chev')}</button></div>` : ''}
+      <div class="ri-main"><div class="ri-title" style="font-weight:700">ניהול 👑</div><div class="ri-sub">מלאי החנות, פרסום לאתר, מתג AI וסטטיסטיקות</div></div>${icon('chev')}</button>
+      <button class="card admin-card pressable" data-go="promo" style="margin-top:10px">
+      <span class="ri-ic bg-tg" style="width:44px;height:44px;border-radius:12px">${icon('send')}</span>
+      <div class="ri-main"><div class="ri-title" style="font-weight:700">קידום ברשתות 📣</div><div class="ri-sub">טלגרם: מנויים, חברים לקבוצה וצפיות</div></div>${icon('chev')}</button></div>` : ''}
     <div class="group-title">השירות שלי</div>
     <div class="section" style="margin-top:0"><div class="group">
       ${row('book', 'wrench', 'bg-ink', 'הזמנת תיקון', 'תיקון עד הבית או במעבדה')}
@@ -651,6 +655,19 @@ function openAbout() {
   </div></div></section>`);
   push(scr);
 }
+/* ═════════════ קידום ברשתות (מנהל בלבד) ═════════════ */
+// Only the admin (the account server says site_admin, i.e. Leviydan) sees the entry or can open the screen.
+let promoMsg = null;
+function openPromo() {
+  if (!account.admin) { toast('המסך הזה פתוח רק למנהל'); return; }
+  const scr = el(`<section>${pushBar('קידום ברשתות', { large: false })}<iframe src="promo.html" title="קידום ברשתות" style="flex:1;width:100%;border:0;background:#05070d"></iframe></section>`);
+  if (!promoMsg) {
+    promoMsg = (e) => { const d = e.data; if (d && d.type === 'xp-open' && /^https:\/\/wa\.me\//.test(d.url)) openExternal(d.url); };
+    window.addEventListener('message', promoMsg);
+  }
+  push(scr);
+}
+
 function openPrivacy() {
   const fix = (t) => t.replace(/\n(.{1,3})\n/g, ' $1 ').trim();
   const scr = el(`<section>${pushBar('מדיניות פרטיות')}<div class="scroll"><div class="reader">
