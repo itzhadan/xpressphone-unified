@@ -534,7 +534,8 @@ html{scroll-behavior:smooth}
     d.innerHTML=`ההזמנה: <b class="num">${fmt(qty)}</b> ${s.unit} · <b class="num">${fmt(priceFor(s,qty))} ₪</b>${link?`<br>קישור: <span dir="ltr">${link}</span>`:''}<br><span class="fine">נפתח וואטסאפ עם פרטי ההזמנה. שלחו את ההודעה ונחזור אליכם עם קישור לתשלום.</span>`;
     d.hidden=false;
     const msg='שלום, אני רוצה להזמין '+s.hubTitle+': '+fmt(qty)+' '+s.unit+' ב־'+fmt(priceFor(s,qty))+' ₪'+(link?'\nקישור: '+link:'');
-    window.open('https://wa.me/972547474646?text='+encodeURIComponent(msg),'_blank','noopener');
+    const wa='https://wa.me/972547474646?text='+encodeURIComponent(msg);
+    if(window.parent!==window){window.parent.postMessage({type:'xp-open',url:wa},'*');}else{window.open(wa,'_blank','noopener');}
   });
   const h=(location.hash||'').slice(1);
   select(S[h]?h:'members');
