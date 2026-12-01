@@ -421,7 +421,7 @@ export function moreScreen() {
       ${account.loggedIn ? `<button class="row-item with-ic" id="m-del"><span class="ri-ic bg-red">${icon('trash')}</span><div class="ri-main"><div class="ri-title" style="color:var(--bad)">מחיקת חשבון</div></div><span class="ri-end">${icon('chev')}</span></button>` : ''}
       <button class="row-item with-ic" id="m-share"><span class="ri-ic bg-orange">${icon('share')}</span><div class="ri-main"><div class="ri-title">שיתוף האפליקציה</div></div><span class="ri-end">${icon('chev')}</span></button>
     </div></div>
-    <div class="brand-foot">${wordmark()}<span dir="ltr" style="opacity:.7">Powered by Xpressphone INC</span><span dir="rtl">גרסה ${VERSION.name}${VERSION.date ? ' · ' + VERSION.date : ''} · © ${new Date().getFullYear()} Xpressphone INC</span></div>`;
+    <div class="brand-foot">${wordmark()}<span dir="rtl">גרסה ${VERSION.name}${VERSION.date ? ' · ' + VERSION.date : ''} · © ${new Date().getFullYear()} Xpressphone INC</span></div>`;
   };
   render();
   account.onChange(render);
