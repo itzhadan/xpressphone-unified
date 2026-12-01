@@ -387,8 +387,8 @@ export function moreScreen() {
     </div>
     ${account.admin ? `<div class="section" style="margin-top:14px"><button class="card admin-card pressable" data-go="admin">
       <span class="ri-ic bg-ink" style="width:44px;height:44px;border-radius:12px">${icon('shield')}</span>
-      <div class="ri-main"><div class="ri-title" style="font-weight:700">ניהול 👑</div><div class="ri-sub">מלאי החנות, פרסום לאתר, מתג AI וסטטיסטיקות</div></div>${icon('chev')}</button>
-      <button class="card admin-card pressable" data-go="promo" style="margin-top:10px">
+      <div class="ri-main"><div class="ri-title" style="font-weight:700">ניהול 👑</div><div class="ri-sub">מלאי החנות, פרסום לאתר, מתג AI וסטטיסטיקות</div></div>${icon('chev')}</button></div>` : ''}
+    ${promoUser() ? `<div class="section" style="margin-top:10px"><button class="card admin-card pressable" data-go="promo">
       <span class="ri-ic bg-tg" style="width:44px;height:44px;border-radius:12px">${icon('send')}</span>
       <div class="ri-main"><div class="ri-title" style="font-weight:700">קידום ברשתות 📣</div><div class="ri-sub">טלגרם: מנויים, חברים לקבוצה וצפיות</div></div>${icon('chev')}</button></div>` : ''}
     <div class="group-title">השירות שלי</div>
@@ -421,7 +421,7 @@ export function moreScreen() {
       ${account.loggedIn ? `<button class="row-item with-ic" id="m-del"><span class="ri-ic bg-red">${icon('trash')}</span><div class="ri-main"><div class="ri-title" style="color:var(--bad)">מחיקת חשבון</div></div><span class="ri-end">${icon('chev')}</span></button>` : ''}
       <button class="row-item with-ic" id="m-share"><span class="ri-ic bg-orange">${icon('share')}</span><div class="ri-main"><div class="ri-title">שיתוף האפליקציה</div></div><span class="ri-end">${icon('chev')}</span></button>
     </div></div>
-    <div class="brand-foot">${wordmark()}<span dir="rtl">גרסה ${VERSION.name}${VERSION.date ? ' · ' + VERSION.date : ''} · © ${new Date().getFullYear()} Xpressphone INC</span></div>`;
+    <div class="brand-foot">${wordmark()}<span dir="ltr" style="opacity:.7">Powered by Xpressphone INC</span><span dir="rtl">גרסה ${VERSION.name}${VERSION.date ? ' · ' + VERSION.date : ''} · © ${new Date().getFullYear()} Xpressphone INC</span></div>`;
   };
   render();
   account.onChange(render);
@@ -658,8 +658,11 @@ function openAbout() {
 /* ═════════════ קידום ברשתות (מנהל בלבד) ═════════════ */
 // Only the admin (the account server says site_admin, i.e. Leviydan) sees the entry or can open the screen.
 let promoMsg = null;
+// Only the user Leviydan (or whoever the account server marks as site admin)
+const PROMO_USERS = ['leviydan'];
+function promoUser() { return account.loggedIn && (account.admin || PROMO_USERS.includes(String(account.user).toLowerCase())); }
 function openPromo() {
-  if (!account.admin) { toast('המסך הזה פתוח רק למנהל'); return; }
+  if (!promoUser()) { toast('המסך הזה פתוח רק למנהל'); return; }
   const scr = el(`<section>${pushBar('קידום ברשתות', { large: false })}<iframe src="promo.html" title="קידום ברשתות" style="flex:1;width:100%;border:0;background:#05070d"></iframe></section>`);
   if (!promoMsg) {
     promoMsg = (e) => { const d = e.data; if (d && d.type === 'xp-open' && /^https:\/\/wa\.me\//.test(d.url)) openExternal(d.url); };
