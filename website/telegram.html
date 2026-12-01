@@ -195,32 +195,50 @@ html{scroll-behavior:smooth}
 .seg button[aria-pressed="true"]{color:#05070d;background:var(--grad);font-weight:700}
 </style>
 
-<div id="lock" style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:16px">
-  <form id="lockForm" style="background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:34px 28px;width:100%;max-width:340px;text-align:center;display:grid;gap:14px">
-    <svg style="width:56px;height:56px;margin:0 auto"><use href="#xlogo"/></svg>
-    <b class="grad" style="font-family:var(--display);font-size:1.3rem">Xpressphone</b>
-    <span style="color:var(--muted);font-size:.9rem">כניסה עם קוד הניהול</span>
-    <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="קוד ניהול" style="text-align:center;font-size:1.4rem;letter-spacing:.5em;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--fg);font-family:inherit">
-    <button class="cta" type="submit">כניסה</button>
-    <span id="lockErr" style="color:#f87171;font-size:.9rem" hidden>קוד שגוי, נסו שוב</span>
-  </form>
+<style>
+#lock{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px 16px;background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--violet) 18%,transparent),transparent 60%),var(--bg);direction:ltr}
+#lock .lk-ico{width:28px;height:28px;color:var(--fg);opacity:.85}
+#lock .lk-t{font-family:var(--body);font-size:1.15rem;color:var(--fg);direction:rtl}
+#lock .dots{display:flex;gap:18px}
+#lock .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--fg);transition:background .12s}
+#lock .dots i.on{background:var(--fg)}
+#lock .dots.shake{animation:lkshake .4s}
+@keyframes lkshake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#lock .pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 24px}
+#lock .pk{width:76px;height:76px;border-radius:50%;border:0;background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg);font-family:var(--body);font-size:2rem;font-weight:400;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+#lock .pk small{font-size:.58rem;letter-spacing:2px;font-weight:600;margin-top:2px;min-height:.7rem}
+#lock .pk:active{background:color-mix(in srgb,var(--fg) 38%,transparent)}
+#lock .pk.ghost{background:transparent;font-size:1rem}
+#lock .lk-back{color:var(--fg);text-decoration:none;font-size:1rem;direction:rtl}
+@media (prefers-reduced-motion:reduce){#lock .dots.shake{animation:none}}
+</style>
+<div id="lock" role="dialog" aria-label="קוד גישה">
+  <svg class="lk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  <div class="lk-t">הקישו קוד גישה</div>
+  <div class="dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad"><button type="button" class="pk" data-d="1">1<small></small></button><button type="button" class="pk" data-d="2">2<small>ABC</small></button><button type="button" class="pk" data-d="3">3<small>DEF</small></button><button type="button" class="pk" data-d="4">4<small>GHI</small></button><button type="button" class="pk" data-d="5">5<small>JKL</small></button><button type="button" class="pk" data-d="6">6<small>MNO</small></button><button type="button" class="pk" data-d="7">7<small>PQRS</small></button><button type="button" class="pk" data-d="8">8<small>TUV</small></button><button type="button" class="pk" data-d="9">9<small>WXYZ</small></button><a class="pk ghost" href="index.html">ביטול</a><button type="button" class="pk" data-d="0">0<small></small></button><button type="button" class="pk ghost" id="lkDel" aria-label="מחיקה">מחיקה</button></div>
 </div>
 <script>
 (function(){
-  const H='3acb8bdf1151c0829d374bbc9e824b4e83852271822f51fc1a45ae424ded90f2';
-  const lock=document.getElementById('lock');
+  const H='3acb8bdf1151c0829d374bbc9e824b4e83852271822f51fc1a45ae424ded90f2',lock=document.getElementById('lock'),dots=document.getElementById('lkDots');
+  let pin='',busy=false;
   const open=()=>{lock.remove();document.documentElement.style.overflow='';};
   try{if(sessionStorage.getItem('xp_tg_ok')===H){open();return;}}catch(e){}
   document.documentElement.style.overflow='hidden';
-  setTimeout(()=>document.getElementById('lockPin').focus(),50);
-  document.getElementById('lockForm').addEventListener('submit',async e=>{
-    e.preventDefault();
-    const v=document.getElementById('lockPin').value.trim();
-    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('xp-tg:'+v));
+  const draw=()=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<pin.length));
+  async function check(){
+    busy=true;
+    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('xp-tg:'+pin));
     const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-    if(hex===H){try{sessionStorage.setItem('xp_tg_ok',H);}catch(e){}open();}
-    else{document.getElementById('lockErr').hidden=false;document.getElementById('lockPin').value='';}
-  });
+    if(hex===H){try{sessionStorage.setItem('xp_tg_ok',H);}catch(e){}setTimeout(open,120);return;}
+    dots.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(200)}catch(e){}
+    setTimeout(()=>{dots.classList.remove('shake');pin='';draw();busy=false;},450);
+  }
+  function add(d){if(busy||pin.length>=4)return;pin+=d;draw();if(pin.length===4)setTimeout(check,120);}
+  function del(){if(busy)return;pin=pin.slice(0,-1);draw();}
+  lock.querySelectorAll('.pk[data-d]').forEach(b=>b.addEventListener('click',()=>add(b.dataset.d)));
+  document.getElementById('lkDel').addEventListener('click',del);
+  document.addEventListener('keydown',e=>{if(!document.getElementById('lock'))return;if(/^[0-9]$/.test(e.key))add(e.key);else if(e.key==='Backspace')del();});
 })();
 </script>
 
