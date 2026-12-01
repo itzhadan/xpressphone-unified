@@ -8,6 +8,46 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import logging
+
+CORE_FIELDS = ('license_number', 'chassis_number', 'policy_holder_name', 'id_number')
+
+def _spatial_recovery(image, directory, data, form):
+    """Retry sampled text at different resolutions, retaining verified fields."""
+    from license_sparse import read_sparse
+    deadline = time.monotonic() + 40
+    rejected = set()
+    for scale in (1, .85):
+        if all(form.get(key) for key in CORE_FIELDS):
+            break
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        view = image if scale == 1 else image.resize(
+            (round(image.width * scale), round(image.height * scale)))
+        try:
+            sparse = read_sparse(view, directory, data, first=form,
+                                 seconds=min(25, remaining))
+        except (OSError, subprocess.SubprocessError, ValueError) as exc:
+            logging.warning('LICENSE_LOCAL_STAGE stage=spatial scale=%s error=%s',
+                            scale, type(exc).__name__)
+            continue
+        logging.warning('LICENSE_LOCAL_STAGE stage=spatial scale=%s fields=%s',
+                        scale, ','.join(sorted(k for k in sparse if k in LABELS)))
+        if not sparse.get('license_number'):
+            continue
+        if any(form.get(k) and sparse.get(k) and form[k] != sparse[k]
+               for k in ('license_number', 'chassis_number', 'id_number')):
+            continue
+        for key, value in sparse.items():
+            if key in rejected:
+                continue
+            if key in form and form[key] != value:
+                form.pop(key, None)
+                rejected.add(key)
+            else:
+                form[key] = value
+    return form
 
 LABELS = {
  'license_number': ['מספר רישוי', 'מספר הרכב', 'מספר רכב'],
@@ -67,7 +107,8 @@ def read_license(encoded):
         raise ValueError('Image too large')
     try:
         local = _read_local_license(encoded)
-    except Exception:
+    except Exception as exc:
+        logging.warning('LICENSE_LOCAL_FAILURE type=%s', type(exc).__name__)
         from license_vision import configuration
         from license_backup import settings
         if not configuration() and not settings():
@@ -78,13 +119,11 @@ def read_license(encoded):
         local = augment(encoded, local)
     except Exception as exc:
         # Never expose provider bodies, keys or extracted data in diagnostics.
-        import logging
         logging.warning('LICENSE_VISION_FAILURE type=%s', type(exc).__name__)
     try:
         from license_backup import augment as backup
         return backup(encoded, local)
     except Exception as exc:
-        import logging
         logging.warning('LICENSE_BACKUP_FAILURE type=%s', type(exc).__name__)
         return local
 
@@ -115,32 +154,26 @@ def _read_local_license(encoded):
             image = image.resize((int(image.width*ratio),int(image.height*ratio)))
         with tempfile.TemporaryDirectory(prefix='vehicle-license-', ignore_cleanup_errors=True) as directory:
             from israeli_license import read_form
-            form = read_form(image,directory,Path(__file__).with_name('tessdata'))
+            data = Path(__file__).with_name('tessdata')
+            logging.warning('LICENSE_LOCAL_INPUT bytes=%s width=%s height=%s',
+                            len(raw), image.width, image.height)
+            try:
+                form = read_form(image,directory,data)
+            except (OSError, subprocess.SubprocessError, ValueError) as exc:
+                # A failed primary engine must not prevent the independent
+                # spatial engine from trying the same validated image.
+                logging.warning('LICENSE_LOCAL_STAGE stage=primary error=%s',type(exc).__name__)
+                form = {}
             if not all(form.get(k) for k in ('license_number','chassis_number','policy_holder_name','id_number')):
                 # Spatial word detection handles rotated/faded photos without
                 # depending on a single fixed table crop. It remains local.
-                try:
-                    from license_sparse import read_sparse
-                    sparse=read_sparse(image,directory,Path(__file__).with_name('tessdata'),first=form)
-                except (OSError,subprocess.SubprocessError,ValueError):
-                    sparse={}
-                same_vehicle=(not form.get('license_number') or
-                              sparse.get('license_number')==form['license_number'])
-                same_vin=(not form.get('chassis_number') or not sparse.get('chassis_number') or
-                          sparse['chassis_number']==form['chassis_number'])
-                same_id=(not form.get('id_number') or not sparse.get('id_number') or
-                         sparse['id_number']==form['id_number'])
-                if sparse.get('license_number') and same_vehicle and same_vin and same_id:
-                    for key,value in sparse.items():
-                        if key in form and form[key]!=value:
-                            # Preserve other fields, but leave a disagreement
-                            # for the user's explicit review/completion.
-                            form.pop(key,None)
-                        else:
-                            form[key]=value
+                form = _spatial_recovery(image,directory,data,form)
             if not all(form.get(k) for k in ('license_number','chassis_number','policy_holder_name')):
                 from license_preprocess import recover_form
-                form = recover_form(image,directory,Path(__file__).with_name('tessdata'),form,read_form)
+                try:
+                    form = recover_form(image,directory,data,form,read_form)
+                except (OSError, subprocess.SubprocessError, ValueError) as exc:
+                    logging.warning('LICENSE_LOCAL_STAGE stage=photo error=%s',type(exc).__name__)
             if form.get('license_number'):
                 return form
             file = Path(directory)/'input.png'

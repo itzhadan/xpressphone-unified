@@ -84,3 +84,25 @@ server reader, not a sent WhatsApp conversation, all fields, or every photograph
 
 Runtime package: https://anaconda.org/conda-forge/tesseract
 Installer reference: https://mamba.readthedocs.io/en/stable/installation/micromamba-installation.html
+
+## 2026-12-02 — live worker check and JPEG sampling recovery
+
+The previous release was additionally exercised inside a background thread in
+an actual PythonAnywhere WSGI worker. Both private test JPEGs returned the four
+core fields (plate, VIN, ID and owner), in 23.2 and 18.6 seconds. The temporary
+WSGI diagnostic was removed after the check. This is not a WhatsApp upload test:
+the exact bytes downloaded by the failed customer request were not retained.
+
+A separate reproduction with the supplied sideways original, reduced to 2800
+pixels and JPEG quality 95, returned no sparse fields. Sampling the same decoded
+image at 85% recovered all four expected core fields. The local pipeline now
+tries that second resolution within a shared 40-second budget, retaining prior
+fields and refusing to combine conflicting vehicle identities. Primary OCR
+process errors also no longer prevent the independent spatial reader running.
+Metadata-only diagnostics record dimensions, byte count, stage, field names and
+exception class, never extracted values, provider bodies or keys.
+
+101 synthetic tests pass. A 1600-pixel JPEG quality-85 variant still missed the
+owner at the accepted scales; it must request that missing field. A 150% trial
+produced a truncated name and was deliberately not added. No universal reading
+or end-to-end WhatsApp success is claimed from these tests.

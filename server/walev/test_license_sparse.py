@@ -132,3 +132,35 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(license_ocr._read_local_license(base64.b64encode(body.getvalue()).decode()),first)
 
 if __name__=='__main__':unittest.main()
+
+class ResolutionRecoveryTests(unittest.TestCase):
+    def test_empty_first_pass_retries_at_another_resolution(self):
+        fields=dict(license_number=PLATE,chassis_number=VIN,
+                    id_number='123456782',policy_holder_name='אדם לדוגמה')
+        with patch.object(sparse,'read_sparse',side_effect=[{},fields]) as reader:
+            result=license_ocr._spatial_recovery(Image.new('RGB',(1200,1800)), '.', Path('.'), {})
+        self.assertEqual(result,fields)
+        self.assertEqual(reader.call_args_list[1].args[0].size,(1020,1530))
+
+    def test_retry_from_different_vehicle_does_not_mix_people(self):
+        first={'license_number':PLATE,'id_number':'123456782'}
+        other={'license_number':'87654321','policy_holder_name':'אחר לדוגמה'}
+        with patch.object(sparse,'read_sparse',side_effect=[{},other]):
+            result=license_ocr._spatial_recovery(Image.new('RGB',(1200,1800)),'.',Path('.'),first.copy())
+        self.assertEqual(result,first)
+
+    def test_failure_of_primary_engine_does_not_block_spatial_reader(self):
+        raw=io.BytesIO(); Image.new('RGB',(1200,1800)).save(raw,format='PNG')
+        fields=dict(license_number=PLATE,chassis_number=VIN,
+                    id_number='123456782',policy_holder_name='אדם לדוגמה')
+        with patch('israeli_license.read_form',side_effect=subprocess.CalledProcessError(1,'tesseract')), \
+             patch.object(sparse,'read_sparse',return_value=fields):
+            result=license_ocr._read_local_license(base64.b64encode(raw.getvalue()).decode())
+        self.assertEqual(result,fields)
+
+    def test_diagnostic_messages_do_not_contain_extracted_values(self):
+        fields=dict(license_number=PLATE,chassis_number=VIN,
+                    id_number='123456782',policy_holder_name='אדם לדוגמה')
+        with patch.object(sparse,'read_sparse',return_value=fields),self.assertLogs(level='WARNING') as log:
+            license_ocr._spatial_recovery(Image.new('RGB',(1200,1800)),'.',Path('.'),{})
+        self.assertFalse(any(value in '\n'.join(log.output) for value in fields.values()))
