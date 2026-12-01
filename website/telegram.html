@@ -132,6 +132,13 @@ td.save{color:var(--ok)}
 .size-row:last-child{border-bottom:0}
 .size-row span{color:var(--muted)}
 
+/* opening fee */
+.fee-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid color-mix(in srgb,var(--violet) 55%,var(--line));background:color-mix(in srgb,var(--violet) 12%,var(--surface));border-radius:16px;padding:14px 18px}
+.fee-banner b{font-family:var(--display);font-size:clamp(1.8rem,5vw,2.4rem);font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.fee-banner span{color:var(--fg);font-size:1rem;min-width:0}
+.sum{display:grid;gap:6px;padding-top:4px}
+.sum-row{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.92rem}
+.sum-row span:last-child{color:var(--fg)}
 /* faq */
 details{border-bottom:1px solid var(--line);padding-block:14px}
 summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
@@ -263,6 +270,7 @@ html{scroll-behavior:smooth}
   <div class="hero">
     <h1>קידום <span class="grad">טלגרם</span> בלי סיסמה ובלי הרשאות</h1>
     <p class="lead">מנויים לערוץ, חברים לקבוצה וצפיות לפוסטים. בוחרים שירות וכמות, מדביקים קישור, והמספרים מתחילים לעלות. החל מ־38 ₪.</p>
+    <div class="fee-banner"><b class="num">500 ₪</b><span>דמי פתיחת תיק · תשלום חד־פעמי בהזמנה הראשונה, בנוסף למחיר השירות</span></div>
     <div class="steps3">
       <div><i>1</i><span>בוחרים שירות וכמות: כמות מוכנה או גרירה של הסרגל</span></div>
       <div><i>2</i><span>מדביקים קישור או שם משתמש, עכשיו או אחרי התשלום</span></div>
@@ -310,9 +318,13 @@ html{scroll-behavior:smooth}
         <label class="lbl" for="link" id="linkLbl">קישור לקבוצה (אפשר גם אחרי התשלום)</label>
         <input type="text" id="link" autocomplete="off">
       </div>
+      <div class="sum">
+        <div class="sum-row"><span>מחיר השירות</span><span class="num" id="price"></span></div>
+        <div class="sum-row"><span>דמי פתיחת תיק (חד־פעמי)</span><span class="num">500 ₪</span></div>
+      </div>
       <div class="price-line">
         <div><div class="lbl">סה״כ לתשלום</div><span class="per num" id="perK"></span></div>
-        <b class="num grad" id="price"></b>
+        <b class="num grad" id="total"></b>
       </div>
       <button class="cta" type="submit" id="addBtn">הזמנה בוואטסאפ</button>
       <p class="fine" id="fineTxt">תשלום באשראי או בביט. המחירים כוללים מע״מ. המשלוח נעשה בהדרגה כדי לשמור על בטיחות החשבון.</p>
@@ -409,6 +421,7 @@ html{scroll-behavior:smooth}
       <details><summary>צריך לכבות אישור חברים בקבוצה?</summary><p>כן, אם הוא מופעל, אחרת החברים יחכו לאישור. אפשר להפעיל אותו שוב בסוף המשלוח.</p></details>
       <details><summary>מתי זה מתחיל?</summary><p>ההזמנה מתחילה לרוץ אחרי התשלום, והמשלוח נעשה בהדרגה.</p></details>
       <details><summary>אפשר לשנות את שם הערוץ באמצע?</summary><p>רק אחרי שהמשלוח הסתיים.</p></details>
+      <details><summary>מה זה דמי פתיחת תיק?</summary><p>תשלום חד־פעמי של 500 ₪ בהזמנה הראשונה, לפתיחת התיק שלכם אצלנו. הוא מתווסף למחיר השירות ומופיע בסיכום ההזמנה.</p></details>
       <details><summary>המחיר כולל מע״מ? אפשר לשלם בביט?</summary><p>כן לשניהם. כל המחירים בשקלים וכוללים מע״מ, ואפשר לשלם בביט או באשראי.</p></details>
       <details><summary>מי יכול להזמין?</summary><p>השירות מיועד למזמינים מגיל 18 ומעלה. התמיכה בעברית.</p></details>
     </div>
@@ -459,6 +472,7 @@ html{scroll-behavior:smooth}
     'views-il':{tab:'views',name:'צפיות מישראל',hubTitle:'צפיות מישראל בטלגרם',tag:'צפיות מישראל להודעה שמדברת לקהל המקומי',icon:'pin',unit:'צפיות מישראל',q:'כמה צפיות מישראל להוסיף?',link:'קישור להודעה (אפשר גם אחרי התשלום)',ph:'t.me/your_channel/123',tiers:VIEWS_IL,feat:[2500,5000,10000],def:2500}
   };
   const ORDER=['subscribers','members','views','views-il'];
+  const FEE=500; // דמי פתיחת תיק, חד־פעמי
   const fmt=n=>n.toLocaleString('he-IL');
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   const $=id=>document.getElementById(id);
@@ -518,7 +532,8 @@ html{scroll-behavior:smooth}
     if(!fromRange)range.value=toSlider(qty);
     if(document.activeElement!==input)input.value=qty;
     $('price').textContent=fmt(p)+' ₪';
-    $('addBtn').textContent='הזמנה בוואטסאפ · '+fmt(p)+' ₪';
+    $('total').textContent=fmt(p+FEE)+' ₪';
+    $('addBtn').textContent='הזמנה בוואטסאפ · '+fmt(p+FEE)+' ₪';
     $('perK').textContent=fmt(Math.round(p/qty*1000))+' ₪ ל־1,000 '+s.unit;
     chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.q===qty?'true':'false'));
     $('done').hidden=true;
@@ -532,9 +547,9 @@ html{scroll-behavior:smooth}
   $('orderForm').addEventListener('submit',e=>{
     e.preventDefault();const s=S[cur];const link=$('link').value.trim().replace(/[<>&"]/g,'');
     const d=$('done');
-    d.innerHTML=`ההזמנה: <b class="num">${fmt(qty)}</b> ${s.unit} · <b class="num">${fmt(priceFor(s,qty))} ₪</b>${link?`<br>קישור: <span dir="ltr">${link}</span>`:''}<br><span class="fine">נפתח וואטסאפ עם פרטי ההזמנה. שלחו את ההודעה ונחזור אליכם עם קישור לתשלום.</span>`;
+    d.innerHTML=`ההזמנה: <b class="num">${fmt(qty)}</b> ${s.unit} · <b class="num">${fmt(priceFor(s,qty))} ₪</b> + 500 ₪ דמי פתיחת תיק = <b class="num">${fmt(priceFor(s,qty)+FEE)} ₪</b>${link?`<br>קישור: <span dir="ltr">${link}</span>`:''}<br><span class="fine">נפתח וואטסאפ עם פרטי ההזמנה. שלחו את ההודעה ונחזור אליכם עם קישור לתשלום.</span>`;
     d.hidden=false;
-    const msg='שלום, אני רוצה להזמין '+s.hubTitle+': '+fmt(qty)+' '+s.unit+' ב־'+fmt(priceFor(s,qty))+' ₪'+(link?'\nקישור: '+link:'');
+    const msg='שלום, אני רוצה להזמין '+s.hubTitle+': '+fmt(qty)+' '+s.unit+' ב־'+fmt(priceFor(s,qty))+' ₪, ועוד 500 ₪ דמי פתיחת תיק (סה״כ '+fmt(priceFor(s,qty)+FEE)+' ₪)'+(link?'\nקישור: '+link:'');
     const wa='https://wa.me/972547474646?text='+encodeURIComponent(msg);
     if(window.parent!==window){window.parent.postMessage({type:'xp-open',url:wa},'*');}else{window.open(wa,'_blank','noopener');}
   });
