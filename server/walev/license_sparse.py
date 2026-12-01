@@ -18,9 +18,15 @@ VIN = re.compile(r'[A-HJ-NPR-Z0-9]{17}')
 def _ocr(image, directory, data, psm='11', language='heb+eng', tsv=False, deadline=None):
     file=Path(directory)/'sparse-photo.png'
     image.save(file)
-    args=['tesseract',str(file),'stdout','-l',language,'--psm',psm]
+    # The isolated runtime is optional and affects this reader only. Keep the
+    # system OCR and existing readers untouched when the runtime is installed.
+    runtime=Path(__file__).with_name('ocr_runtime')/'bin'/'tesseract'
+    binary=str(runtime) if runtime.is_file() else 'tesseract'
+    args=[binary,str(file),'stdout','-l',language,'--psm',psm]
     if data.is_dir():args+=['--tessdata-dir',str(data)]
-    if tsv:args+=['tsv']
+    # A custom tessdata folder may contain only trained models, without the
+    # optional configs/tsv file. Set the output flag directly in both cases.
+    if tsv:args+=['-c','tessedit_create_tsv=1']
     remaining=8 if deadline is None else min(8,deadline-time.monotonic())
     if remaining<=0:raise subprocess.TimeoutExpired('tesseract',0)
     result=subprocess.run(args,capture_output=True,check=True,timeout=remaining,

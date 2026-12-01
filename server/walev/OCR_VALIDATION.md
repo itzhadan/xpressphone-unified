@@ -63,3 +63,24 @@ A separate JPEG re-encoding variation still omitted some core fields, showing th
 compression/segmentation remains a limitation. This is an improvement, not a claim
 that the entire form is read or all difficult images are solved. Server deployment
 and WhatsApp validation must be recorded separately.
+
+### PythonAnywhere compatibility and isolated runtime
+
+The server's custom `tessdata` directory contains the trained model files but no
+`configs/tsv`. Passing the `tsv` configuration name silently fell back to plain text;
+set `tessedit_create_tsv=1` directly instead. A regression test covers this case.
+The server's Tesseract 4.1.1 also produced different readings than the tested 5.5.4.
+An isolated conda-forge Tesseract 5.5.4 runtime was installed at `ocr_runtime/`.
+Only `license_sparse.py` selects its `bin/tesseract` when present. Other existing
+readers keep their system executable and all existing model files stay unchanged.
+The runtime and package cache are deployment dependencies, not repository assets.
+
+With the synchronized fallback and isolated runtime, both private JPEG examples
+recovered all four core fields correctly in the PythonAnywhere server, about 14
+and 12 seconds through `_read_local_license`. All four values were compared to the
+source in a private check; only match booleans were printed. Sixteen staged tests
+passed in the server; 97 synthetic tests passed locally. This validates the local
+server reader, not a sent WhatsApp conversation, all fields, or every photograph.
+
+Runtime package: https://anaconda.org/conda-forge/tesseract
+Installer reference: https://mamba.readthedocs.io/en/stable/installation/micromamba-installation.html

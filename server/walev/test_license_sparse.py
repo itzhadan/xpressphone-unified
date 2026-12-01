@@ -75,6 +75,26 @@ class SparseTests(unittest.TestCase):
     def test_existing_plate_cannot_anchor_unverified_different_image(self):
         self.assertEqual(self.read(repeat=lambda *a,**k:None,first={'license_number':PLATE}),{})
 
+    def test_custom_model_directory_does_not_require_a_tsv_config_file(self):
+        from types import SimpleNamespace
+        with patch.object(sparse.subprocess,'run',return_value=SimpleNamespace(stdout=b'')) as process:
+            sparse._ocr(self.image,self.temp.name,Path(self.temp.name),tsv=True)
+        command=process.call_args.args[0]
+        self.assertIn('--tessdata-dir',command)
+        self.assertIn('tessedit_create_tsv=1',command)
+        self.assertNotIn('tsv',command)
+
+    def test_optional_runtime_is_scoped_to_this_reader(self):
+        from types import SimpleNamespace
+        root=Path(self.temp.name)
+        binary=root/'ocr_runtime'/'bin'/'tesseract'
+        binary.parent.mkdir(parents=True)
+        binary.touch()
+        with patch.object(sparse,'__file__',str(root/'license_sparse.py')), \
+             patch.object(sparse.subprocess,'run',return_value=SimpleNamespace(stdout=b'')) as process:
+            sparse._ocr(self.image,self.temp.name,root,tsv=True)
+        self.assertEqual(process.call_args.args[0][0],str(binary))
+
     def test_two_verified_plates_are_ambiguous(self):
         words=WORDS+[word('87654321',1000,170)]
         self.assertEqual(self.read(words),{})

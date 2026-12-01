@@ -6,3 +6,6 @@
 **/*.pyc
 **/.netlify/
 .DS_Store
+
+# Isolated OCR runtime is installed on the server, not tracked in Git.
+/server/walev/ocr_runtime/
