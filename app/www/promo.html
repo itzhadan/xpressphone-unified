@@ -419,7 +419,8 @@ html{scroll-behavior:smooth}
   const $=id=>document.getElementById(id);
   const minQ=s=>s.tiers[0][0], maxQ=s=>s.tiers[s.tiers.length-1][0];
   function priceFor(s,q){
-    const T=s.tiers;q=clamp(q,minQ(s),maxQ(s));
+    const T=s.tiers;q=Math.max(q,minQ(s));
+    const L=T[T.length-1];if(q>L[0])return Math.round(q*L[1]/L[0]); // above the list: same price per unit as the largest tier
     for(let i=0;i<T.length-1;i++){const[q1,p1]=T[i],[q2,p2]=T[i+1];if(q<=q2)return Math.round(p1+(p2-p1)*(q-q1)/(q2-q1));}
     return T[T.length-1][1];
   }
@@ -427,7 +428,7 @@ html{scroll-behavior:smooth}
 
   let cur='members',qty=1000;
   const range=$('qtyRange'),input=$('qtyInput'),chips=$('chips');
-  const toSlider=q=>{const s=S[cur],a=Math.log(minQ(s)),b=Math.log(maxQ(s));return Math.round((Math.log(q)-a)/(b-a)*1000);};
+  const toSlider=q=>{const s=S[cur],a=Math.log(minQ(s)),b=Math.log(maxQ(s));return Math.min(1000,Math.round((Math.log(q)-a)/(b-a)*1000));};
   const fromSlider=v=>{const s=S[cur],a=Math.log(minQ(s)),b=Math.log(maxQ(s));let q=Math.exp(a+(b-a)*v/1000);q=q<1000?Math.round(q/10)*10:Math.round(q/50)*50;return clamp(q,minQ(s),maxQ(s));};
 
   // hub
@@ -452,8 +453,8 @@ html{scroll-behavior:smooth}
     $('audIl').setAttribute('aria-pressed',k==='views-il'?'true':'false');
     $('qtyLabel').textContent=s.q;$('unitBig').textContent=s.unit;
     $('linkLbl').textContent=s.link;$('link').placeholder=s.ph;
-    $('minLbl').textContent=fmt(minQ(s));$('maxLbl').textContent=fmt(maxQ(s));
-    input.min=minQ(s);input.max=maxQ(s);
+    $('minLbl').textContent=fmt(minQ(s));$('maxLbl').textContent=fmt(maxQ(s))+'+';
+    input.min=minQ(s);input.removeAttribute('max');
     $('pricesTitle').textContent='כמה עולות '+s.name+'?';
     if(k==='members'||k==='subscribers')$('pricesTitle').textContent='כמה עולים '+s.name+'?';
     chips.innerHTML='';
@@ -463,10 +464,10 @@ html{scroll-behavior:smooth}
     $('priceRows').innerHTML=s.tiers.map(([q,p])=>{const sv=savePct(s,q,p);return `<tr data-q="${q}" tabindex="0"><td class="num">${fmt(q)} ${s.unit}</td><td class="num"><b>${fmt(p)} ₪</b></td><td class="num">${fmt(Math.round(p/q*1000))} ₪</td><td class="save num">${sv>0?sv+'%':'—'}</td></tr>`}).join('');
     $('priceRows').querySelectorAll('tr').forEach(tr=>{const go=()=>{set(+tr.dataset.q);$('buy').scrollIntoView({behavior:'smooth'});};tr.addEventListener('click',go);tr.addEventListener('keydown',e=>{if(e.key==='Enter')go();});});
     try{history.replaceState(null,'','#'+k);}catch(e){}
-    set(keepQty?clamp(prevQ,minQ(s),maxQ(s)):s.def);
+    set(keepQty?Math.max(prevQ,minQ(s)):s.def);
   }
   function set(q,fromRange){
-    const s=S[cur];qty=clamp(Math.round(q)||minQ(s),minQ(s),maxQ(s));
+    const s=S[cur];qty=clamp(Math.round(q)||minQ(s),minQ(s),1e9); // no upper limit
     const p=priceFor(s,qty);
     $('qtyBig').textContent=fmt(qty);
     if(!fromRange)range.value=toSlider(qty);
