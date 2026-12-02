@@ -34,6 +34,7 @@ from typing import Optional, Dict, Any, Tuple
 
 from flask import Flask, request, jsonify
 import requests
+from crm_repair_sync import enqueue as enqueue_crm_repair, init as init_crm_sync, kick as kick_crm_sync
 
 
 # ======================
@@ -1585,9 +1586,13 @@ def create_repair_request(wa_id: str, name: str, phone: str, device: str, proble
         (wa_id, customer_name, customer_phone, device, problem, city, address, prefer_contact, status, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (wa_id, name, phone, device, problem, city, address, prefer_contact, "new", now_iso()))
-    conn.commit()
     rid = int(cur.lastrowid)
-    conn.close()
+    try:
+        enqueue_crm_repair(conn, rid)
+        conn.commit()
+    finally:
+        conn.close()
+    kick_crm_sync(db)
     return rid
 
 
@@ -6631,6 +6636,8 @@ def home():
 
 # init (migrate at import time)
 init_db_and_migrate()
+with get_db() as crm_conn:
+    init_crm_sync(crm_conn)
 
 
 if __name__ == "__main__":
