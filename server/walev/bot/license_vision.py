@@ -11,7 +11,7 @@ import urllib.request
 
 BASE = Path(__file__).resolve().parent
 KEYS = ('license_number', 'policy_holder_name', 'id_number',
-        'policy_holder_address', 'chassis_number', 'manufacturer_model',
+        'policy_holder_address', 'chassis_number', 'vehicle_type', 'manufacturer_model',
         'engine_capacity', 'vehicle_weight', 'registration_date',
         'vehicle_type_category')
 PROMPT = """Transcribe an Israeli vehicle license, including photographed, sideways,
@@ -24,6 +24,8 @@ Keep Hebrew names in normal Hebrew reading order as printed. The name field is
 the owner next to בעלים, not a bank/lien holder, stamp, dealer, or signature.
 license_number is the vehicle plate, not the identity number or coupon suffix.
 id_number is the owner's identity number. chassis_number is the full printed VIN.
+vehicle_type is the printed Hebrew vehicle type next to סוג, such as אופנוע.
+Do not infer vehicle_type from the separate category code.
 vehicle_weight means printed gross weight משקל כולל, not engine capacity, tire
 numbers or power. registration_date is the first road registration month/year,
 not expiry or test date. Amounts and insurance fields must never be inferred.
@@ -129,6 +131,8 @@ def normalized(key, value):
         return value if re.fullmatch(r'[0-9]{2,6}', value) and 30 <= int(value) <= 80000 else None
     if key == 'registration_date':
         return value if re.fullmatch(r'(0?[1-9]|1[0-2])[/.-](19|20)[0-9]{2}', value) else None
+    if key == 'vehicle_type':
+        return value if re.fullmatch(r'[א-ת]+(?:[ -][א-ת]+){0,4}', value) else None
     if key == 'vehicle_type_category':
         return value if re.fullmatch(r'[LMN][1-9][A-Z]?', value) else None
     if key == 'policy_holder_name':

@@ -24,6 +24,7 @@ FIELDS = [
     ('vehicle_type_category', 'קטגוריית רכב'), ('total_premium', 'סך דמי הביטוח'),
 ]
 FIXED_AMOUNT = '4799'
+FIXED_FIELDS = {'amount', 'total_premium', 'secondary_agent_number'}
 START = {'העלאת רישיון רכב', 'העלה רישיון רכב', 'הפקת מסמך ביטוח', 'הפקת מסמך', 'הפקת פוליסה', '/policy'}
 REMEMBERED_LOGIN_NOTICE = 'הכניסה נשמרה למספר הוואטסאפ המורשה. להתנתקות כתוב שכח התחברות.'
 LICENSE_UPLOAD_HINT = ('לפני הצילום או ההעלאה: פרוס את הרישיון על משטח שטוח, בלי קיפולים. '
@@ -46,12 +47,13 @@ def missing_field_prompt(state):
 def source_review(state):
     """Compare the draft with the retained OCR values, never certify the image."""
     source = state.get('source_fields', {})
-    fixed = {'amount', 'total_premium', 'secondary_agent_number', 'vehicle_type'}
     lines = ['בדיקת הטיוטה מול הקריאה מהמקור:']
     for key, label in FIELDS:
         value = state['fields'].get(key, '')
-        if key in fixed:
+        if key in FIXED_FIELDS:
             status = 'הגדרת הטופס; לא אימות מהרישיון'
+        elif key == 'vehicle_weight' and not value and not source.get(key):
+            status = 'לא נקרא ערך משקל מהרישיון; השדה נשאר ריק'
         elif not source.get(key):
             status = 'לא אומת מול המקור — נדרשת בדיקה ידנית'
         elif value == source[key]:
@@ -161,7 +163,7 @@ def _handle_policy_text(phone, text, send_text, send_document):
             reply = 'ההרשאה השתנתה. כתוב הפקת מסמך והתחבר מחדש.'
         elif state['step'] != 'processing' and text in ('1', 'ידני', 'מילוי ידני') and state['step'] == 'license':
             state = {'step':'fields', 'index':0, 'credential':credential,
-                     'fields':{'amount':FIXED_AMOUNT, 'total_premium':FIXED_AMOUNT, 'secondary_agent_number':'44', 'vehicle_type':''}}
+                     'fields':{'amount':FIXED_AMOUNT, 'total_premium':FIXED_AMOUNT, 'secondary_agent_number':'44'}}
             reply = 'מילוי ידני לדוגמת לימוד. הסכום ומספר הפוליסה קבועים.\nכתוב את '+FIELDS[0][1]+':\nאפשר לכתוב דלג לשדה חסר, חזור לתיקון או בטל.'
         elif state['step'] == 'license' and text in ('2', 'העלאה', 'העלאת רישיון', 'העלה רישיון'):
             reply = 'שלח צילום או PDF של רישיון הרכב. אקרא את הפרטים ואבקש רק מה שחסר. המסמך שיופק הוא דוגמה ללימוד בלבד.' + '\n\n' + LICENSE_UPLOAD_HINT
@@ -172,8 +174,6 @@ def _handle_policy_text(phone, text, send_text, send_document):
             index = int(target)-1 if target.isdigit() else next((i for i,(_,label) in enumerate(FIELDS) if label==target), -1)
             if not 0 <= index < len(FIELDS):
                 reply = 'כתוב תקן ואחריו שם השדה, למשל: תקן מספר רישוי.'
-            elif FIELDS[index][0] == 'vehicle_type':
-                reply = 'השורה סוג הרכב לצורך הביטוח נשארת ריקה לפי ההגדרה.'
             elif FIELDS[index][0] in ('amount','total_premium'):
                 reply = 'סכום הביטוח קבוע: 4,799 ₪.'
             else:
@@ -213,7 +213,7 @@ def _handle_policy_text(phone, text, send_text, send_document):
             elif not (BASE / 'template.png').is_file() or not (BASE / 'Rubik-Medium.ttf').is_file():
                 reply = 'קובצי התבנית חסרים בשרת. פנה למנהל; הפרטים נשמרו זמנית.'
             else:
-                generate = dict(state['fields'], amount=FIXED_AMOUNT, total_premium=FIXED_AMOUNT, secondary_agent_number='44', vehicle_type='')
+                generate = dict(state['fields'], amount=FIXED_AMOUNT, total_premium=FIXED_AMOUNT, secondary_agent_number='44')
                 # A new upload starts a new document; repeated confirmations cannot resend.
                 state = {'step': 'license', 'fields': {}, 'index': 0, 'credential': credential}
         c.execute('INSERT OR REPLACE INTO policy_state VALUES (?,?,?,?,?)',
@@ -276,13 +276,13 @@ def handle_policy_media(phone, media, download, send_text):
             if not fields:
                 fields = {}
             fields = {k:v for k,v in fields.items() if k in dict(FIELDS) and isinstance(v,str) and v.strip()}
-            source_fields = {k:v for k,v in fields.items() if v and k not in ('amount','total_premium','secondary_agent_number','vehicle_type')}
-            fields.update(amount=FIXED_AMOUNT, total_premium=FIXED_AMOUNT, secondary_agent_number='44', vehicle_type='')
+            source_fields = {k:v for k,v in fields.items() if v and k not in FIXED_FIELDS}
+            fields.update(amount=FIXED_AMOUNT, total_premium=FIXED_AMOUNT, secondary_agent_number='44')
             fields.setdefault('vehicle_weight', '')
             state = {'step':'fields','fields':fields,'index':0,'credential':credential,'source_fields':source_fields}
             while state['index'] < len(FIELDS) and FIELDS[state['index']][0] in fields:
                 state['index'] += 1
-            detected = {k:v for k,v in fields.items() if k not in ('amount', 'total_premium', 'secondary_agent_number', 'vehicle_type', 'vehicle_weight') and v}
+            detected = {k:v for k,v in fields.items() if k not in FIXED_FIELDS and v}
             summary = ('פרטים שנקראו מהרישיון — יש לבדוק ולתקן לפי הצורך:\n' if detected else
                        'לא הצלחתי לזהות פרטים מהרישיון באופן אמין. נמשיך במילוי הפרטים בשאלות, בלי להעלות שוב את התמונה.\n')
             summary += '\n'.join(label+': '+fields[key] for key,label in FIELDS if key in fields)
@@ -296,7 +296,7 @@ def handle_policy_media(phone, media, download, send_text):
             logging.warning('LICENSE_READ_FAILURE stage=%s type=%s',locals().get('stage','start'),type(exc).__name__)
             state = {'step':'fields', 'index':0, 'credential':credential,
                      'fields':{'amount':FIXED_AMOUNT, 'total_premium':FIXED_AMOUNT,
-                               'secondary_agent_number':'44', 'vehicle_type':'', 'vehicle_weight':''}}
+                               'secondary_agent_number':'44', 'vehicle_weight':''}}
             reason = 'קריאת הרישיון לא הושלמה.'
             if locals().get('stage') == 'download':
                 reason = 'לא הצלחתי להוריד את הקובץ מווטסאפ.'

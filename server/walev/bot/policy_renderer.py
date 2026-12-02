@@ -8,7 +8,7 @@ def render(fields, base):
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.lib.utils import ImageReader
-    fields = dict(fields, amount="4799", total_premium="4799", secondary_agent_number="44", vehicle_type="")
+    fields = dict(fields, amount="4799", total_premium="4799", secondary_agent_number="44")
     base = Path(base)
     if not (base / "template.png").is_file():
         raise FileNotFoundError("template.png")
@@ -63,7 +63,7 @@ def render(fields, base):
     draw_blurred(430, 603, fields["policy_holder_address"][::-1])
 
     draw_blurred(490, 560, fields["chassis_number"])
-    draw_blurred(400, 560, fields["vehicle_type"])
+    draw_blurred(400, 560, fields.get("vehicle_type", ""))
     draw_blurred(290, 560, fields["manufacturer_model"][::-1])
     draw_blurred(220, 560, fields["engine_capacity"])
     draw_blurred(150, 560, fields["vehicle_weight"])
