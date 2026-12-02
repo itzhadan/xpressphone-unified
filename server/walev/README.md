@@ -181,3 +181,25 @@ OCR.space זיהה את מזהי הליבה בתמונה הברורה, אך הש
 בינוני `#666666`. הכיתוב ״תרגיל כיתתי - אינו אישור ביטוח ואינו בתוקף״,
 גודלו 13 נקודות ומיקומו נשמרים. הסקריפט שומר גיבוי של renderer הקיים;
 בדיקת PDF סינתטי ורינדור הכותרת אישרו שהסימון קריא.
+
+## קורא עברית נוסף מקומי — Rivok/PaddleOCR
+
+`license_neural.py` מוסיף מנוע ONNX נפרד כשחסרים פרטי זיהוי. הוא פועל
+בתהליך מוגבל ל־90 שניות, מתוך `neural_runtime`, ומשתמש במודלים מקומיים
+בתיקיית `neural_models`. אין העלאת מסמכים לענן ואין הורדת מודלים בזמן בקשה.
+נשמרת הרזולוציה המקורית עבורו. מספר רכב, שלדה וזהות דורשים גם התאמה לקריאה
+נפרדת של Tesseract; שם דורש התאמה בין המנועים או בין קריאת המילים לשתי
+קריאות נוספות של חיתוך השם. סתירה בזהות הרכב עוצרת את המיזוג. תקלה או
+היעדר התקנה משמרים את הפרטים שכבר נקראו. הקריאה אינה אימות של המקור.
+
+התקנה מבודדת מתוך תיקיית הבוט (בלי להחליף את סביבת Flask):
+
+```sh
+venv/bin/python -m venv neural_runtime
+neural_runtime/bin/python -m pip install --no-cache-dir -r requirements-neural.txt
+neural_runtime/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('Rivok/paddleocr-hebrew', revision='215f84285ffd7c117b348ba8aad9396e3d67b122', local_dir='neural_models', allow_patterns=['config.json','charset_v2f.txt','word-det/*','server-svtrv2/*'])"
+```
+
+יש לבדוק את משאבי השרת ולטעון מחדש לאחר התקנת המודול. משקלי המודל אינם
+נשמרים בגיט. המנוע והמודלים מפורסמים ברישיון Apache-2.0:
+[מקור ותיעוד](https://github.com/RivoksLab/paddleocr-hebrew).

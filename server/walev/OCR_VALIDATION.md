@@ -124,3 +124,16 @@ is now 60 seconds for three passes; it does not relax identity checks.
 previous WSGI tests on re-encoded photographs. External OCR providers are not
 configured in the production bot. This change adds a local reading strategy,
 not an independent cloud provider or a guarantee of no recognition errors.
+
+## Local independent neural reader
+
+Rivok/PaddleOCR Hebrew 0.1.2 was installed in an isolated local directory.
+The public ONNX snapshot revision is 215f84285ffd7c117b348ba8aad9396e3d67b122.
+The full original WhatsApp JPEG returned all four expected identifiers. The
+bounded adapter, including independent Tesseract checks of numeric identifiers
+and two extra cropped name reads, returned the same four correct values in
+8.8 seconds locally. A pre-resized 2800-pixel version failed the neural caption
+locator; the adapter therefore receives original pixels, with a regression test
+for that requirement. No document was transmitted to Hugging Face or Rivok;
+only model files were downloaded. Local checks are distinct from a live
+WhatsApp request. Source and model claims: https://github.com/RivoksLab/paddleocr-hebrew

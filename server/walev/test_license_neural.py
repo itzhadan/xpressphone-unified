@@ -1,0 +1,71 @@
+import json,subprocess,tempfile,unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from PIL import Image
+import license_neural as n
+
+class NeuralTests(unittest.TestCase):
+    def test_other_vehicle_cannot_supply_personal_data(self):
+        local={'license_number':'12345678','id_number':'123456782'}
+        self.assertEqual(n.merge(local,{'license_number':'87654321','policy_holder_name':'אדם אחר'}),local)
+
+    def test_conflicting_name_is_omitted(self):
+        self.assertEqual(n.merge({'license_number':'12345678','policy_holder_name':'אדם לדוגמה'},
+                                 {'license_number':'12345678','policy_holder_name':'שם אחר'}),
+                         {'license_number':'12345678'})
+
+    def test_missing_fields_can_be_completed_without_reset(self):
+        local={'license_number':'12345678','engine_capacity':'1300'}
+        self.assertEqual(n.merge(local,{'license_number':'12345678','policy_holder_name':'אדם לדוגמה'}),
+                         {**local,'policy_holder_name':'אדם לדוגמה'})
+
+    def test_caption_without_verified_number_cannot_fill_fields(self):
+        with patch('license_sparse._repeat',return_value='87654321'):
+            self.assertEqual(n.verified_fields(Image.new('RGB',(1200,1800)),[
+                {'text':'מספר','bbox':[900,100,970,130]},
+                {'text':'רכב','bbox':[800,100,880,130]},
+                {'text':'12345678','bbox':[820,145,950,170]}],'.',Path('.')), {})
+
+    def test_missing_runtime_is_noop(self):
+        local={'license_number':'12345678'}
+        self.assertIs(n.read_neural(None,'.',Path('.'),local,runtime='/missing'),local)
+
+    def run_process(self,effect=None,output=None):
+        temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
+        root=Path(temp.name); (root/'python').touch(); (root/'charset_v2f.txt').touch()
+        local={'license_number':'12345678'}
+        with patch.object(n.subprocess,'run',side_effect=effect,
+                          return_value=SimpleNamespace(stdout=json.dumps(output).encode())) as proc:
+            result=n.read_neural(Image.new('RGB',(1200,1800)),root,root,local,
+                                 runtime=root/'python',models=root)
+        return result,local,proc
+
+    def test_timed_out_engine_keeps_confirmed_fields(self):
+        result,local,proc=self.run_process(effect=subprocess.TimeoutExpired('worker',90))
+        self.assertEqual(result,local)
+        self.assertEqual(proc.call_args.kwargs['timeout'],90)
+        self.assertEqual(proc.call_args.kwargs['env']['HF_HUB_OFFLINE'],'1')
+
+    def test_invalid_coordinates_keep_confirmed_fields(self):
+        result,local,_=self.run_process(output={'angle':0,'words':[{'text':'אדם','bbox':[-1,5,10,20]}]})
+        self.assertEqual(result,local)
+
+    def test_invalid_rotation_keeps_confirmed_fields(self):
+        result,local,_=self.run_process(output={'angle':45,'words':[]})
+        self.assertEqual(result,local)
+
+class OriginalResolutionTests(unittest.TestCase):
+    def test_neural_reader_receives_original_pixels(self):
+        import io,base64,license_ocr
+        raw=io.BytesIO();Image.new('RGB',(4032,3024)).save(raw,format='PNG')
+        core=dict(license_number='12345678',chassis_number='1HGCM82633A004352',
+                  id_number='123456782',policy_holder_name='אדם לדוגמה')
+        with patch('israeli_license.read_form',return_value={}), \
+             patch.object(license_ocr,'_spatial_recovery',return_value={}), \
+             patch.object(n,'read_neural',return_value=core) as reader:
+            result=license_ocr._read_local_license(base64.b64encode(raw.getvalue()).decode())
+        self.assertEqual(result,core)
+        self.assertEqual(reader.call_args.args[0].size,(4032,3024))
+
+if __name__=='__main__':unittest.main()

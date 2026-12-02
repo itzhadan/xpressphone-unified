@@ -147,7 +147,8 @@ def _read_local_license(encoded):
     Image.MAX_IMAGE_PIXELS = 20_000_000
     with Image.open(io.BytesIO(raw)) as original:
         if original.width*original.height > 20_000_000: raise ValueError('Image too large')
-        image = ImageOps.exif_transpose(original).convert('RGB')
+        source_image = ImageOps.exif_transpose(original).convert('RGB')
+        image = source_image.copy()
         image.thumbnail((2800, 2800))
         if max(image.size) < 1200:
             ratio = min(2, 1600/max(image.size))
@@ -168,6 +169,9 @@ def _read_local_license(encoded):
                 # Spatial word detection handles rotated/faded photos without
                 # depending on a single fixed table crop. It remains local.
                 form = _spatial_recovery(image,directory,data,form)
+            if not all(form.get(k) for k in CORE_FIELDS):
+                from license_neural import read_neural
+                form = read_neural(source_image,directory,data,form)
             if not all(form.get(k) for k in ('license_number','chassis_number','policy_holder_name')):
                 from license_preprocess import recover_form
                 try:
