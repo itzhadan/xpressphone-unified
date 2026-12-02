@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 CORE = ('license_number', 'chassis_number', 'id_number', 'policy_holder_name')
 
@@ -44,13 +45,17 @@ def _names(words, top, width):
              max(w['bbox'][2] for w in cluster)+8,max(w['bbox'][3] for w in cluster)+8)
         yield ' '.join(w['text'] for w in cluster),box
 
-def verified_fields(image, words, directory, data, confirmed_names=()):
+def verified_fields(image, words, directory, data, confirmed_names=(), deadline=None):
     """Neural captions locate cells; separate Tesseract reads confirm values."""
     from license_sparse import _repeat, _ocr, _valid_id, VIN
+    def confirm(word, pattern, language='eng'):
+        try:
+            return _repeat(image,word['bbox'],directory,data,pattern,language,deadline=deadline)
+        except (OSError,subprocess.SubprocessError,ValueError):
+            return None
     plates = {}
     for word in _plate_cells(words):
-        value = _repeat(image,word['bbox'],directory,data,
-                        re.compile(r'(?<!\d)\d{7,8}(?!\d)'),'eng')
+        value = confirm(word,re.compile(r'(?<!\d)\d{7,8}(?!\d)'))
         if value == word['text']:
             plates[value] = word
     if len(plates)!=1:
@@ -67,7 +72,7 @@ def verified_fields(image, words, directory, data, confirmed_names=()):
                 continue
             if key=='id_number' and not _valid_id(text):
                 continue
-            value=_repeat(image,word['bbox'],directory,data,pattern,'eng')
+            value=confirm(word,pattern)
             if value==text:
                 values.add(_valid_id(value) if key=='id_number' else value)
         if len(values)==1:
@@ -77,11 +82,17 @@ def verified_fields(image, words, directory, data, confirmed_names=()):
         return fields
     names=set()
     for name,box in _names(words,top,image.width):
+        if name in confirmed_names:
+            names.add(name)
+            continue
         crop=image.crop(box)
         # Prefer engine agreement. Otherwise require the word-model name to
         # agree with two additional cropped recognition passes in the worker.
-        read=' '.join(_ocr(crop,directory,data,psm='7').split())
-        if read==name or name in confirmed_names:
+        try:
+            read=' '.join(_ocr(crop,directory,data,psm='7',deadline=deadline).split())
+        except (OSError,subprocess.SubprocessError,ValueError):
+            continue
+        if read==name:
             names.add(name)
     if len(names)==1:
         fields['policy_holder_name']=names.pop()
@@ -110,6 +121,7 @@ def read_neural(image, directory, data, local, runtime=None, models=None):
     if not runtime.is_file() or not (models/'charset_v2f.txt').is_file():
         return local
     file=Path(directory)/'neural-input.png'; image.save(file)
+    deadline=time.monotonic()+120
     try:
         run=subprocess.run([str(runtime),str(Path(__file__).resolve()),'--worker',str(file),str(models)],
                            capture_output=True,check=True,timeout=90,
@@ -133,7 +145,7 @@ def read_neural(image, directory, data, local, runtime=None, models=None):
             a,b,c,d=word['bbox']
             if not 0<=a<c<=view.width or not 0<=b<d<=view.height:
                 raise ValueError('Invalid word bounds')
-        extra=verified_fields(view,result['words'],directory,data,names)
+        extra=verified_fields(view,result['words'],directory,data,names,deadline=deadline)
         logging.warning('LICENSE_LOCAL_STAGE stage=neural fields=%s',','.join(sorted(extra)))
         return merge(local,extra)
     except (OSError,subprocess.SubprocessError,ValueError,KeyError,TypeError,IndexError) as exc:

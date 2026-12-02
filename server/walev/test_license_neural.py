@@ -55,6 +55,15 @@ class NeuralTests(unittest.TestCase):
         result,local,_=self.run_process(output={'angle':45,'words':[]})
         self.assertEqual(result,local)
 
+    def test_late_verification_timeout_retains_verified_plate(self):
+        words=[{'text':'מספר','bbox':[900,100,970,130]},
+               {'text':'רכב','bbox':[800,100,880,130]},
+               {'text':'12345678','bbox':[820,145,950,170]},
+               {'text':'1HGCM82633A004352','bbox':[300,250,700,280]}]
+        with patch('license_sparse._repeat',side_effect=['12345678',subprocess.TimeoutExpired('ocr',8)]):
+            fields=n.verified_fields(Image.new('RGB',(1200,1800)),words,'.',Path('.'))
+        self.assertEqual(fields,{'license_number':'12345678'})
+
 class OriginalResolutionTests(unittest.TestCase):
     def test_neural_reader_receives_original_pixels(self):
         import io,base64,license_ocr

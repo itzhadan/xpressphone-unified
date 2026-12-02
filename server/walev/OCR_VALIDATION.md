@@ -137,3 +137,11 @@ locator; the adapter therefore receives original pixels, with a regression test
 for that requirement. No document was transmitted to Hugging Face or Rivok;
 only model files were downloaded. Local checks are distinct from a live
 WhatsApp request. Source and model claims: https://github.com/RivoksLab/paddleocr-hebrew
+
+PythonAnywhere installation was verified with the same pinned model revision.
+Nine staged adapter tests passed before installation. A server run on the older
+re-encoded photograph enlarged to original dimensions returned independently
+verified plate, ID and VIN in 85.3 seconds; its name was omitted. This is not the
+exact WhatsApp JPEG test. The numerical verification phase now shares an overall
+120-second deadline and retains verified fields after later OCR timeouts.
+112 synthetic tests pass locally. A new live WhatsApp upload remains unverified.
