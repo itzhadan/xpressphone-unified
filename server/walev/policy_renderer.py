@@ -11,7 +11,7 @@ TEXT_CELLS = {
     'secondary_agent_number': (153, 233, 628, 'center'),
     'policy_holder_address': (267, 580, 603, 'right'),
     'chassis_number': (478, 581, 560, 'center'),
-    'manufacturer_model': (260, 340, 560, 'right'),
+    'manufacturer_model': (260, 474, 560, 'center'),
     'engine_capacity': (186, 257, 560, 'center'),
     'vehicle_weight': (133, 183, 560, 'center'),
     'registration_date': (64, 130, 560, 'center'),
@@ -81,10 +81,16 @@ def render(fields, base):
         c.setFillColorRGB(0.4, 0.4, 0.4)
         c.drawString(x, y, text)
 
-    # Blank the preprinted vehicle-type values, retaining labels and borders.
+    # Remove the insurance vehicle-type heading and merge its cell with model.
     c.setFillColorRGB(1, 1, 1)
-    c.rect(344, 557, 130, 11.5, fill=1, stroke=0)
+    c.rect(258.4, 555.2, 217.5, 29, fill=1, stroke=0)
     c.rect(280, 541.5, 170, 10.8, fill=1, stroke=0)
+    c.setStrokeColorRGB(0.65, 0.65, 0.65)
+    c.setLineWidth(0.65)
+    c.rect(258.7, 555.2, 217, 14.9, fill=0, stroke=1)
+    c.setFillColorRGB(0, 0, 0)
+    c.setFont("HebrewFont", 9.2)
+    c.drawCentredString(367, 572.5, display_text("יצרן ודגם"))
 
     for key, (left, right, y, alignment) in TEXT_CELLS.items():
         text = display_text(fields.get(key, ''))

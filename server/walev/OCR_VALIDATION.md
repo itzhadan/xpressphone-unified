@@ -183,3 +183,9 @@ one-page PDF was rendered and visually checked with the original template and
 Rubik glyph metrics extracted from the supplied PDF; customer documents and
 extracted font assets remain private and are not committed. 123 tests passed,
 including mixed-direction strings and long/narrow cell cases.
+
+At the user's explicit request the insurance vehicle-type column, including its
+heading and internal divider, was removed and merged into the manufacturer/model
+cell. Its replacement heading is centered above the enlarged cell. The updated
+PDF was rendered and checked again, with the address and full manufacturer/model
+inside their bounds and the sample designation still clear.
