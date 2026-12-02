@@ -145,3 +145,24 @@ verified plate, ID and VIN in 85.3 seconds; its name was omitted. This is not th
 exact WhatsApp JPEG test. The numerical verification phase now shares an overall
 120-second deadline and retains verified fields after later OCR timeouts.
 112 synthetic tests pass locally. A new live WhatsApp upload remains unverified.
+
+## Complete license details instead of core-only success
+
+The live WhatsApp forwarding test on 2026-12-02 successfully returned four
+identifiers, but five required details were still absent. Filling those by hand
+was stopped at the user's request. The neural fallback had been gated only on
+missing core identifiers and its merger accepted only four fields. It now runs
+when any required license detail is missing and merges verified address,
+manufacturer/model, capacity, total weight, first-registration month and category.
+
+`license_details.py` locates explicit printed captions and rereads isolated
+cells. Text requires two identical scale readings, with a raw-line segmentation
+fallback for narrow rows. Numerical values must match the neural candidate plus
+the independent OCR crop readings, or two further neural crop reads of that
+same literal candidate. No city-name expansion or digit repair is performed.
+Address processing requires verified plate, VIN and ID. Existing authorization,
+study-document designation, confirmation and configured template fields remain.
+
+119 synthetic tests passed. The exact original WhatsApp JPEG returned all ten
+license values locally in 11.9 seconds; all six additional values were checked
+against the printed source. This is separate from a new live WhatsApp test.

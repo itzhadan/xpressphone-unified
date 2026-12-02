@@ -169,7 +169,8 @@ def _read_local_license(encoded):
                 # Spatial word detection handles rotated/faded photos without
                 # depending on a single fixed table crop. It remains local.
                 form = _spatial_recovery(image,directory,data,form)
-            if not all(form.get(k) for k in CORE_FIELDS):
+            from license_details import FIELDS as DETAIL_FIELDS
+            if not all(form.get(k) for k in CORE_FIELDS+DETAIL_FIELDS):
                 from license_neural import read_neural
                 form = read_neural(source_image,directory,data,form)
             if not all(form.get(k) for k in ('license_number','chassis_number','policy_holder_name')):

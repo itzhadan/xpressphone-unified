@@ -9,6 +9,7 @@ import sys
 import time
 
 CORE = ('license_number', 'chassis_number', 'id_number', 'policy_holder_name')
+from license_details import FIELDS as DETAILS
 
 def _plate_cells(words):
     numbers = [w for w in words if re.fullmatch(r'\d{7,8}', w['text'])]
@@ -45,7 +46,7 @@ def _names(words, top, width):
              max(w['bbox'][2] for w in cluster)+8,max(w['bbox'][3] for w in cluster)+8)
         yield ' '.join(w['text'] for w in cluster),box
 
-def verified_fields(image, words, directory, data, confirmed_names=(), deadline=None):
+def verified_fields(image, words, directory, data, confirmed_names=(), deadline=None, confirmed_values=None):
     """Neural captions locate cells; separate Tesseract reads confirm values."""
     from license_sparse import _repeat, _ocr, _valid_id, VIN
     def confirm(word, pattern, language='eng'):
@@ -96,6 +97,8 @@ def verified_fields(image, words, directory, data, confirmed_names=(), deadline=
             names.add(name)
     if len(names)==1:
         fields['policy_holder_name']=names.pop()
+    from license_details import read_details
+    fields.update(read_details(image,words,anchor,directory,data,deadline=deadline,confirmed=confirmed_values))
     return fields
 
 def merge(local, extra):
@@ -105,7 +108,7 @@ def merge(local, extra):
            for k in ('license_number','chassis_number','id_number')):
         return local
     result=dict(local)
-    for key in CORE:
+    for key in CORE+DETAILS:
         if not extra.get(key):
             continue
         if result.get(key) and result[key]!=extra[key]:
@@ -139,13 +142,16 @@ def read_neural(image, directory, data, local, runtime=None, models=None):
         names=result.get('confirmed_names',[])
         if not isinstance(names,list) or len(names)>10 or any(not isinstance(v,str) or len(v)>100 for v in names):
             raise ValueError('Invalid name confirmations')
+        values=result.get('confirmed_values',{})
+        if not isinstance(values,dict) or any(k not in DETAILS or not isinstance(v,str) or len(v)>100 for k,v in values.items()):
+            raise ValueError('Invalid value confirmations')
         for word in result['words']:
             if not isinstance(word['text'],str) or len(word['text'])>200:
                 raise ValueError('Invalid word')
             a,b,c,d=word['bbox']
             if not 0<=a<c<=view.width or not 0<=b<d<=view.height:
                 raise ValueError('Invalid word bounds')
-        extra=verified_fields(view,result['words'],directory,data,names,deadline=deadline)
+        extra=verified_fields(view,result['words'],directory,data,names,deadline=deadline,confirmed_values=values)
         logging.warning('LICENSE_LOCAL_STAGE stage=neural fields=%s',','.join(sorted(extra)))
         return merge(local,extra)
     except (OSError,subprocess.SubprocessError,ValueError,KeyError,TypeError,IndexError) as exc:
@@ -182,7 +188,17 @@ def _worker(file, models):
                 reads=[' '.join(t.split()) for t in ocr.rec.rec_crops(crops,mode='cascade')]
                 if reads==[name,name]:
                     confirmed.append(name)
-            return {'angle':angle,'words':words,'confirmed_names':confirmed}
+            from license_details import cells as detail_cells
+            values={}
+            for key,box,pattern,expected in detail_cells(words,view.width,cells[0]):
+                if key!='vehicle_weight':
+                    continue
+                crop=view.crop(box)
+                crops=[np.asarray(crop.resize((crop.width*s,crop.height*s)))[:,:,::-1].copy() for s in (1,2)]
+                reads=[' '.join(t.split()) for t in ocr.rec.rec_crops(crops,mode='cascade')]
+                if reads==[expected,expected]:
+                    values[key]=expected
+            return {'angle':angle,'words':words,'confirmed_names':confirmed,'confirmed_values':values}
     return {'angle':0,'words':[]}
 
 if __name__=='__main__':
