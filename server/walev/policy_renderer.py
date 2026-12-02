@@ -1,6 +1,35 @@
 """Render the supplied layout without running its Flask login application."""
 import io
 from pathlib import Path
+import re
+
+# Coordinates are in the existing template's 595 x 842 drawing space.
+TEXT_CELLS = {
+    'license_number': (318, 416, 654, 'center'),
+    'policy_holder_name': (393, 580, 628, 'right'),
+    'id_number': (252, 369, 628, 'center'),
+    'secondary_agent_number': (153, 233, 628, 'center'),
+    'policy_holder_address': (267, 580, 603, 'right'),
+    'chassis_number': (478, 581, 560, 'center'),
+    'manufacturer_model': (260, 340, 560, 'right'),
+    'engine_capacity': (186, 257, 560, 'center'),
+    'vehicle_weight': (133, 183, 560, 'center'),
+    'registration_date': (64, 130, 560, 'center'),
+}
+
+def display_text(text):
+    text = str(text or '')
+    if re.search('[א-ת]', text):
+        from bidi.algorithm import get_display
+        return get_display(text, base_dir='R')
+    return text
+
+def fitted_size(text, font, width, preferred=8):
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    if width <= 0:
+        raise ValueError('Cell width must be positive')
+    measured = stringWidth(text, font, preferred)
+    return preferred if measured <= width else preferred * width / measured
 
 def render(fields, base):
     from reportlab.pdfgen import canvas
@@ -44,30 +73,28 @@ def render(fields, base):
         c.drawString(x, y, value)
 
     # פונקציה לציור טקסט עם אפקט טשטוש
-    def draw_blurred(x, y, text):
-        c.setFont("HebrewFont", 8)
+    def draw_blurred(x, y, text, size=8):
+        c.setFont("HebrewFont", size)
         c.setFillColorRGB(0.52, 0.52, 0.52)
         c.drawString(x + 0.15, y + 0.15, text)
         c.drawString(x - 0.15, y - 0.15, text)
         c.setFillColorRGB(0.4, 0.4, 0.4)
         c.drawString(x, y, text)
 
-    # ── מיקומים (ללא שינוי) ──
-    draw_blurred(360, 654, fields["license_number"])
+    # Blank the preprinted vehicle-type values, retaining labels and borders.
+    c.setFillColorRGB(1, 1, 1)
+    c.rect(344, 557, 130, 11.5, fill=1, stroke=0)
+    c.rect(280, 541.5, 170, 10.8, fill=1, stroke=0)
+
+    for key, (left, right, y, alignment) in TEXT_CELLS.items():
+        text = display_text(fields.get(key, ''))
+        # Reserve padding for glyph overhang and the existing 0.15-point shadow.
+        size = fitted_size(text, "HebrewFont", right-left-4.3)
+        width = pdfmetrics.stringWidth(text, "HebrewFont", size)
+        x = right-2.15-width if alignment == 'right' else (left+right-width)/2
+        draw_blurred(x, y, text, size)
+
     draw_blurred(56,  633, fields["amount"])
-
-    draw_blurred(490, 628, fields["policy_holder_name"][::-1])
-    draw_blurred(290, 628, fields["id_number"])
-    draw_blurred(200, 628, fields["secondary_agent_number"])
-
-    draw_blurred(430, 603, fields["policy_holder_address"][::-1])
-
-    draw_blurred(490, 560, fields["chassis_number"])
-    draw_blurred(400, 560, fields["vehicle_type"])
-    draw_blurred(290, 560, fields["manufacturer_model"][::-1])
-    draw_blurred(220, 560, fields["engine_capacity"])
-    draw_blurred(150, 560, fields["vehicle_weight"])
-    draw_blurred(75,  560, fields["registration_date"])
 
     # Source category is not printed outside the form fields.
     draw_blurred(500, 318, fields["total_premium"])
@@ -79,7 +106,7 @@ def render(fields, base):
         c.rect(10, y-8, 575, 25, fill=1, stroke=0)
         c.setFillColorRGB(0.4, 0.4, 0.4)
         c.setFont("HebrewFont", 13)
-        c.drawCentredString(298, y, "דוגמה לבדיקה בלבד"[::-1])
+        c.drawCentredString(298, y, display_text("דוגמה לבדיקה בלבד"))
 
     c.save()
     buffer.seek(0)

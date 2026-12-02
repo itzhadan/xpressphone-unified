@@ -166,3 +166,20 @@ study-document designation, confirmation and configured template fields remain.
 119 synthetic tests passed. The exact original WhatsApp JPEG returned all ten
 license values locally in 11.9 seconds; all six additional values were checked
 against the printed source. This is separate from a new live WhatsApp test.
+
+## Live result and PDF cell fitting, 2026-12-02
+
+The forwarded hard-photo WhatsApp test reached confirmation with ten source
+fields and no manual field completion. The resulting PDF supplied by the user
+showed two rendering defects: address overflow and manufacturer/model text
+crossing into the adjacent vehicle-type cell. Reversing complete strings also
+reversed the Latin model and postcode digits.
+
+The renderer now measures each value against its cell width, aligns RTL text
+inside its bounds, and reduces font size to keep the full value on one line.
+Bidi ordering preserves Latin runs and numbers. Preprinted vehicle-type values
+are cleared inside their cells, preserving captions and borders. A corrected
+one-page PDF was rendered and visually checked with the original template and
+Rubik glyph metrics extracted from the supplied PDF; customer documents and
+extracted font assets remain private and are not committed. 123 tests passed,
+including mixed-direction strings and long/narrow cell cases.
