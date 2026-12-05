@@ -47,4 +47,15 @@ class DetailsTests(unittest.TestCase):
             license_ocr._read_local_license(base64.b64encode(raw.getvalue()).decode())
         read.assert_called_once()
 
+    def test_type_is_read_beside_category_without_inferring_from_code(self):
+        words=[PLATE,w('M1',[600,210,650,240]),w('רכב',[530,210,590,240]),w('לדוגמה',[450,210,520,240])]
+        candidates=[c for c in d.cells(words,1200,PLATE) if c[0]=='vehicle_type']
+        self.assertEqual(candidates[0][3],'רכב לדוגמה')
+        self.assertFalse(any(c[0]=='vehicle_type' for c in d.cells([PLATE,words[1]],1200,PLATE)))
+
+    def test_generic_type_can_be_refined_but_conflicts_are_omitted(self):
+        first={'license_number':'12345678','vehicle_type':'רכב'}
+        self.assertEqual(n.merge(first,{'license_number':'12345678','vehicle_type':'רכב לדוגמה'})['vehicle_type'],'רכב לדוגמה')
+        self.assertNotIn('vehicle_type',n.merge(first,{'license_number':'12345678','vehicle_type':'אופנוע'}))
+
 if __name__=='__main__':unittest.main()

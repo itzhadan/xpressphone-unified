@@ -112,6 +112,11 @@ def merge(local, extra):
         if not extra.get(key):
             continue
         if result.get(key) and result[key]!=extra[key]:
+            if key=='vehicle_type' and extra[key].startswith(result[key]+' '):
+                result[key]=extra[key]
+                continue
+            if key=='vehicle_type' and result[key].startswith(extra[key]+' '):
+                continue
             result.pop(key,None)
         else:
             result[key]=extra[key]
@@ -124,10 +129,10 @@ def read_neural(image, directory, data, local, runtime=None, models=None):
     if not runtime.is_file() or not (models/'charset_v2f.txt').is_file():
         return local
     file=Path(directory)/'neural-input.png'; image.save(file)
-    deadline=time.monotonic()+120
+    deadline=time.monotonic()+240
     try:
         run=subprocess.run([str(runtime),str(Path(__file__).resolve()),'--worker',str(file),str(models)],
-                           capture_output=True,check=True,timeout=90,
+                           capture_output=True,check=True,timeout=180,
                            env={**os.environ,'OMP_NUM_THREADS':'1','OMP_THREAD_LIMIT':'1',
                                 'HF_HUB_OFFLINE':'1','HF_HUB_DISABLE_TELEMETRY':'1'})
         if len(run.stdout)>512*1024:

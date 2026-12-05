@@ -189,3 +189,13 @@ heading and internal divider, was removed and merged into the manufacturer/model
 cell. Its replacement heading is centered above the enlarged cell. The updated
 PDF was rendered and checked again, with the address and full manufacturer/model
 inside their bounds and the sample designation still clear.
+
+## 2026-12-02 — license vehicle type and slow server inference
+
+The license vehicle type is now source data throughout extraction, review, correction and PDF rendering. It is read from the Hebrew words beside the category, with repeated crop agreement; it is never inferred from M1 alone. The removed insurance-type column remains removed. Prefix-only type readings may be completed by a longer agreeing value; actual conflicting values remain unresolved.
+
+Production metadata showed a neural TimeoutExpired after spatial extraction returned four identifiers. The neural subprocess budget is now 180 seconds, with 240 seconds including verification, rather than 90/120. Failure still preserves confirmed fields. This is a bounded recovery for observed slow inference, not a guarantee of universal OCR accuracy.
+
+Validation: 126 synthetic unit tests; private original-resolution photo adapter extracted eleven source fields including license type. Private documents and results are excluded from Git. Deployment and live verification are recorded separately.
+
+Rechecked on 2026-12-06: all 126 unit tests passed; the private original-resolution photo returned all eleven source fields in 10.2 seconds locally. Server deployment remains unverified until access to the walev account is restored. Google credentials/integration have not been inspected; no customer image was sent to Google in this check.

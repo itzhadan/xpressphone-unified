@@ -38,7 +38,7 @@ class LicenseTests(unittest.TestCase):
         self.assertEqual(self.state()['step'],'fields')
         self.assertEqual(self.state()['index'],0)
         for key,label in flow.FIELDS:
-            if key not in ('amount','total_premium','secondary_agent_number','vehicle_type'):self.say('12345678' if key=='license_number' else 'דוגמה')
+            if key not in ('amount','total_premium','secondary_agent_number'):self.say('12345678' if key=='license_number' else 'דוגמה')
         state=self.state()
         self.assertEqual(state['step'],'confirm')
         self.assertEqual(state['fields']['amount'],'4799')
@@ -58,13 +58,22 @@ class LicenseTests(unittest.TestCase):
         partial={'license_number':'12345678','policy_holder_name':'טקסט שגוי','manufacturer_model':'דגם שגוי','vehicle_type':'אופנוע'}
         with patch.object(israeli_license,'_read_form',return_value=partial):
             self.assertEqual(israeli_license.read_form(None,'unused',Path('.')),{'license_number':'12345678','vehicle_type':'אופנוע'})
-    def test_optional_weight_and_unused_insurance_type(self):
+    def test_optional_weight_and_preserved_license_type(self):
         self.login();self.upload({'license_number':'12345678','vehicle_type':'אופנוע'})
-        self.assertEqual(self.state()['fields']['vehicle_type'],'')
+        self.assertEqual(self.state()['fields']['vehicle_type'],'אופנוע')
         self.assertEqual(self.state()['fields']['vehicle_weight'],'')
         self.upload({'license_number':'12345678','vehicle_weight':'1580','vehicle_type':'פרטי'})
         self.assertEqual(self.state()['fields']['vehicle_weight'],'1580')
-        self.assertEqual(self.state()['fields']['vehicle_type'],'')
+        self.assertEqual(self.state()['fields']['vehicle_type'],'פרטי')
+    def test_license_type_is_source_data_and_can_be_corrected(self):
+        self.login();self.upload({'license_number':'12345678','vehicle_type':'אופנוע'})
+        self.assertEqual(self.state()['source_fields']['vehicle_type'],'אופנוע')
+        self.assertNotIn('הגדרת הטופס',next(x for x in flow.source_review(self.state()).splitlines() if x.startswith('סוג הרכב')))
+        self.say('תקן סוג רכב')
+        self.assertEqual(flow.FIELDS[self.state()['index']][0],'vehicle_type')
+        self.say('רכב דוגמה')
+        self.assertEqual(self.state()['fields']['vehicle_type'],'רכב דוגמה')
+
     def test_weight_requires_label_and_consistent_reads(self):
         from PIL import Image
         import israeli_license

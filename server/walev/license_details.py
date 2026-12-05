@@ -4,7 +4,7 @@ import subprocess
 from PIL import ImageOps
 
 FIELDS=('policy_holder_address','manufacturer_model','engine_capacity',
-        'vehicle_weight','registration_date','vehicle_type_category')
+        'vehicle_weight','registration_date','vehicle_type_category','vehicle_type')
 
 def _centre(word):
     x,y,r,b=word['bbox'];return (x+r)/2,(y+b)/2
@@ -58,13 +58,16 @@ def cells(words,width,plate):
     if len(categories)==1:
         value=categories[0]
         yield 'vehicle_type_category',tuple(value['bbox']),r'[MLNTO][1-9]e?',value['text']
+        row=_left(words,value,width*.25,('בתוקף','עד','מספר'))
+        if 1<=len(row)<=4 and all(re.fullmatch(r"[א-ת׳״'-]+",w['text']) for w in row):
+            yield 'vehicle_type',_bounds(row),None,' '.join(w['text'] for w in row)
 
 def read_details(image,words,plate,directory,data,deadline=None,confirmed=None):
     from license_sparse import _ocr,_repeat
     found={}
     rejected=set()
     priority={'policy_holder_address':0,'_make':1,'_model':2,'engine_capacity':3,
-              'registration_date':4,'vehicle_type_category':5,'vehicle_weight':6}
+              'registration_date':4,'vehicle_type_category':5,'vehicle_weight':6,'vehicle_type':7}
     for key,box,pattern,expected in sorted(cells(words,image.width,plate),key=lambda v:priority[v[0]]):
         try:
             if pattern:
@@ -83,6 +86,8 @@ def read_details(image,words,plate,directory,data,deadline=None,confirmed=None):
                 if not value:
                     continue
             if key=='policy_holder_address' and (not re.search('[א-ת]',value) or not re.search(r'\d',value)):
+                continue
+            if key=='vehicle_type' and value!=expected:
                 continue
             if key in rejected:
                 continue

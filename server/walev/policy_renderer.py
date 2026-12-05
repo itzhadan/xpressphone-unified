@@ -15,6 +15,7 @@ TEXT_CELLS = {
     'engine_capacity': (186, 257, 560, 'center'),
     'vehicle_weight': (133, 183, 560, 'center'),
     'registration_date': (64, 130, 560, 'center'),
+    'vehicle_type': (280, 450, 545, 'center'),
 }
 
 def display_text(text):
@@ -37,7 +38,7 @@ def render(fields, base):
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.lib.utils import ImageReader
-    fields = dict(fields, amount="4799", total_premium="4799", secondary_agent_number="44", vehicle_type="")
+    fields = dict(fields, amount="4799", total_premium="4799", secondary_agent_number="44")
     base = Path(base)
     if not (base / "template.png").is_file():
         raise FileNotFoundError("template.png")

@@ -42,9 +42,9 @@ class NeuralTests(unittest.TestCase):
         return result,local,proc
 
     def test_timed_out_engine_keeps_confirmed_fields(self):
-        result,local,proc=self.run_process(effect=subprocess.TimeoutExpired('worker',90))
+        result,local,proc=self.run_process(effect=subprocess.TimeoutExpired('worker',180))
         self.assertEqual(result,local)
-        self.assertEqual(proc.call_args.kwargs['timeout'],90)
+        self.assertEqual(proc.call_args.kwargs['timeout'],180)
         self.assertEqual(proc.call_args.kwargs['env']['HF_HUB_OFFLINE'],'1')
 
     def test_invalid_coordinates_keep_confirmed_fields(self):
