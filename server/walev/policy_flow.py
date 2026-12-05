@@ -188,11 +188,15 @@ def _handle_policy_text(phone, text, send_text, send_document):
             state['editing'] = True
             reply = 'כתוב את ' + FIELDS[state['index']][1] + ':'
         elif state['step'] == 'fields':
-            if len(text) > 100 or any(ord(ch) < 32 for ch in text):
+            command = re.sub(r'[.,!؟?]+$', '', text).strip()
+            skip = bool(re.fullmatch(r'דלג(?:\s+ו?(?:אשר|מאשר|מאשרת|אישור))?', command))
+            if command in ('אשר','מאשר','מאשרת','אישור','ואשר'):
+                reply = 'הפקודה לא נשמרה כפרט בטופס. עדיין חסר '+FIELDS[state['index']][1]+'. כתוב את הפרט, או דלג כדי להשאיר רק את השדה הזה ריק. לאחר מכן אציג את הטיוטה לאישור.'
+            elif len(text) > 100 or any(ord(ch) < 32 for ch in text):
                 reply = 'הזן שורה אחת, עד 100 תווים.'
             else:
                 key, label = FIELDS[state['index']]
-                state['fields'][key] = '' if text == 'דלג' else text
+                state['fields'][key] = '' if skip else text
                 state['index'] += 1
                 while state['index'] < len(FIELDS) and FIELDS[state['index']][0] in state['fields']:
                     state['index'] += 1

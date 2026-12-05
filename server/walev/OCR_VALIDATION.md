@@ -215,3 +215,7 @@ Live cropped Google check returned eleven source fields. An earlier model-only m
 Final production verification for code commit 8061b6c: 14 installed source/test checksums matched the release, reload completed, and the web health check returned HTTP 200. The complete older pipeline on the retained resized photo returned nine source fields in 184.4 seconds; after frame recovery and the manufacturer merge repair, Google completion returned all eleven in 33.7 seconds. All eleven matched the separately verified original-resolution reference values exactly. The actual photo, reference values, hashes of customer fields and API responses remain private and outside Git.
 
 140 local synthetic tests passed. On the server, 58 available tests passed with external-provider configuration mocked; the final affected modules then passed 24 targeted tests after the last merge change. This is reader-level live server validation, not a new WhatsApp delivery test. The original-resolution local neural check independently returned eleven matching fields in 10.3 seconds.
+
+## 2026-12-06 — commands are not address values
+
+While a field is missing, standalone approval commands now explain that the current field still needs a value or an explicit skip, without storing or advancing. "דלג ואשר" skips the current field and displays the normal review; it never bypasses confirmation or becomes an address. Regression tests cover compound skip, early approval and a real address.

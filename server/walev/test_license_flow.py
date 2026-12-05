@@ -33,6 +33,23 @@ class LicenseTests(unittest.TestCase):
     def upload(self,fields):
         with patch('license_ocr.read_license',return_value=fields),patch.object(flow.threading,'Thread',InlineThread):
             return flow.handle_policy_media('123',{'id':'42'},lambda mid:'test',self.send)
+    def address_pending(self):
+        self.login()
+        fields={k:'דוגמה' for k,_ in flow.FIELDS if k not in ('policy_holder_address','amount','total_premium','secondary_agent_number')}
+        self.upload(fields)
+        self.assertEqual(flow.FIELDS[self.state()['index']][0],'policy_holder_address')
+    def test_skip_and_confirm_command_is_never_saved_as_address(self):
+        self.address_pending();self.say('דלג ואשר')
+        self.assertEqual(self.state()['fields']['policy_holder_address'],'')
+        self.assertEqual(self.state()['step'],'confirm')
+        self.assertTrue(self.state()['source_review_shown'])
+    def test_approval_while_address_missing_does_not_become_address(self):
+        self.address_pending();before=self.state();self.say('מאשר')
+        self.assertEqual(self.state(),before)
+        self.assertIn('הפקודה לא נשמרה',self.messages[-1])
+    def test_real_address_is_preserved(self):
+        self.address_pending();self.say('רחוב לדוגמה 12 דירה 4')
+        self.assertEqual(self.state()['fields']['policy_holder_address'],'רחוב לדוגמה 12 דירה 4')
     def test_manual_option_skips_fixed_amounts_and_requires_review(self):
         self.login();self.say('1')
         self.assertEqual(self.state()['step'],'fields')
