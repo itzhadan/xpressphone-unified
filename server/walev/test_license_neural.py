@@ -10,6 +10,11 @@ class NeuralTests(unittest.TestCase):
         local={'license_number':'12345678','id_number':'123456782'}
         self.assertEqual(n.merge(local,{'license_number':'87654321','policy_holder_name':'אדם אחר'}),local)
 
+    def test_full_maker_can_complete_model_only_reading(self):
+        old={'license_number':'12345678','manufacturer_model':'MODEL'}
+        full={'license_number':'12345678','manufacturer_model':'MAKE COUNTRY MODEL'}
+        self.assertEqual(n.merge(old,full),full)
+        self.assertEqual(n.merge(full,old),full)
     def test_conflicting_name_is_omitted(self):
         self.assertEqual(n.merge({'license_number':'12345678','policy_holder_name':'אדם לדוגמה'},
                                  {'license_number':'12345678','policy_holder_name':'שם אחר'}),

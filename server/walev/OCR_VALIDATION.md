@@ -209,3 +209,5 @@ The repaired Google fallback maps explicit form labels, reads TextAnchor textSeg
 136 synthetic tests passed. Runtime credentials, provider response and full deployed photo pipeline require separate server verification. Schema reference: https://docs.cloud.google.com/document-ai/docs/reference/rest/v1/Document .
 
 Blue-frame recovery now uses connected colour regions plus an OCR header check to select orientation. Ambiguous crops retain the complete original image. This crop is used for Google only: a private check showed that applying it to the neural coordinate verifier reduced accepted fields, so that change was reverted. Neural input remains original resolution. 139 synthetic tests passed after the frame tests were added.
+
+Live cropped Google check returned eleven source fields. An earlier model-only manufacturer value was omitted on merge against a fuller maker/country/model value. Manufacturer merging now accepts only token-subset completion (or retains the fuller existing value); truly different maker/model tokens remain unresolved. 140 local synthetic tests pass.

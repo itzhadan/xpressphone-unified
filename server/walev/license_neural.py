@@ -112,6 +112,14 @@ def merge(local, extra):
         if not extra.get(key):
             continue
         if result.get(key) and result[key]!=extra[key]:
+            if key=='manufacturer_model':
+                old=set(re.findall(r'[א-תA-Z0-9]+',result[key].upper()))
+                new=set(re.findall(r'[א-תA-Z0-9]+',extra[key].upper()))
+                if old and old<=new:
+                    result[key]=extra[key]
+                    continue
+                if new and new<=old:
+                    continue
             if key=='vehicle_type' and extra[key].startswith(result[key]+' '):
                 result[key]=extra[key]
                 continue
