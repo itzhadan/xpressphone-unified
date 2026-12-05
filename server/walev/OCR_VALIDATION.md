@@ -1,0 +1,191 @@
+# בדיקת תיקון קריאת תמונות — 29 באוקטובר 2026
+
+## מה השתנה
+
+- קריאה חוזרת של מספר שלדה ותעודת זהות בכמה שיטות חיתוך ועיבוד. אין
+  תיקון אוטומטי של ספרות או קיצור של מזהה ארוך מדי; נדרשת הסכמה בין קריאות.
+- כאשר מספר הרכב מאומת גם בספח, שדות שנקראו נשמרים גם אם השלדה חסרה.
+- תקלה בקריאת שדה בודד אינה מוחקת את כל פרטי המסמך.
+- זיהוי דגם משורת השם המסחרי או משורת קוד הדגם, לפי מה שמודפס בפועל.
+- חיתוך נוסף אינו מחליף רכב שכבר זוהה ברכב אחר.
+
+## בדיקות ותוצאות
+
+42 בדיקות אוטומטיות עברו, עם נתונים סינתטיים בלבד. בנוסף נבדקו מקומית
+מסמכים שהמשתמש מסר, באמצעות Tesseract עם נתוני השפה heb/eng. מתאם מקומי
+הריץ מנוע חדש לכל קריאה, בדומה להפעלת כלי שורת הפקודה בשרת. זו אינה בדיקה
+של שרת PythonAnywhere או של WhatsApp חי.
+
+| דוגמה פרטית (אינה כלולה במאגר) | תוצאה |
+| --- | --- |
+| צילום המסך האחרון | 11 שדות, כולל שם, זהות, שלדה, כתובת ומשקל |
+| אותה תמונה בדחיסת JPEG באיכות 85 | אותם 11 שדות |
+| אותה תמונה ב־JPEG באיכות 95 | 10 שדות; המשקל לא אושר |
+| חיתוך שולי אותה תמונה | 10 שדות; המשקל לא אושר |
+| הגדלת אותה תמונה פי 1.5 | 10 שדות; המשקל לא אושר |
+| צילום מסך קודם של רישיון אחר | 10 שדות; משקל אינו מודפס בדוגמה |
+| תמונת רסטר של PDF קודם | 6 שדות; אינה תחליף למסלול הטקסט של PDF מקורי |
+| שני צילומי שיחת WhatsApp הכוללים תמונות נייר מוטות וקטנות | ללא חילוץ שימושי |
+
+אין בסיס במדגם הזה לטענה ש״כמעט כל רישיון״ נקרא במלואו. הקורא עדיין נשען
+על המבנה הצבעוני הנתמך, ולא תומך היטב בצילום נייר מוטה או ברישיון קטן בתוך
+צילום שיחה. אין אומדן דיוק מייצג מאוסף מגוון ומתויג. הסכמה בין שתי קריאות
+משפרת יציבות אך אינה מוכיחה שהערך נכון; נשאר סיכום לאישור המשתמש לפני הפקה.
+אין להשלים ערך שאינו מודפס (למשל סכום ביטוח) מתוך פרטי הרישיון.
+
+## פריסה
+
+הקוד נשמר בענף השינויים ב־Git; עדכון המאגר אינו פריסה. צריך להתקין את
+הגרסה שנבדקה בשרת הקיים, לבצע Reload, ולבדוק מסמך מורשה בווטסאפ. כניסת
+Flask הפעילה וקבצי יצירת המסמך אינם חלק מהעותק המקומי ולכן לא הוחלפו.
+
+## 2026-12-01 — spatial fallback for phone photographs
+
+`license_sparse.py` adds a local fallback using Tesseract sparse-text segmentation,
+word coordinates, ordinary rotations, and repeated isolated-word reads. A recognized
+vehicle-license title and an agreed plate anchor the document. Numeric identifiers
+must repeat without changing characters; identity numbers also pass the checksum.
+Name words must form a contiguous row next to the owners caption and repeat.
+One unread field does not discard other confirmed fields. A 25-second deadline
+limits new subprocess work; each OCR call also has an eight-second cap.
+
+The fallback supplements plate, VIN, identity number and owner name. Other fields
+continue through the existing readers. It does not claim complete extraction,
+independent authenticity verification, or accuracy on every photograph. The PDF
+review/confirmation and authorization flows remain unchanged. No new external
+provider, API key or client-computer dependency was added.
+
+Private local validation on two supplied paper-license photographs (one sideways,
+one upright) after size-limited JPEG conversion recovered all four core fields
+correctly through `_read_local_license`, approximately three seconds per image.
+Photographs and expected personal values are excluded from this repository.
+A separate JPEG re-encoding variation still omitted some core fields, showing that
+compression/segmentation remains a limitation. This is an improvement, not a claim
+that the entire form is read or all difficult images are solved. Server deployment
+and WhatsApp validation must be recorded separately.
+
+### PythonAnywhere compatibility and isolated runtime
+
+The server's custom `tessdata` directory contains the trained model files but no
+`configs/tsv`. Passing the `tsv` configuration name silently fell back to plain text;
+set `tessedit_create_tsv=1` directly instead. A regression test covers this case.
+The server's Tesseract 4.1.1 also produced different readings than the tested 5.5.4.
+An isolated conda-forge Tesseract 5.5.4 runtime was installed at `ocr_runtime/`.
+Only `license_sparse.py` selects its `bin/tesseract` when present. Other existing
+readers keep their system executable and all existing model files stay unchanged.
+The runtime and package cache are deployment dependencies, not repository assets.
+
+With the synchronized fallback and isolated runtime, both private JPEG examples
+recovered all four core fields correctly in the PythonAnywhere server, about 14
+and 12 seconds through `_read_local_license`. All four values were compared to the
+source in a private check; only match booleans were printed. Sixteen staged tests
+passed in the server; 97 synthetic tests passed locally. This validates the local
+server reader, not a sent WhatsApp conversation, all fields, or every photograph.
+
+Runtime package: https://anaconda.org/conda-forge/tesseract
+Installer reference: https://mamba.readthedocs.io/en/stable/installation/micromamba-installation.html
+
+## 2026-12-02 — live worker check and JPEG sampling recovery
+
+The previous release was additionally exercised inside a background thread in
+an actual PythonAnywhere WSGI worker. Both private test JPEGs returned the four
+core fields (plate, VIN, ID and owner), in 23.2 and 18.6 seconds. The temporary
+WSGI diagnostic was removed after the check. This is not a WhatsApp upload test:
+the exact bytes downloaded by the failed customer request were not retained.
+
+A separate reproduction with the supplied sideways original, reduced to 2800
+pixels and JPEG quality 95, returned no sparse fields. Sampling the same decoded
+image at 85% recovered all four expected core fields. The local pipeline now
+tries that second resolution within a shared 40-second budget, retaining prior
+fields and refusing to combine conflicting vehicle identities. Primary OCR
+process errors also no longer prevent the independent spatial reader running.
+Metadata-only diagnostics record dimensions, byte count, stage, field names and
+exception class, never extracted values, provider bodies or keys.
+
+101 synthetic tests pass. A 1600-pixel JPEG quality-85 variant still missed the
+owner at the accepted scales; it must request that missing field. A 150% trial
+produced a truncated name and was deliberately not added. No universal reading
+or end-to-end WhatsApp success is claimed from these tests.
+
+### Exact WhatsApp upload from 01:41
+
+The actual JPEG was downloaded from the user's WhatsApp conversation into a
+private local test file (1,525,228 bytes, matching the live request byte count;
+4032×3024 pixels). The production two-resolution pipeline returned no fields
+for these exact bytes locally as well. At the correct rotation the sparse
+engine misread the document title as a truncated word, so its title-pair gate
+rejected the page before extracting otherwise visible fields. The additional
+75% sampling pass recovered the plate, VIN, ID and full owner name exactly in
+the complete local pipeline (10 seconds). Other exploratory scales produced a
+truncated owner, so those scales were not enabled. The shared spatial budget
+is now 60 seconds for three passes; it does not relax identity checks.
+
+102 synthetic tests passed. The exact-upload local test is distinct from the
+previous WSGI tests on re-encoded photographs. External OCR providers are not
+configured in the production bot. This change adds a local reading strategy,
+not an independent cloud provider or a guarantee of no recognition errors.
+
+## Local independent neural reader
+
+Rivok/PaddleOCR Hebrew 0.1.2 was installed in an isolated local directory.
+The public ONNX snapshot revision is 215f84285ffd7c117b348ba8aad9396e3d67b122.
+The full original WhatsApp JPEG returned all four expected identifiers. The
+bounded adapter, including independent Tesseract checks of numeric identifiers
+and two extra cropped name reads, returned the same four correct values in
+8.8 seconds locally. A pre-resized 2800-pixel version failed the neural caption
+locator; the adapter therefore receives original pixels, with a regression test
+for that requirement. No document was transmitted to Hugging Face or Rivok;
+only model files were downloaded. Local checks are distinct from a live
+WhatsApp request. Source and model claims: https://github.com/RivoksLab/paddleocr-hebrew
+
+PythonAnywhere installation was verified with the same pinned model revision.
+Nine staged adapter tests passed before installation. A server run on the older
+re-encoded photograph enlarged to original dimensions returned independently
+verified plate, ID and VIN in 85.3 seconds; its name was omitted. This is not the
+exact WhatsApp JPEG test. The numerical verification phase now shares an overall
+120-second deadline and retains verified fields after later OCR timeouts.
+112 synthetic tests pass locally. A new live WhatsApp upload remains unverified.
+
+## Complete license details instead of core-only success
+
+The live WhatsApp forwarding test on 2026-12-02 successfully returned four
+identifiers, but five required details were still absent. Filling those by hand
+was stopped at the user's request. The neural fallback had been gated only on
+missing core identifiers and its merger accepted only four fields. It now runs
+when any required license detail is missing and merges verified address,
+manufacturer/model, capacity, total weight, first-registration month and category.
+
+`license_details.py` locates explicit printed captions and rereads isolated
+cells. Text requires two identical scale readings, with a raw-line segmentation
+fallback for narrow rows. Numerical values must match the neural candidate plus
+the independent OCR crop readings, or two further neural crop reads of that
+same literal candidate. No city-name expansion or digit repair is performed.
+Address processing requires verified plate, VIN and ID. Existing authorization,
+study-document designation, confirmation and configured template fields remain.
+
+119 synthetic tests passed. The exact original WhatsApp JPEG returned all ten
+license values locally in 11.9 seconds; all six additional values were checked
+against the printed source. This is separate from a new live WhatsApp test.
+
+## Live result and PDF cell fitting, 2026-12-02
+
+The forwarded hard-photo WhatsApp test reached confirmation with ten source
+fields and no manual field completion. The resulting PDF supplied by the user
+showed two rendering defects: address overflow and manufacturer/model text
+crossing into the adjacent vehicle-type cell. Reversing complete strings also
+reversed the Latin model and postcode digits.
+
+The renderer now measures each value against its cell width, aligns RTL text
+inside its bounds, and reduces font size to keep the full value on one line.
+Bidi ordering preserves Latin runs and numbers. Preprinted vehicle-type values
+are cleared inside their cells, preserving captions and borders. A corrected
+one-page PDF was rendered and visually checked with the original template and
+Rubik glyph metrics extracted from the supplied PDF; customer documents and
+extracted font assets remain private and are not committed. 123 tests passed,
+including mixed-direction strings and long/narrow cell cases.
+
+At the user's explicit request the insurance vehicle-type column, including its
+heading and internal divider, was removed and merged into the manufacturer/model
+cell. Its replacement heading is centered above the enlarged cell. The updated
+PDF was rendered and checked again, with the address and full manufacturer/model
+inside their bounds and the sample designation still clear.
