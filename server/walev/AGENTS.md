@@ -17,6 +17,8 @@ the canonical location for this bot's code and future changes.
 - Do not commit credentials, customer access hashes, customer documents, live
   database contents, logs, or private test examples. Keep test fixtures synthetic.
 - Keep `license_pdf.py` compatible with the existing `license_ocr.py` caller,
-  preserve the image fallback, authorization and confirmation-before-generation.
+  preserve the image fallback and authorization. The user explicitly authorized
+  automatic generation of study samples on 2026-12-06 only when all source fields
+  were read without conflicts. Partial/manual/corrected flows retain review.
 - Keep the existing document designation as a study example. Reading license
   data does not authenticate the source or issue insurance coverage.

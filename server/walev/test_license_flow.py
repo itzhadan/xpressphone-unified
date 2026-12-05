@@ -33,6 +33,19 @@ class LicenseTests(unittest.TestCase):
     def upload(self,fields):
         with patch('license_ocr.read_license',return_value=fields),patch.object(flow.threading,'Thread',InlineThread):
             return flow.handle_policy_media('123',{'id':'42'},lambda mid:'test',self.send)
+    def test_complete_ocr_delivers_sample_without_confirmation(self):
+        self.login()
+        (flow.BASE/'template.png').touch();(flow.BASE/'Rubik-Medium.ttf').touch()
+        fields={k:'דוגמה' for k,_ in flow.FIELDS if k not in ('amount','total_premium','secondary_agent_number')}
+        with patch('license_ocr.read_license',return_value=fields),patch.object(flow.threading,'Thread',InlineThread),patch.object(flow,'deliver_sample') as deliver:
+            flow.handle_policy_media('123',{'id':'42'},lambda mid:'test',self.send,lambda *a,**kw:None)
+        deliver.assert_called_once()
+        self.assertEqual(self.state()['step'],'license')
+    def test_partial_ocr_never_delivers_automatically(self):
+        self.login()
+        with patch('license_ocr.read_license',return_value={'license_number':'12345678'}),patch.object(flow.threading,'Thread',InlineThread),patch.object(flow,'deliver_sample') as deliver:
+            flow.handle_policy_media('123',{'id':'42'},lambda mid:'test',self.send,lambda *a,**kw:None)
+        deliver.assert_not_called();self.assertEqual(self.state()['step'],'fields')
     def address_pending(self):
         self.login()
         fields={k:'דוגמה' for k,_ in flow.FIELDS if k not in ('policy_holder_address','amount','total_premium','secondary_agent_number')}

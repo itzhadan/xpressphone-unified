@@ -232,3 +232,9 @@ SHA256 של הרקע ששוחזר: `a218a6150dcf8477d3287b91f290354db5f213c9c339
 The user-added Google readers are repaired and integrated after local OCR and the existing enabled backups. Document AI uses the existing docai-key.json service account and processor. Gemini uses GEMINI_API_KEY in the existing server settings and POLICY_GEMINI_MODEL if configured (default gemini-flash-latest). Credentials stay outside Git. Google authentication dependencies are listed in requirements-policy.txt.
 
 Before Google calls, standard blue-framed licenses are isolated and oriented with an OCR header check, including faded frames. Unknown/ambiguous layouts retain their original pixels. The image/PDF preparation path is shared. Gemini requires two agreeing reads, field validation and plate agreement with existing data. A fuller manufacturer/model value can complete a model-only value. Real contradictions remain for review; recognized fields are retained. No reader guarantees complete accuracy for every image.
+
+## Automatic complete study sample (user request, 2026-12-06)
+
+A media upload with all eleven source fields present, no unresolved conflicts, and document assets available now generates and sends the clearly marked study sample immediately. The authenticated media worker checks the active request and permission before claiming delivery. Partial OCR, manual completion and corrected values retain the review step. Old callers without a document sender remain compatible and retain review.
+
+Run install_policy_auto_complete.py in the live bot directory to add the existing wa_send_document callback to the media handler. It verifies the exact call site, parses the changed app, preserves a backup, and refuses unknown layouts. It does not change bot credentials or authorization.

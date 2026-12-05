@@ -228,26 +228,30 @@ def _handle_policy_text(phone, text, send_text, send_document):
     if reply:
         send_text(phone, reply)
     if generate is not None:
-        path = None
-        try:
-            from policy_renderer import render
-            content = render(generate, BASE)
-            with tempfile.NamedTemporaryFile(prefix='policy_', suffix='.pdf', delete=False) as f:
-                path = Path(f.name)
-                f.write(content)
-            result = send_document(phone, str(path), caption='📄 דוגמה ללימוד בלבד — לא אישור ביטוח')
-            if isinstance(result, tuple) and not 200 <= result[0] < 300:
-                raise RuntimeError('Document delivery rejected')
-            send_text(phone, 'דוגמת הלימוד נשלחה. למסמך נוסף כתוב 1 למילוי ידני או העלה רישיון חדש. הסכום נשאר 4,799 ₪.' + '\n\n' + LICENSE_UPLOAD_HINT)
-        except Exception:
-            send_text(phone, 'הפקת המסמך או שליחתו לא הושלמה. פנה למנהל ונסה מחדש באמצעות הפקת מסמך.')
-        finally:
-            if path is not None:
-                path.unlink(missing_ok=True)
+        deliver_sample(phone,generate,send_text,send_document)
     return True
 
 
-def handle_policy_media(phone, media, download, send_text):
+def deliver_sample(phone,generate,send_text,send_document):
+    path = None
+    try:
+        from policy_renderer import render
+        content = render(generate, BASE)
+        with tempfile.NamedTemporaryFile(prefix='policy_', suffix='.pdf', delete=False) as f:
+            path = Path(f.name)
+            f.write(content)
+        result = send_document(phone, str(path), caption='📄 דוגמה ללימוד בלבד — לא אישור ביטוח')
+        if isinstance(result, tuple) and not 200 <= result[0] < 300:
+            raise RuntimeError('Document delivery rejected')
+        send_text(phone, 'דוגמת הלימוד נשלחה. למסמך נוסף כתוב 1 למילוי ידני או העלה רישיון חדש. הסכום נשאר 4,799 ₪.' + '\n\n' + LICENSE_UPLOAD_HINT)
+    except Exception:
+        send_text(phone, 'הפקת המסמך או שליחתו לא הושלמה. פנה למנהל ונסה מחדש באמצעות הפקת מסמך.')
+    finally:
+        if path is not None:
+            path.unlink(missing_ok=True)
+
+
+def handle_policy_media(phone, media, download, send_text, send_document=None):
     """Reserve one authenticated session before OCR; ignore stale/cancelled results."""
     from policy_menu_hint import with_menu_hint
     send_text = with_menu_hint(send_text)
@@ -271,6 +275,7 @@ def handle_policy_media(phone, media, download, send_text):
         c.execute('UPDATE policy_state SET state=?,expires=? WHERE phone=?', (json.dumps(state), now+1800,phone))
     send_text(phone, 'קיבלתי את הרישיון. קורא את הפרטים ומכין טיוטה לבדיקה…')
     def worker():
+        automatic = None
         try:
             from license_ocr import read_license
             stage='download'
@@ -291,9 +296,17 @@ def handle_policy_media(phone, media, download, send_text):
                        'לא הצלחתי לזהות פרטים מהרישיון באופן אמין. נמשיך במילוי הפרטים בשאלות, בלי להעלות שוב את התמונה.\n')
             summary += '\n'.join(label+': '+fields[key] for key,label in FIELDS if key in fields)
             if state['index'] == len(FIELDS):
-                state['step']='confirm'
-                reply=source_review(state)
-                state['source_review_shown']=True
+                required = {key for key,_ in FIELDS} - {'amount','total_premium','secondary_agent_number'}
+                complete = all(source_fields.get(key) for key in required)
+                assets = (BASE/'template.png').is_file() and (BASE/'Rubik-Medium.ttf').is_file()
+                if complete and send_document is not None and assets:
+                    automatic = dict(fields)
+                    state = {'step':'license','fields':{},'index':0,'credential':credential}
+                    reply = 'כל הפרטים הנדרשים נקראו. מפיק ושולח דוגמה לבדיקה בלבד.'
+                else:
+                    state['step']='confirm'
+                    reply=source_review(state)
+                    state['source_review_shown']=True
             else:
                 reply=summary+'\n\n'+missing_field_prompt(state)
         except Exception as exc:
@@ -315,6 +328,8 @@ def handle_policy_media(phone, media, download, send_text):
                 return
             c.execute('UPDATE policy_state SET state=? WHERE phone=?',(json.dumps(state,ensure_ascii=False),phone))
         send_text(phone,reply)
+        if automatic is not None:
+            deliver_sample(phone,automatic,send_text,send_document)
     threading.Thread(target=worker,daemon=True).start()
     return True
 
