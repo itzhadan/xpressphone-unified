@@ -23,9 +23,20 @@ def normalize(fields):
         return {}
     return {k:v for k in KEYS if (v:=normalized(k,fields.get(k)))}
 
-def merge(local,extra):
+def merge(local,extra,prefer_agreed=False):
     from license_neural import merge as checked_merge
-    return checked_merge(local,normalize(extra))
+    extra=normalize(extra)
+    result=checked_merge(local,extra)
+    same=extra.get('license_number') and not any(local.get(k) and extra.get(k) and normalize({k:local[k]}).get(k)!=extra[k] for k in ('license_number','chassis_number','id_number'))
+    if same:
+        for key in ('policy_holder_address','manufacturer_model'):
+            if key in local.get('_verified_local_fields',[]) and local.get(key):
+                result[key]=local[key]
+            elif prefer_agreed and extra.get(key):
+                # Two agreeing Gemini reads can complete weak legacy crop data.
+                # Independently verified local values above always retain priority.
+                result[key]=extra[key]
+    return result
 
 def prepare(png):
     """Orient and isolate a detected license; retain original for other layouts."""
@@ -57,7 +68,7 @@ def augment(encoded,local):
         try:
             reader=__import__(module,fromlist=['read'])
             extra=reader.read(content)
-            local=merge(local,extra)
+            local=merge(local,extra,prefer_agreed=module=='license_gemini')
             logging.warning('LICENSE_GOOGLE_STAGE reader=%s fields=%s',module,','.join(sorted(extra)))
         except Exception as exc:
             # Bodies may contain document data or credentials; never log them.

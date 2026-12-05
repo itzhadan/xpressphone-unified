@@ -110,6 +110,11 @@ def read_license(encoded):
     except Exception as exc:
         logging.warning('LICENSE_LOCAL_FAILURE type=%s', type(exc).__name__)
         local = {}
+    trusted={k:local[k] for k in local.get('_verified_local_fields',[]) if k in ('policy_holder_address','manufacturer_model') and local.get(k)}
+    identity={k:local.get(k) for k in CORE_FIELDS if k!='policy_holder_name'}
+    if len(trusted)==2 and all(local.get(k) for k in LABELS if k!='vehicle_weight'):
+        local.pop('_verified_local_fields',None)
+        return local
     try:
         from license_vision import augment
         local = augment(encoded, local)
@@ -126,6 +131,11 @@ def read_license(encoded):
         local = google(encoded, local)
     except Exception as exc:
         logging.warning('LICENSE_GOOGLE_FAILURE type=%s', type(exc).__name__)
+    if identity.get('license_number') and local.get('license_number')==identity['license_number'] and not any(identity.get(k) and local.get(k) and identity[k]!=local[k] for k in identity):
+        retained=[k for k,v in trusted.items() if local.get(k)!=v]
+        local.update(trusted)
+        if retained:logging.warning('LICENSE_VERIFIED_RETAINED fields=%s',','.join(sorted(retained)))
+    local.pop('_verified_local_fields',None)
     return local
 
 

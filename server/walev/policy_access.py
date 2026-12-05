@@ -91,7 +91,7 @@ def handle_restricted_policy_message(msg, phone, is_admin, send_text, send_docum
     if kind == 'text' and handle_policy_text(phone, text, send, send_document):
         return True
     if kind in ('image', 'document'):
-        if handle_policy_media(phone, msg.get(kind) or {}, download, send):
+        if handle_policy_media(phone, msg.get(kind) or {}, download, send, send_document):
             return True
     handle_policy_text(phone, 'הפקת מסמך ביטוח', send, send_document)
     return True

@@ -5,6 +5,26 @@ import license_docai as d
 import license_gemini as m
 
 class GoogleTests(unittest.TestCase):
+    def test_verified_local_address_survives_cloud_disagreement(self):
+        local={'license_number':'12345678','policy_holder_address':'רחוב לדוגמה 12','_verified_local_fields':['policy_holder_address']}
+        extra={'license_number':'12345678','policy_holder_address':'רחוב אחר 99','manufacturer_model':'MAKE MODEL'}
+        result=g.merge(local,extra,prefer_agreed=True)
+        self.assertEqual(result['policy_holder_address'],'רחוב לדוגמה 12')
+        self.assertEqual(result['manufacturer_model'],'MAKE MODEL')
+    def test_two_pass_maker_can_replace_weak_legacy_value(self):
+        old={'license_number':'12345678','manufacturer_model':'PARTIAL'}
+        extra={'license_number':'12345678','manufacturer_model':'MAKE MODEL'}
+        self.assertEqual(g.merge(old,extra,prefer_agreed=True)['manufacturer_model'],'MAKE MODEL')
+        self.assertNotIn('manufacturer_model',g.merge(old,extra))
+        self.assertEqual(g.merge(old,{**extra,'license_number':'87654321'},prefer_agreed=True),old)
+    def test_verified_snapshot_survives_all_backup_stages(self):
+        import license_ocr
+        first={'license_number':'12345678','policy_holder_address':'רחוב לדוגמה 12','_verified_local_fields':['policy_holder_address']}
+        changed={'license_number':'12345678'}
+        with patch.object(license_ocr,'_read_local_license',return_value=first),patch('license_vision.augment',return_value=changed),patch('license_backup.augment',return_value=changed),patch.object(g,'augment',return_value=changed):
+            result=license_ocr.read_license(base64.b64encode(b'synthetic').decode())
+        self.assertEqual(result['policy_holder_address'],'רחוב לדוגמה 12')
+        self.assertNotIn('_verified_local_fields',result)
     def test_different_plate_cannot_add_owner(self):
         self.assertEqual(g.merge({'license_number':'12345678'},
             {'license_number':'87654321','policy_holder_name':'אדם לדוגמה'}),{'license_number':'12345678'})

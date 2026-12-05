@@ -119,6 +119,7 @@ def model_below_make(image,words,plate,directory,data,deadline=None):
 def read_details(image,words,plate,directory,data,deadline=None,confirmed=None):
     from license_sparse import _ocr,_repeat
     found={}
+    verified=[]
     rejected=set()
     priority={'policy_holder_address':0,'_make':1,'_model':2,'engine_capacity':3,
               'registration_date':4,'vehicle_type_category':5,'vehicle_weight':6,'vehicle_type':7}
@@ -157,6 +158,7 @@ def read_details(image,words,plate,directory,data,deadline=None,confirmed=None):
         repeated=coupon_address(image,words,plate,directory,data,found.get('policy_holder_address'),deadline)
         if repeated:
             found['policy_holder_address']=repeated
+            verified.append('policy_holder_address')
             logging.warning('LICENSE_DETAIL_STAGE field=policy_holder_address result=coupon_verified')
         if found.get('_make') and not found.get('_model'):
             model=model_below_make(image,words,plate,directory,data,deadline)
@@ -168,4 +170,6 @@ def read_details(image,words,plate,directory,data,deadline=None,confirmed=None):
     make=found.pop('_make',None);model=found.pop('_model',None)
     if make and model:
         found['manufacturer_model']=make+' '+model
+        verified.append('manufacturer_model')
+    if verified:found['_verified_local_fields']=verified
     return found

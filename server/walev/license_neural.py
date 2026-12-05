@@ -183,7 +183,14 @@ def read_neural(image, directory, data, local, runtime=None, models=None):
                 raise ValueError('Invalid word bounds')
         extra=verified_fields(view,result['words'],directory,data,names,deadline=deadline,confirmed_values=values,reference=local)
         logging.warning('LICENSE_LOCAL_STAGE stage=neural fields=%s',','.join(sorted(extra)))
-        return merge(local,extra)
+        merged=merge(local,extra)
+        # These flags originate in this process after coupon/crop verification,
+        # never in model output. Preserve the directly verified printed values.
+        verified=[k for k in extra.get('_verified_local_fields',[]) if k in ('policy_holder_address','manufacturer_model') and extra.get(k)]
+        if verified and merged.get('license_number')==extra.get('license_number') and not any(local.get(k) and extra.get(k) and local[k]!=extra[k] for k in ('license_number','chassis_number','id_number')):
+            for key in verified:merged[key]=extra[key]
+            merged['_verified_local_fields']=verified
+        return merged
     except (OSError,subprocess.SubprocessError,ValueError,KeyError,TypeError,IndexError) as exc:
         logging.warning('LICENSE_LOCAL_STAGE stage=neural error=%s',type(exc).__name__)
         return local
