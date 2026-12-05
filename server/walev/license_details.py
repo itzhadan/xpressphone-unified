@@ -1,5 +1,6 @@
 """Locate printed license cells using neural word boxes, then reread crops."""
 import re
+import logging
 import subprocess
 from PIL import ImageOps
 
@@ -126,6 +127,7 @@ def read_details(image,words,plate,directory,data,deadline=None,confirmed=None):
             if pattern:
                 value=_repeat(image,box,directory,data,re.compile(pattern),'eng',deadline=deadline)
                 if value!=expected and (confirmed or {}).get(key)!=expected:
+                    logging.warning('LICENSE_DETAIL_STAGE field=%s result=numeric_disagreement',key)
                     continue
                 value=expected
             else:
@@ -137,6 +139,7 @@ def read_details(image,words,plate,directory,data,deadline=None,confirmed=None):
                     if reads[0] and reads[0]==reads[1] and len(reads[0])<=100:
                         value=reads[0];break
                 if not value:
+                    logging.warning('LICENSE_DETAIL_STAGE field=%s result=text_disagreement',key)
                     continue
             if key=='policy_holder_address' and (not re.search('[א-ת]',value) or not re.search(r'\d',value)):
                 continue
@@ -152,10 +155,14 @@ def read_details(image,words,plate,directory,data,deadline=None,confirmed=None):
             continue
     try:
         repeated=coupon_address(image,words,plate,directory,data,found.get('policy_holder_address'),deadline)
-        if repeated:found['policy_holder_address']=repeated
+        if repeated:
+            found['policy_holder_address']=repeated
+            logging.warning('LICENSE_DETAIL_STAGE field=policy_holder_address result=coupon_verified')
         if found.get('_make') and not found.get('_model'):
             model=model_below_make(image,words,plate,directory,data,deadline)
-            if model:found['_model']=model
+            if model:
+                found['_model']=model
+                logging.warning('LICENSE_DETAIL_STAGE field=manufacturer_model result=caption_reread_verified')
     except (OSError,subprocess.SubprocessError,ValueError):
         pass
     make=found.pop('_make',None);model=found.pop('_model',None)

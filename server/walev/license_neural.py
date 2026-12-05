@@ -69,6 +69,7 @@ def verified_fields(image, words, directory, data, confirmed_names=(), deadline=
         if value == word['text']:
             plates[value] = word
     if len(plates)!=1:
+        logging.warning('LICENSE_NEURAL_ANCHOR result=unverified_or_ambiguous count=%s',len(plates))
         return {}
     plate, anchor = next(iter(plates.items()))
     fields = {'license_number':plate}
