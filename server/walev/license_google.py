@@ -40,7 +40,8 @@ def prepare(png):
             form.thumbnail((2400,3200))
             output=io.BytesIO();form.save(output,format='PNG')
             return output.getvalue()
-    return png
+    from license_frame import prepare as frame_prepare
+    return frame_prepare(png)
 
 def augment(encoded,local):
     if all(local.get(k) for k in KEYS):
