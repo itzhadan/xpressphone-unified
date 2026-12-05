@@ -199,3 +199,11 @@ Production metadata showed a neural TimeoutExpired after spatial extraction retu
 Validation: 126 synthetic unit tests; private original-resolution photo adapter extracted eleven source fields including license type. Private documents and results are excluded from Git. Deployment and live verification are recorded separately.
 
 Rechecked on 2026-12-06: all 126 unit tests passed; the private original-resolution photo returned all eleven source fields in 10.2 seconds locally. Server deployment remains unverified until access to the walev account is restored. Google credentials/integration have not been inspected; no customer image was sent to Google in this check.
+
+## 2026-12-06 — repair the user-added Google readers
+
+Reviewed the live Google additions before changing them. Gemini and Document AI both contained indentation errors; the caller swallowed import errors. Document AI also referenced undefined caller variables, and returned Hebrew label keys instead of bot field names.
+
+The repaired Google fallback maps explicit form labels, reads TextAnchor textSegments, checks confidence and validates identifiers. Gemini calls Google's configured API directly and accepts only two agreeing transcriptions. Readers share a bounded PNG preparation path for photos and PDFs. Missing metadata now activates fallback even when the three main identifiers were read. Provider failure is logged as type/status only; confirmed local fields survive. No credentials, API responses or customer examples are committed. Existing project/processor identifiers are preserved.
+
+136 synthetic tests passed. Runtime credentials, provider response and full deployed photo pipeline require separate server verification. Schema reference: https://docs.cloud.google.com/document-ai/docs/reference/rest/v1/Document .

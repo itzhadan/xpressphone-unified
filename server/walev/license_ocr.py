@@ -109,10 +109,6 @@ def read_license(encoded):
         local = _read_local_license(encoded)
     except Exception as exc:
         logging.warning('LICENSE_LOCAL_FAILURE type=%s', type(exc).__name__)
-        from license_vision import configuration
-        from license_backup import settings
-        if not configuration() and not settings():
-            raise
         local = {}
     try:
         from license_vision import augment
@@ -122,10 +118,15 @@ def read_license(encoded):
         logging.warning('LICENSE_VISION_FAILURE type=%s', type(exc).__name__)
     try:
         from license_backup import augment as backup
-        return backup(encoded, local)
+        local = backup(encoded, local)
     except Exception as exc:
         logging.warning('LICENSE_BACKUP_FAILURE type=%s', type(exc).__name__)
-        return local
+    try:
+        from license_google import augment as google
+        local = google(encoded, local)
+    except Exception as exc:
+        logging.warning('LICENSE_GOOGLE_FAILURE type=%s', type(exc).__name__)
+    return local
 
 
 def _read_local_license(encoded):
