@@ -296,7 +296,7 @@ def handle_policy_media(phone, media, download, send_text, send_document=None):
                        'לא הצלחתי לזהות פרטים מהרישיון באופן אמין. נמשיך במילוי הפרטים בשאלות, בלי להעלות שוב את התמונה.\n')
             summary += '\n'.join(label+': '+fields[key] for key,label in FIELDS if key in fields)
             if state['index'] == len(FIELDS):
-                required = {key for key,_ in FIELDS} - {'amount','total_premium','secondary_agent_number'}
+                required = {key for key,_ in FIELDS} - {'amount','total_premium','secondary_agent_number','vehicle_weight'}
                 complete = all(source_fields.get(key) for key in required)
                 assets = (BASE/'template.png').is_file() and (BASE/'Rubik-Medium.ttf').is_file()
                 if complete and send_document is not None and assets:

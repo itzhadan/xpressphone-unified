@@ -235,6 +235,8 @@ Before Google calls, standard blue-framed licenses are isolated and oriented wit
 
 ## Automatic complete study sample (user request, 2026-12-06)
 
-A media upload with all eleven source fields present, no unresolved conflicts, and document assets available now generates and sends the clearly marked study sample immediately. The authenticated media worker checks the active request and permission before claiming delivery. Partial OCR, manual completion and corrected values retain the review step. Old callers without a document sender remain compatible and retain review.
+A media upload with all required source fields present, no unresolved conflicts, and document assets available now generates and sends the clearly marked study sample immediately. The authenticated media worker checks the active request and permission before claiming delivery. Partial OCR, manual completion and corrected values retain the review step. Old callers without a document sender remain compatible and retain review.
 
 Run install_policy_auto_complete.py in the live bot directory to add the existing wa_send_document callback to the media handler. It verifies the exact call site, parses the changed app, preserves a backup, and refuses unknown layouts. It does not change bot credentials or authorization.
+
+Gross weight remains optional when absent from the license. Caption duplication tolerance applies only to known labels; field values retain exact checks. Repeated-coupon address recovery requires plate, street and postal agreement.

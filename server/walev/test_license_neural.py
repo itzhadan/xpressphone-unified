@@ -6,6 +6,24 @@ from PIL import Image
 import license_neural as n
 
 class NeuralTests(unittest.TestCase):
+    def test_repeated_caption_glyphs_do_not_modify_plate_digits(self):
+        words=[{'text':'מספספר','bbox':[900,100,970,130]},
+               {'text':'ררכב','bbox':[800,100,880,130]},
+               {'text':'12121212','bbox':[820,145,950,170]}]
+        self.assertEqual([v['text'] for v in n._plate_cells(words)],['12121212'])
+        words[0]['text']='מסך'
+        self.assertEqual(list(n._plate_cells(words)),[])
+    def test_verified_local_vin_requires_matching_plate_and_owner_id(self):
+        words=[{'text':'מספר','bbox':[900,100,970,130]},
+               {'text':'רכב','bbox':[800,100,880,130]},
+               {'text':'12345678','bbox':[820,145,950,170]},
+               {'text':'123456782','bbox':[400,250,550,280]}]
+        ref={'license_number':'12345678','id_number':'123456782','chassis_number':'1HGCM82633A004352'}
+        for plate,accepted in [('12345678',True),('87654321',False)]:
+            with patch('license_sparse._repeat',side_effect=['12345678','123456782']),patch('license_details.read_details',return_value={'policy_holder_address':'רחוב לדוגמה 12'}) as detail:
+                result=n.verified_fields(Image.new('RGB',(1200,1800)),words,'.',Path('.'),reference={**ref,'license_number':plate})
+            self.assertEqual('policy_holder_address' in result,accepted)
+            self.assertEqual(detail.called,accepted)
     def test_other_vehicle_cannot_supply_personal_data(self):
         local={'license_number':'12345678','id_number':'123456782'}
         self.assertEqual(n.merge(local,{'license_number':'87654321','policy_holder_name':'אדם אחר'}),local)

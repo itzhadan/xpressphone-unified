@@ -41,6 +41,14 @@ class LicenseTests(unittest.TestCase):
             flow.handle_policy_media('123',{'id':'42'},lambda mid:'test',self.send,lambda *a,**kw:None)
         deliver.assert_called_once()
         self.assertEqual(self.state()['step'],'license')
+    def test_optional_blank_weight_does_not_block_complete_sample(self):
+        self.login()
+        (flow.BASE/'template.png').touch();(flow.BASE/'Rubik-Medium.ttf').touch()
+        fields={k:'דוגמה' for k,_ in flow.FIELDS if k not in ('amount','total_premium','secondary_agent_number','vehicle_weight')}
+        with patch('license_ocr.read_license',return_value=fields),patch.object(flow.threading,'Thread',InlineThread),patch.object(flow,'deliver_sample') as deliver:
+            flow.handle_policy_media('123',{'id':'42'},lambda mid:'test',self.send,lambda *a,**kw:None)
+        deliver.assert_called_once()
+        self.assertEqual(deliver.call_args.args[1]['vehicle_weight'],'')
     def test_partial_ocr_never_delivers_automatically(self):
         self.login()
         with patch('license_ocr.read_license',return_value={'license_number':'12345678'}),patch.object(flow.threading,'Thread',InlineThread),patch.object(flow,'deliver_sample') as deliver:

@@ -11,14 +11,23 @@ import time
 CORE = ('license_number', 'chassis_number', 'id_number', 'policy_holder_name')
 from license_details import FIELDS as DETAILS
 
+def caption(text):
+    """Collapse duplicated glyphs only in known captions, never field values."""
+    value=text
+    for _ in range(3):
+        reduced=re.sub(r'(.{1,2})\1+',r'\1',value)
+        if reduced==value:break
+        value=reduced
+    return value
+
 def _plate_cells(words):
     numbers = [w for w in words if re.fullmatch(r'\d{7,8}', w['text'])]
     for label in words:
-        if label['text'] != 'רכב':
+        if caption(label['text']) != 'רכב':
             continue
         x,y,right,bottom = label['bbox']
         h = bottom-y
-        captions = [w for w in words if w['text']=='מספר'
+        captions = [w for w in words if caption(w['text'])=='מספר'
                     and 0<w['bbox'][0]-x<h*8 and abs(w['bbox'][1]-y)<h]
         if not captions:
             continue
@@ -46,7 +55,7 @@ def _names(words, top, width):
              max(w['bbox'][2] for w in cluster)+8,max(w['bbox'][3] for w in cluster)+8)
         yield ' '.join(w['text'] for w in cluster),box
 
-def verified_fields(image, words, directory, data, confirmed_names=(), deadline=None, confirmed_values=None):
+def verified_fields(image, words, directory, data, confirmed_names=(), deadline=None, confirmed_values=None, reference=None):
     """Neural captions locate cells; separate Tesseract reads confirm values."""
     from license_sparse import _repeat, _ocr, _valid_id, VIN
     def confirm(word, pattern, language='eng'):
@@ -78,6 +87,13 @@ def verified_fields(image, words, directory, data, confirmed_names=(), deadline=
                 values.add(_valid_id(value) if key=='id_number' else value)
         if len(values)==1:
             fields[key]=values.pop()
+    # A verified local VIN can anchor the same image only when both the plate
+    # and checksum-validated owner ID independently agree with this reader.
+    reference=reference or {}
+    if (not fields.get('chassis_number') and fields.get('license_number')==reference.get('license_number')
+            and fields.get('id_number') and fields['id_number']==reference.get('id_number')
+            and VIN.fullmatch(reference.get('chassis_number',''))):
+        fields['chassis_number']=reference['chassis_number']
     # Personal data requires both verified identifiers as well as the plate.
     if not all(fields.get(k) for k in ('chassis_number','id_number')):
         return fields
@@ -164,7 +180,7 @@ def read_neural(image, directory, data, local, runtime=None, models=None):
             a,b,c,d=word['bbox']
             if not 0<=a<c<=view.width or not 0<=b<d<=view.height:
                 raise ValueError('Invalid word bounds')
-        extra=verified_fields(view,result['words'],directory,data,names,deadline=deadline,confirmed_values=values)
+        extra=verified_fields(view,result['words'],directory,data,names,deadline=deadline,confirmed_values=values,reference=local)
         logging.warning('LICENSE_LOCAL_STAGE stage=neural fields=%s',','.join(sorted(extra)))
         return merge(local,extra)
     except (OSError,subprocess.SubprocessError,ValueError,KeyError,TypeError,IndexError) as exc:

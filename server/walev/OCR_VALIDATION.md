@@ -219,3 +219,11 @@ Final production verification for code commit 8061b6c: 14 installed source/test 
 ## 2026-12-06 — commands are not address values
 
 While a field is missing, standalone approval commands now explain that the current field still needs a value or an explicit skip, without storing or advancing. "דלג ואשר" skips the current field and displays the normal review; it never bypasses confirmation or becomes an address. Regression tests cover compound skip, early approval and a real address.
+
+## 2026-12-06 — repeated caption glyphs and address-coupon recovery
+
+The newly supplied 945x1319 motorcycle image reproduced a missing neural anchor: the word reader duplicated glyphs in both plate captions. Only known caption comparisons now collapse repeated one/two-glyph sequences; plate, VIN and other values are never repaired this way. A wider first-cell padding tolerance recovers short captions without bridging arbitrary gaps between values. Exterior table strokes are stripped only at text boundaries.
+
+A previously verified local VIN may anchor metadata only when the neural reader independently verifies the same plate and checksum-valid owner ID. A mismatched identity does not unlock personal details. The address can be reread from the lower coupon only when its printed plate matches, both crop reads agree, and street plus postal code match the upper address. This avoided storing the imperfect upper city transcription. A split model caption is reread twice from the image before accepting two agreeing model reads. No city, letter, digit, vehicle type or manufacturer is inferred.
+
+Private local adapter replay using the previously extracted fields completed all ten printed source fields in 11.2 seconds, including the address and full manufacturer/model. The original regression photo still returned eleven fields in 10.3 seconds. Gross weight is unprinted in the motorcycle image; the existing optional empty weight does not block automatic study-sample delivery. No document images, reference values or private OCR traces are committed. 152 synthetic tests passed, including identity mismatch, plate digit preservation, coupon linking, model-caption confirmation and optional-weight delivery.
