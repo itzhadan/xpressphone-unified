@@ -226,3 +226,9 @@ SHA256 של הרקע ששוחזר: `a218a6150dcf8477d3287b91f290354db5f213c9c339
 בתא שלהם. `python-bidi` מסדר עברית מעורבת באנגלית ובספרות בלי להפוך שמות
 דגמים ומיקוד. שדה ״סוג הרכב לצורך ביטוחו״ הוסר, כולל הכותרת והמחיצה, והמקום צורף לתא
 יצרן ודגם. ערך סוג הרכב בשורה התחתונה נשאר ריק. סימון הדוגמה ותאריכי הדוגמה נשמרים.
+
+## Google fallback (2026-12-06)
+
+The user-added Google readers are repaired and integrated after local OCR and the existing enabled backups. Document AI uses the existing docai-key.json service account and processor. Gemini uses GEMINI_API_KEY in the existing server settings and POLICY_GEMINI_MODEL if configured (default gemini-flash-latest). Credentials stay outside Git. Google authentication dependencies are listed in requirements-policy.txt.
+
+Before Google calls, standard blue-framed licenses are isolated and oriented with an OCR header check, including faded frames. Unknown/ambiguous layouts retain their original pixels. The image/PDF preparation path is shared. Gemini requires two agreeing reads, field validation and plate agreement with existing data. A fuller manufacturer/model value can complete a model-only value. Real contradictions remain for review; recognized fields are retained. No reader guarantees complete accuracy for every image.
