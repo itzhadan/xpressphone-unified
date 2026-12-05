@@ -52,7 +52,7 @@ def read(encoded):
         return {}
     token=_get_access_token()
     url=f'https://{LOCATION}-documentai.googleapis.com/v1/projects/{PROJECT_ID}/locations/{LOCATION}/processors/{PROCESSOR_ID}:process'
-    req=urllib.request.Request(url,data=json.dumps({'rawDocument':{'content':encoded,'mimeType':'image/png'}}).encode(),
+    req=urllib.request.Request(url,data=json.dumps({'rawDocument':{'content':encoded,'mimeType':'image/png'},'fieldMask':'text,pages.formFields'}).encode(),
           headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'},method='POST')
     with urllib.request.urlopen(req,timeout=60) as response:
         result=json.loads(response.read(8*1024*1024))
