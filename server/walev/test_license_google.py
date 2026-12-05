@@ -32,8 +32,15 @@ class GoogleTests(unittest.TestCase):
             self.assertEqual(m.read('image'),{'license_number':'12345678'})
     def test_failing_reader_does_not_block_next(self):
         local={'license_number':'12345678'}
-        with patch('license_vision.image_bytes',return_value=b'png'),patch.object(d,'read',side_effect=RuntimeError()),patch.object(m,'read',return_value={'license_number':'12345678','vehicle_type':'פרטי נוסעים'}):
+        with patch('license_vision.image_bytes',return_value=b'png'),patch.object(g,'prepare',return_value=b'png'),patch.object(d,'read',side_effect=RuntimeError()),patch.object(m,'read',return_value={'license_number':'12345678','vehicle_type':'פרטי נוסעים'}):
             self.assertEqual(g.augment(base64.b64encode(b'image').decode(),local)['vehicle_type'],'פרטי נוסעים')
+    def test_unknown_layout_preserves_original_pixels(self):
+        import io
+        from PIL import Image
+        out=io.BytesIO();Image.new('RGB',(500,700),'white').save(out,format='PNG')
+        png=out.getvalue()
+        with patch('israeli_license.stripe_crop',return_value=None):
+            self.assertEqual(g.prepare(png),png)
     def test_all_fields_skip_cloud(self):
         fields={k:'synthetic' for k in g.KEYS}
         with patch('license_vision.image_bytes') as prep:

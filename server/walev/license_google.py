@@ -1,6 +1,7 @@
 """Google readers share field validation and vehicle identity checks."""
 import base64
 import json
+import io
 import logging
 import os
 from pathlib import Path
@@ -26,13 +27,28 @@ def merge(local,extra):
     from license_neural import merge as checked_merge
     return checked_merge(local,normalize(extra))
 
+def prepare(png):
+    """Orient and isolate a detected license; retain original for other layouts."""
+    from PIL import Image
+    from israeli_license import stripe_crop
+    with Image.open(io.BytesIO(png)) as source:
+        image=source.convert('RGB')
+    for angle in (0,90,270,180):
+        view=image.rotate(angle,expand=True) if angle else image
+        form=stripe_crop(view)
+        if form is not None and form.height>form.width and form.width>=400:
+            form.thumbnail((2400,3200))
+            output=io.BytesIO();form.save(output,format='PNG')
+            return output.getvalue()
+    return png
+
 def augment(encoded,local):
     if all(local.get(k) for k in KEYS):
         return local
     # Both readers receive the same bounded, correctly identified PNG, including
     # PDF raster fallback. No provider receives invalid/oversized input.
     from license_vision import image_bytes
-    png=image_bytes(base64.b64decode(encoded,validate=True))
+    png=prepare(image_bytes(base64.b64decode(encoded,validate=True)))
     content=base64.b64encode(png).decode()
     for module in ('license_docai','license_gemini'):
         if all(local.get(k) for k in KEYS):
