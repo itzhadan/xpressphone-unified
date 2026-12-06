@@ -29,6 +29,11 @@ a{color:inherit;text-decoration:none}
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   padding:max(12px,env(safe-area-inset-top)) 0 12px;border-bottom:1px solid var(--line)}
 .head{display:flex;align-items:center;gap:10px}
+/* Narrow screens (phones, the app): logo shrinks first, tag and buttons keep their size, nothing overlaps */
+.head>.btn{flex-shrink:0}
+.brand .tag{flex-shrink:0}
+.brand img{min-width:0;flex-shrink:1;object-fit:contain;object-position:right center}
+@media (max-width:440px){.head{gap:8px}.brand{gap:8px}.brand img{height:30px}.tag{font-size:10px;letter-spacing:1.5px;padding:2px 7px}.head>.btn{padding:7px 12px;font-size:13px}}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .brand img{height:38px;width:auto;max-width:150px;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 30%,transparent))}
 .tag{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:999px;padding:2px 9px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
