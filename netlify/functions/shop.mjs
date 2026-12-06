@@ -2,8 +2,8 @@
 // Kept in Netlify Blobs "xp-shop", so a change shows everywhere at once, with no GitHub token and no site rebuild.
 //   GET  /shop-data.json  (and /api/shop)  → the list, as before (everyone; shop.html and every app version read it)
 //   POST /api/shop  (admin only, header X-Site-Token of Leviydan)
-//        {action:"add",    item:{type,name,price,cost,condition,status,notes}, image:"data:image/jpeg;base64,..."}
-//        {action:"update", item:{id,...},  image?}     {action:"status", id, status}     {action:"delete", id}
+//        {action:"add",    item:{type,name,price,cost,condition,status,notes}, images:["data:image/jpeg;base64,...", ...]}
+//        {action:"update", item:{id,...},  images?: [kept /api/shop-img URL or new data: URL, ...]}   (up to 6 photos; item.image = the first)     {action:"status", id, status}     {action:"delete", id}
 // Photos are stored apart (Blobs "img/<id>") and served by /api/shop-img/<id>, so the list stays small.
 // The first time, the list is seeded from website/shop-data.json (the file the site published until now).
 import { getStore } from "@netlify/blobs";
@@ -17,14 +17,30 @@ const STATUS = ["available", "reserved", "sold"];
 const store = () => getStore({ name: "xp-shop", consistency: "strong" });
 const pub = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
 
-async function saveImage(id, dataUrl) {
+const MAX_PHOTOS = 6;
+async function saveImage(id, dataUrl, key = String(id)) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/s.exec(String(dataUrl || ""));
   if (!m) return null;
   const buf = Buffer.from(m[2], "base64");
   if (!buf.length || buf.length > 4 * 1024 * 1024) throw new Error("התמונה גדולה מדי");
   const v = Date.now().toString(36);
-  await store().set(`img/${id}`, buf, { metadata: { type: m[1], v } });
-  return `${SITE}/api/shop-img/${id}?v=${v}`;
+  await store().set(`img/${key}`, buf, { metadata: { type: m[1], v } });
+  return `${SITE}/api/shop-img/${key}?v=${v}`;
+}
+const imgKey = url => { const m = /\/api\/shop-img\/([\w-]+)/.exec(String(url || "")); return m ? m[1] : null; };
+// photos: list of kept URLs (ours) and new data: URLs → list of URLs, in the same order
+async function savePhotos(id, list) {
+  const out = [];
+  for (const x of (Array.isArray(list) ? list : []).slice(0, MAX_PHOTOS)) {
+    if (String(x).startsWith("data:")) { const u = await saveImage(id, x, `${id}-${Math.random().toString(36).slice(2, 8)}`); if (u) out.push(u); }
+    else if (imgKey(x) && imgKey(x).split("-")[0] === String(id)) out.push(String(x));
+  }
+  return out;
+}
+async function dropPhotos(id, keep = []) {
+  const keepKeys = new Set(keep.map(imgKey));
+  const { blobs = [] } = await store().list({ prefix: `img/${id}` }).catch(() => ({}));
+  for (const b of blobs) { const k = b.key.slice(4); if ((k === String(id) || k.startsWith(`${id}-`)) && !keepKeys.has(k)) await store().delete(b.key).catch(() => {}); }
 }
 
 async function load() {
@@ -76,13 +92,19 @@ export default async (req) => {
     if (b.action === "add") {
       const id = Date.now();
       item = clean(b.item || {}, { id, added: new Date().toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" }) });
-      item.image = (b.image && await saveImage(id, b.image)) || "";
+      item.images = await savePhotos(id, b.images || (b.image ? [b.image] : []));
+      item.image = item.images[0] || "";
       items = [item, ...items];
     } else if (b.action === "update") {
       const i = find(b.item && b.item.id);
       if (i < 0) throw new Error("הפריט לא נמצא");
       item = clean(b.item, items[i]);
-      if (b.image) item.image = await saveImage(item.id, b.image);
+      const photos = Array.isArray(b.images) ? b.images : (b.image ? [b.image] : null);
+      if (photos) {
+        item.images = await savePhotos(item.id, photos);
+        item.image = item.images[0] || "";
+        await dropPhotos(item.id, item.images);
+      }
       items[i] = item;
     } else if (b.action === "status") {
       const i = find(b.id);
@@ -92,7 +114,7 @@ export default async (req) => {
       const i = find(b.id);
       if (i < 0) throw new Error("הפריט לא נמצא");
       items.splice(i, 1);
-      await store().delete(`img/${b.id}`).catch(() => {});
+      await dropPhotos(String(b.id).replace(/[^\w]/g, ""));
     } else throw new Error("פעולה לא מוכרת");
     await save(items);
     return json(req, { ok: true, item, items });

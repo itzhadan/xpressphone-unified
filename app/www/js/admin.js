@@ -39,25 +39,48 @@ async function shopPost(body) {
   refreshLive();
   return d;
 }
-// בחירת / צילום תמונה, מוקטנת ל-1200px JPEG
-function pickPhoto(camera) {
+// בחירת / צילום תמונות (אפשר כמה יחד), כל אחת מוקטנת ל-1200px JPEG
+const MAX_PHOTOS = 6;
+async function shrink(f) {
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+    const sc = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    return cv.toDataURL('image/jpeg', 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+function pickPhotos(max) {
   return new Promise((resolve) => {
-    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none';
-    if (camera) i.setAttribute('capture', 'environment');
+    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.style.display = 'none';
     i.onchange = async () => {
-      const f = i.files[0]; i.remove(); if (!f) return resolve(null);
-      try {
-        const url = URL.createObjectURL(f);
-        const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
-        URL.revokeObjectURL(url);
-        const sc = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
-        const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        resolve(cv.toDataURL('image/jpeg', 0.82));
-      } catch (er) { toast('לא ניתן לקרוא את התמונה'); resolve(null); }
+      const files = Array.from(i.files || []).slice(0, max); i.remove();
+      const out = [];
+      for (const f of files) { try { out.push(await shrink(f)); } catch (e) { toast('לא ניתן לקרוא תמונה'); } }
+      resolve(out);
     };
     document.body.appendChild(i); i.click();
   });
+}
+// שדה תמונות: תמונה גדולה ראשונה, ואחריה שורת תמונות עם × ו"+"
+function photoField(box, photos) {
+  const paint = () => {
+    box.innerHTML = !photos.length
+      ? `<button class="photo-pick" data-ph-add><span>${icon('plus')}<b>📸 הוספת תמונות</b><small class="muted">צילום או גלריה · עד ${MAX_PHOTOS}</small></span></button>`
+      : `<div class="photo-row">${photos.map((src, n) => `<div class="ph ${n ? '' : 'main'}"><img src="${esc(src)}" alt=""><button class="x" data-ph-del="${n}" aria-label="הסר">✕</button></div>`).join('')}
+         ${photos.length < MAX_PHOTOS ? `<button class="ph-add" data-ph-add>${icon('plus')}<br>עוד תמונה</button>` : ''}</div>`;
+  };
+  box.addEventListener('click', async (e) => {
+    const d = e.target.closest('[data-ph-del]');
+    if (d) { e.stopPropagation(); photos.splice(+d.dataset.phDel, 1); paint(); haptic.select(); return; }
+    if (e.target.closest('[data-ph-add]')) {
+      e.stopPropagation();
+      const add = await pickPhotos(MAX_PHOTOS - photos.length);
+      if (add.length) { photos.push(...add); paint(); haptic.success(); }
+    }
+  });
+  paint();
 }
 
 // ── כניסת מנהל בקוד (כמו באתר) ──
@@ -87,13 +110,12 @@ const needAdmin = (fn) => { if (account.admin) return fn(); openAdminLogin(fn); 
 // ── העלאה מהירה: תמונה + שם + מחיר → פרסום ──
 export function openQuickAdd() {
   if (!account.admin) return needAdmin(openQuickAdd);
-  const it = { image: '', condition: 'מעולה' };
+  const it = { condition: 'מעולה' }, photos = [];
   const scr = el(`<section class="has-cta">
     <header class="appbar"><div class="row"><button class="back-btn" data-back>${icon('back')} חזרה</button><div class="mini">מכשיר יד 2</div><span></span></div>
       <h1 class="large-title">מכשיר יד 2 חדש</h1><p class="subtitle">תמונה, שם ומחיר — ולחיצה אחת</p></header>
     <div class="scroll"><div class="section" style="margin-top:4px">
-      <button class="photo-pick" id="qa-photo"><span>${icon('plus')}<b>📸 צילום המכשיר</b></span></button>
-      <div class="chips" style="justify-content:center;margin-top:8px"><button class="chip" id="qa-gallery">🖼️ מהגלריה</button></div>
+      <div id="qa-photos"></div>
       <div class="form-card" style="margin-top:12px">
         <label class="lbl">שם המכשיר</label>
         <input class="field" id="qa-name" placeholder="לדוגמה: iPhone 14 128GB" autocomplete="off">
@@ -109,20 +131,18 @@ export function openQuickAdd() {
     <div class="cta-bar"><button class="btn primary big" id="qa-go">${icon('globe')} פרסום בחנות</button></div>
   </section>`);
   push(scr);
-  const setPhoto = (img) => { if (!img) return; it.image = img; $('#qa-photo', scr).innerHTML = `<img src="${img}" alt="">`; haptic.success(); };
+  photoField($('#qa-photos', scr), photos);
   scr.addEventListener('click', async (e) => {
-    if (e.target.closest('#qa-photo')) return setPhoto(await pickPhoto(true));
-    if (e.target.closest('#qa-gallery')) return setPhoto(await pickPhoto(false));
     const c = e.target.closest('[data-c]'); if (c) { it.condition = c.dataset.c; $$('#qa-cond .chip', scr).forEach((x) => x.classList.toggle('on', x === c)); haptic.select(); return; }
     if (e.target.closest('#qa-go')) {
       const err = $('#qa-err', scr), btn = $('#qa-go', scr);
       const name = $('#qa-name', scr).value.trim(), price = parseFloat($('#qa-price', scr).value);
       if (!name) { err.textContent = 'נא להזין שם מכשיר'; haptic.warn(); return; }
       if (!(price > 0)) { err.textContent = 'נא להזין מחיר'; haptic.warn(); return; }
-      if (!it.image && !(await confirmSheet('לפרסם בלי תמונה?', 'מכשיר עם תמונה נמכר הרבה יותר מהר.', 'לפרסם בכל זאת'))) return;
+      if (!photos.length && !(await confirmSheet('לפרסם בלי תמונה?', 'מכשיר עם תמונה נמכר הרבה יותר מהר.', 'לפרסם בכל זאת'))) return;
       err.textContent = ''; btn.disabled = true; btn.textContent = 'מפרסם…';
       try {
-        await shopPost({ action: 'add', image: it.image, item: { type: 'used', name, price, cost: price, condition: it.condition, status: 'available', notes: $('#qa-notes', scr).value.trim() } });
+        await shopPost({ action: 'add', images: photos, item: { type: 'used', name, price, cost: price, condition: it.condition, status: 'available', notes: $('#qa-notes', scr).value.trim() } });
         haptic.success(); toast(`"${name}" פורסם בחנות ✓`, 'ok');
         scr.querySelector('[data-back]').click();
       } catch (er) { err.textContent = er.message; haptic.warn(); btn.disabled = false; btn.innerHTML = `${icon('globe')} פרסום בחנות`; }
@@ -238,13 +258,14 @@ function openInventory(onChange) {
 function openEditor(item, onSave) {
   const isNew = !item;
   const it = item ? { ...item } : { type: 'used', condition: 'מעולה', status: 'available', name: '', cost: '', price: '', notes: '', image: '' };
-  let newImage = '';
+  const photos = Array.isArray(it.images) && it.images.length ? [...it.images] : (it.image ? [it.image] : []);
+  const before = JSON.stringify(photos);
   const scr = el(`<section class="has-cta">
     <header class="appbar"><div class="row"><button class="back-btn" data-back>${icon('back')} חזרה</button><div class="mini">${isNew ? 'פריט חדש' : 'עריכת פריט'}</div>
       <div class="actions">${isNew ? '' : `<button class="icon-btn" id="ed-del" aria-label="מחק" style="color:var(--bad)">${icon('trash')}</button>`}</div></div>
       <h1 class="large-title">${isNew ? 'פריט חדש' : 'עריכת פריט'}</h1></header>
     <div class="scroll"><div class="section" style="margin-top:4px">
-      <button class="photo-pick" id="ed-photo">${it.image ? `<img src="${esc(it.image)}" alt="">` : `<span>${icon('plus')}<b>צילום או בחירת תמונה</b></span>`}</button>
+      <div id="ed-photos"></div>
       <div class="form-card" style="margin-top:14px">
         <label class="lbl">סוג</label>
         <div class="chips wrap" id="ed-type">${TYPES.map(([k, e, t]) => `<button class="chip ${it.type === k ? 'on' : ''}" data-t="${k}">${e} ${t}</button>`).join('')}</div>
@@ -275,16 +296,12 @@ function openEditor(item, onSave) {
     $('#ed-calc', scr).textContent = (it.type === 'service' || it.type === 'part') ? `עלות ₪${cost} + עבודה ₪${LABOR} = ₪${price}` : `מחיר מכירה: ₪${price}`;
   };
   if (isNew) calc();
+  photoField($('#ed-photos', scr), photos);
   $('#ed-cost', scr).addEventListener('input', calc);
   scr.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-t]'); if (t) { it.type = t.dataset.t; $$('#ed-type .chip', scr).forEach((x) => x.classList.toggle('on', x === t)); haptic.select(); calc(); return; }
     const c = e.target.closest('[data-c]'); if (c) { it.condition = c.dataset.c; $$('#ed-cond .chip', scr).forEach((x) => x.classList.toggle('on', x === c)); haptic.select(); return; }
     const s = e.target.closest('[data-s]'); if (s) { it.status = s.dataset.s; $$('#ed-st .chip', scr).forEach((x) => x.classList.toggle('on', x === s)); haptic.select(); return; }
-    if (e.target.closest('#ed-photo')) {
-      const img = await pickPhoto(false);
-      if (img) { newImage = img; $('#ed-photo', scr).innerHTML = `<img src="${img}" alt="">`; haptic.success(); }
-      return;
-    }
     if (e.target.closest('#ed-del')) {
       if (!(await confirmSheet('למחוק את הפריט?', it.name, 'מחיקה', true))) return;
       try { await shopPost({ action: 'delete', id: it.id }); } catch (er) { toast(er.message); return; }
@@ -300,7 +317,7 @@ function openEditor(item, onSave) {
       if (!(it.price > 0)) { err.textContent = 'נא להזין מחיר תקין'; haptic.warn(); return; }
       const item = { id: it.id, type: it.type, name: it.name, price: it.price, cost: it.cost, condition: it.condition, status: it.status, notes: it.notes };
       err.textContent = ''; btn.disabled = true; btn.textContent = 'מפרסם…';
-      try { await shopPost({ action: isNew ? 'add' : 'update', item, image: newImage || undefined }); }
+      try { await shopPost({ action: isNew ? 'add' : 'update', item, images: (isNew || JSON.stringify(photos) !== before) ? photos : undefined }); }
       catch (er) { err.textContent = er.message; haptic.warn(); btn.disabled = false; btn.textContent = isNew ? 'פרסום בחנות' : 'שמירה ופרסום'; return; }
       haptic.success(); onSave && onSave();
       scr.querySelector('[data-back]').click();
