@@ -250,7 +250,12 @@
         <div class="image-picker">
           <div class="image-preview" id="image-preview">📷</div>
           <div class="image-actions">
-            <input type="file" id="f-image" accept="image/*" multiple onchange="handleImage(event)">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="export-btn" style="margin:0" onclick="document.getElementById('f-camera').click()">📸 צילום</button>
+              <button type="button" class="export-btn" style="margin:0" onclick="document.getElementById('f-image').click()">🖼️ מהגלריה</button>
+            </div>
+            <input type="file" id="f-camera" accept="image/*" capture="environment" hidden onchange="handleImage(event)">
+            <input type="file" id="f-image" accept="image/*" multiple hidden onchange="handleImage(event)">
             <small>אפשר לבחור כמה תמונות יחד, או להוסיף עוד אחת בכל פעם. התמונה הראשונה היא הראשית. לחיצה על תמונה מוחקת אותה.</small>
           </div>
         </div>

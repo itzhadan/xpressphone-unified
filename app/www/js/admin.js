@@ -51,9 +51,10 @@ async function shrink(f) {
     return cv.toDataURL('image/jpeg', 0.82);
   } finally { URL.revokeObjectURL(url); }
 }
-function pickPhotos(max) {
+function pickPhotos(max, camera) {
   return new Promise((resolve) => {
-    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.style.display = 'none';
+    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none';
+    if (camera) i.setAttribute('capture', 'environment'); else i.multiple = true;
     i.onchange = async () => {
       const files = Array.from(i.files || []).slice(0, max); i.remove();
       const out = [];
@@ -76,8 +77,14 @@ function photoField(box, photos) {
     if (d) { e.stopPropagation(); photos.splice(+d.dataset.phDel, 1); paint(); haptic.select(); return; }
     if (e.target.closest('[data-ph-add]')) {
       e.stopPropagation();
-      const add = await pickPhotos(MAX_PHOTOS - photos.length);
-      if (add.length) { photos.push(...add); paint(); haptic.success(); }
+      const sh = openSheet(`<header class="sheet-head"><h2>הוספת תמונה</h2><button class="icon-btn" data-close>${icon('x')}</button></header>
+        <div class="sheet-actions"><button class="btn primary big" data-src="cam">📸 צילום במצלמה</button><button class="btn soft big" data-src="gal">🖼️ בחירה מהגלריה (כמה יחד)</button></div>`);
+      sh.el.addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-src]'); if (!b) return;
+        // נפתח מיד בתוך הלחיצה (אחרת הדפדפן חוסם את בחירת הקובץ)
+        pickPhotos(MAX_PHOTOS - photos.length, b.dataset.src === 'cam').then((add) => { if (add.length) { photos.push(...add); paint(); haptic.success(); } });
+        sh.close();
+      });
     }
   });
   paint();
