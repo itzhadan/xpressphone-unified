@@ -21,7 +21,7 @@ def caption(text):
     return value
 
 def _plate_cells(words):
-    numbers = [w for w in words if re.fullmatch(r'\d{7,8}', w['text'])]
+    numbers = [w for w in words if re.fullmatch(r'\d{6,8}', w['text'])]
     for label in words:
         if caption(label['text']) != 'רכב':
             continue
@@ -33,7 +33,7 @@ def _plate_cells(words):
             continue
         for value in numbers:
             a,b,c,d = value['bbox']
-            if y+h*.5<b<y+h*3 and x-h<a<right+h*6:
+            if y+h*.5<b<y+h*2 and x-h<a<right+h*6:
                 yield value
 
 def _names(words, top, width):
@@ -66,8 +66,22 @@ def verified_fields(image, words, directory, data, confirmed_names=(), deadline=
     plates = {}
     for word in _plate_cells(words):
         value = confirm(word,re.compile(r'(?<!\d)\d{7,8}(?!\d)'))
-        if value == word['text']:
-            plates[value] = word
+        if len(word['text'])==6:
+            # Detector boxes can clip the final digit. Re-read actual pixels in
+            # the header cell twice; never append or infer a missing digit.
+            a,b,c,d=word['bbox'];h=d-b
+            box=(max(0,a-h*.3),max(0,b-h*.12),min(image.width,c+h*.72),min(image.height,d+h*.12))
+            crop=image.crop(box).convert('L')
+            reads=[]
+            for scale in (2,3):
+                try:
+                    text=_ocr(crop.resize((crop.width*scale,crop.height*scale)),directory,data,psm='7',language='eng',deadline=deadline,whitelist='0123456789').strip()
+                except (OSError,subprocess.SubprocessError,ValueError):text=''
+                reads.append(text)
+            value=reads[0] if reads[0]==reads[1] and re.fullmatch(r'\d{7,8}',reads[0]) else None
+
+        if value == word['text'] or (value and len(word['text'])==6 and value.startswith(word['text'])):
+            plates[value] = {**word,'text':value}
     if len(plates)!=1:
         logging.warning('LICENSE_NEURAL_ANCHOR result=unverified_or_ambiguous count=%s',len(plates))
         return {}

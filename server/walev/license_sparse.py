@@ -15,7 +15,7 @@ from PIL import ImageOps
 BIDI = re.compile(r'[\u200e\u200f\u202a-\u202e]')
 VIN = re.compile(r'[A-HJ-NPR-Z0-9]{17}')
 
-def _ocr(image, directory, data, psm='11', language='heb+eng', tsv=False, deadline=None):
+def _ocr(image, directory, data, psm='11', language='heb+eng', tsv=False, deadline=None, whitelist=None):
     file=Path(directory)/'sparse-photo.png'
     image.save(file)
     # The isolated runtime is optional and affects this reader only. Keep the
@@ -24,6 +24,7 @@ def _ocr(image, directory, data, psm='11', language='heb+eng', tsv=False, deadli
     binary=str(runtime) if runtime.is_file() else 'tesseract'
     args=[binary,str(file),'stdout','-l',language,'--psm',psm]
     if data.is_dir():args+=['--tessdata-dir',str(data)]
+    if whitelist:args+=['-c','tessedit_char_whitelist='+whitelist]
     # A custom tessdata folder may contain only trained models, without the
     # optional configs/tsv file. Set the output flag directly in both cases.
     if tsv:args+=['-c','tessedit_create_tsv=1']

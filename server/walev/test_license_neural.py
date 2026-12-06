@@ -6,6 +6,23 @@ from PIL import Image
 import license_neural as n
 
 class NeuralTests(unittest.TestCase):
+    def test_postal_code_below_owner_row_is_not_a_plate(self):
+        words=[{'text':'מספר','bbox':[680,481,742,505]},
+               {'text':'רכב','bbox':[631,487,671,511]},
+               {'text':'123456','bbox':[648,506,727,531]},
+               {'text':'7654321','bbox':[650,571,730,601]}]
+        self.assertEqual([w['text'] for w in n._plate_cells(words)],['123456'])
+
+    def test_clipped_plate_requires_two_pixel_reads_and_matching_prefix(self):
+        words=[{'text':'מספר','bbox':[900,100,970,130]},
+               {'text':'רכב','bbox':[800,100,880,130]},
+               {'text':'123456','bbox':[820,145,950,170]}]
+        for reads,expected in [(['1234567','1234567'],{'license_number':'1234567'}),
+                               (['1234567','1234568'],{}),
+                               (['7654321','7654321'],{})]:
+            with patch('license_sparse._repeat',return_value=None),patch('license_sparse._ocr',side_effect=reads):
+                self.assertEqual(n.verified_fields(Image.new('RGB',(1200,1800)),words,'.',Path('.')),expected)
+
     def test_repeated_caption_glyphs_do_not_modify_plate_digits(self):
         words=[{'text':'מספספר','bbox':[900,100,970,130]},
                {'text':'ררכב','bbox':[800,100,880,130]},
