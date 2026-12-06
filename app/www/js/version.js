@@ -1,2 +1,2 @@
 // Release version; CI supplies its build number and commit.
-export const VERSION = { name: '1.1.1', build: '3', sha: '', date: '01.12.2026' };
+export const VERSION = { name: '1.1.2', build: '4', sha: '', date: '06.12.2026' };
