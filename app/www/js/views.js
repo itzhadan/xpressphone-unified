@@ -51,6 +51,7 @@ document.addEventListener('click', (e) => {
   else if (v === 'bookings') openMyBookings();
   else if (v === 'admin') openAdmin();
   else if (v === 'promo') openPromo();
+  else if (v === 'others') openOthers();
   else if (v === 'site') openExternal(CONFIG.siteUrl, { inApp: true });
   else if (v.startsWith('tab:')) showTab(v.slice(4));
 });
@@ -391,6 +392,9 @@ export function moreScreen() {
     ${promoUser() ? `<div class="section" style="margin-top:10px"><button class="card admin-card pressable" data-go="promo">
       <span class="ri-ic bg-tg" style="width:44px;height:44px;border-radius:12px">${icon('send')}</span>
       <div class="ri-main"><div class="ri-title" style="font-weight:700">קידום ברשתות 📣</div><div class="ri-sub">טלגרם: מנויים, חברים לקבוצה וצפיות</div></div>${icon('chev')}</button></div>` : ''}
+    <div class="section" style="margin-top:10px"><button class="card admin-card pressable" data-go="others">
+      <span class="ri-ic bg-ink" style="width:44px;height:44px;border-radius:12px">${icon('globe')}</span>
+      <div class="ri-main"><div class="ri-title" style="font-weight:700">Others 🔒</div><div class="ri-sub">כל השירותים של Xpressphone · בקוד גישה</div></div>${icon('chev')}</button></div>
     <div class="group-title">השירות שלי</div>
     <div class="section" style="margin-top:0"><div class="group">
       ${row('book', 'wrench', 'bg-ink', 'הזמנת תיקון', 'תיקון עד הבית או במעבדה')}
@@ -667,6 +671,17 @@ function openPromo() {
   if (!promoMsg) {
     promoMsg = (e) => { const d = e.data; if (d && d.type === 'xp-open' && /^https:\/\/wa\.me\//.test(d.url)) openExternal(d.url); };
     window.addEventListener('message', promoMsg);
+  }
+  push(scr);
+}
+/* ═════════════ Others: all Xpressphone services (same code lock as the site's others.html) ═════════════ */
+let othersMsg = null;
+function openOthers() {
+  const scr = el(`<section>${pushBar('Others', { large: false })}<iframe src="others.html" title="Others" style="flex:1;width:100%;border:0;background:#000"></iframe></section>`);
+  if (!othersMsg) {
+    // Only expresphone.com addresses may be opened from that page.
+    othersMsg = (e) => { const d = e.data; if (d && d.type === 'xp-open' && d.inApp && /^https:\/\/([a-z0-9-]+\.)?expresphone\.com(\/|$)/i.test(d.url)) openExternal(d.url, { inApp: true }); };
+    window.addEventListener('message', othersMsg);
   }
   push(scr);
 }
