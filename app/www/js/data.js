@@ -31,6 +31,7 @@ function mapUsed(list) {
       notes: it.notes || '',
       status: it.status,
       image: it.image || null,
+      images: Array.isArray(it.images) && it.images.length ? it.images : (it.image ? [it.image] : []),
       added: it.added || '',
       emoji: it.emoji || '📱',
     }));

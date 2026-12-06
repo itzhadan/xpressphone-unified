@@ -79,6 +79,10 @@
 
     .export-btn{margin-top:16px;padding:11px 20px;border-radius:10px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;transition:background .2s}
     .pub-msg{display:none;padding:12px 14px;border-radius:12px;font-weight:700;font-size:14px;margin-bottom:14px}.pub-msg.ok{display:block;background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.3)}.pub-msg.err{display:block;background:rgba(255,107,107,.12);color:#ff6b6b;border:1px solid rgba(255,107,107,.3)}
+    .image-preview.multi{width:100%;flex:1 1 100%;order:-1;justify-content:flex-start;gap:6px;overflow-x:auto;background:none}
+    .image-preview.multi img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex-shrink:0;cursor:pointer;border:2px solid transparent}
+    .image-preview.multi img:first-child{border-color:var(--accent)}
+    .image-picker{flex-wrap:wrap}
     .add-btn:disabled{opacity:.6;cursor:wait;transform:none}
     .export-btn:hover{background:rgba(0,212,255,.15)}
     .about-manager{background:var(--surface);border:1px solid rgba(167,139,250,.3);border-radius:20px;padding:28px;margin-top:28px}
@@ -242,12 +246,12 @@
 
     <div class="form-row single">
       <div class="field">
-        <label>תמונה מהמכשיר / גלריה</label>
+        <label>תמונות (עד 6) — צילום או גלריה</label>
         <div class="image-picker">
           <div class="image-preview" id="image-preview">📷</div>
           <div class="image-actions">
-            <input type="file" id="f-image" accept="image/*" capture="environment" onchange="handleImage(event)">
-            <small>אפשר לצלם מהסמארטפון או לבחור תמונה מהגלריה. מומלץ תמונה ברורה של המכשיר.</small>
+            <input type="file" id="f-image" accept="image/*" multiple onchange="handleImage(event)">
+            <small>אפשר לבחור כמה תמונות יחד, או להוסיף עוד אחת בכל פעם. התמונה הראשונה היא הראשית. לחיצה על תמונה מוחקת אותה.</small>
           </div>
         </div>
       </div>
@@ -368,7 +372,7 @@ let items = [];
 let aboutImages = JSON.parse(localStorage.getItem('xp_about_images') || '[]');
 
 let pinEntry = '';
-let selectedImage = '';
+let selectedImages = [];
 let selectedAboutImage = '';
 
 // ===== המלאי חי בשרת האתר (/api/shop) — כל שינוי מתפרסם מיד לכולם =====
@@ -451,13 +455,23 @@ function doLogin() {
 
 function updateEmoji() { calcPrice(); }
 
+const MAX_PHOTOS = 6;
+function paintPhotos() {
+  const el = document.getElementById('image-preview');
+  el.innerHTML = selectedImages.length
+    ? selectedImages.map((src, i) => `<img src="${src}" alt="" title="לחיצה מוחקת" onclick="removePhoto(${i})">`).join('')
+    : '📷';
+  el.classList.toggle('multi', selectedImages.length > 0);
+}
+function removePhoto(i) { selectedImages.splice(i, 1); paintPhotos(); }
 async function handleImage(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  try {
-    selectedImage = await shrinkImage(file);
-    document.getElementById('image-preview').innerHTML = `<img src="${selectedImage}" alt="תצוגה מקדימה">`;
-  } catch (e) { alert(e.message); }
+  const files = Array.from(event.target.files || []);
+  for (const file of files) {
+    if (selectedImages.length >= MAX_PHOTOS) { pubMsg(`אפשר עד ${MAX_PHOTOS} תמונות`, 'err'); break; }
+    try { selectedImages.push(await shrinkImage(file)); } catch (e) { pubMsg(e.message, 'err'); }
+  }
+  event.target.value = '';
+  paintPhotos();
 }
 
 function calcPrice() {
@@ -492,7 +506,7 @@ async function addItem() {
   const btn = document.getElementById('add-btn');
   btn.disabled = true; btn.textContent = '⏳ מפרסם…';
   try {
-    await shopPost({action: 'add', image: selectedImage || '', item: {
+    await shopPost({action: 'add', images: selectedImages, item: {
       type, name, price,
       cost: parseFloat(document.getElementById('f-cost').value) || 0,
       condition: document.getElementById('f-condition').value,
@@ -520,8 +534,8 @@ async function toggleStatus(id) {
 function clearForm() {
   ['f-name','f-cost','f-price','f-notes'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('f-image').value = '';
-  selectedImage = '';
-  document.getElementById('image-preview').innerHTML = '📷';
+  selectedImages = [];
+  paintPhotos();
   document.getElementById('price-preview').innerHTML = 'הזן עלות — המחיר יחושב אוטומטית';
 }
 
@@ -540,7 +554,7 @@ function renderList() {
       <div class="inv-emoji">${i.image ? `<img src="${i.image}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px">` : i.emoji}</div>
       <div class="inv-info">
         <strong>${i.name}</strong>
-        <span>${i.condition} · נוסף: ${i.added}${i.notes ? ' · ' + i.notes : ''}</span>
+        <span>${i.condition} · נוסף: ${i.added}${(i.images || []).length > 1 ? ' · 📷 ' + i.images.length : ''}${i.notes ? ' · ' + i.notes : ''}</span>
         <span class="inv-status ${STATUS_CLASS[i.status]}" onclick="toggleStatus('${i.id}')" style="cursor:pointer" title="לחץ לשינוי סטטוס">
           ${STATUS_LABEL[i.status]}
         </span>

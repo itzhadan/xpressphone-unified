@@ -41,6 +41,16 @@ a{text-decoration:none;color:inherit}
 .card-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--surf2);position:relative}
 .card-img.has-photo{padding:0;background:#090d1a}
 .card-img.has-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.card-img.gal{height:190px;cursor:zoom-in}
+.gal-strip{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal-strip::-webkit-scrollbar{display:none}
+.gal-strip img{flex:0 0 100%;scroll-snap-align:center}
+.gal-count{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;pointer-events:none}
+.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.94);display:flex;flex-direction:column}
+.lightbox .gal-strip{flex:1}
+.lightbox .gal-strip img{object-fit:contain;width:100%;height:100%}
+.lightbox .lb-close{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer;z-index:2}
+.lightbox .gal-count{bottom:18px;left:50%;transform:translateX(-50%);font-size:13px}
 .badge-new{position:absolute;top:8px;right:8px;background:var(--green);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
 .badge-used{position:absolute;top:8px;right:8px;background:#f59e0b;color:#000;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
 .card-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:6px}
@@ -163,8 +173,9 @@ a{text-decoration:none;color:inherit}
     <div class="sec-title">📱 יד 2 — מלאי מתעדכן מהאדמין</div>
     <div class="grid">
       ${items.map(item => {
-        const img = item.image
-          ? `<div class="card-img has-photo"><img src="${esc(item.image)}" alt="${esc(item.name)}"><span class="badge-used">${esc(label(item))}</span></div>`
+        const photos = Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : []);
+        const img = photos.length
+          ? `<div class="card-img has-photo gal" data-photos='${esc(JSON.stringify(photos))}'><div class="gal-strip">${photos.map((src, n) => `<img src="${esc(src)}" alt="${esc(item.name)}" loading="${n ? 'lazy' : 'eager'}">`).join('')}</div><span class="badge-used">${esc(label(item))}</span>${photos.length > 1 ? `<span class="gal-count">1/${photos.length} 📷</span>` : ''}</div>`
           : `<div class="card-img">${esc(item.emoji || '📱')}<span class="badge-used">${esc(label(item))}</span></div>`;
         const sub = [item.condition, item.notes].filter(Boolean).join(' · ');
         return `
@@ -183,6 +194,23 @@ a{text-decoration:none;color:inherit}
       }).join('')}
     </div>`;
   }
+
+  // gallery: swipe in the card, tap opens full screen
+  const counter = strip => { const c = strip.parentNode.querySelector('.gal-count'); if (!c) return; const n = strip.children.length, i = Math.round(Math.abs(strip.scrollLeft) / strip.clientWidth); c.textContent = `${Math.min(n, i + 1)}/${n} 📷`; };
+  root.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('gal-strip')) counter(e.target); }, true);
+  root.addEventListener('click', e => {
+    const g = e.target.closest('.gal'); if (!g) return;
+    const photos = JSON.parse(g.dataset.photos || '[]'); if (!photos.length) return;
+    const start = Math.round(Math.abs(g.querySelector('.gal-strip').scrollLeft) / g.clientWidth);
+    const lb = document.createElement('div'); lb.className = 'lightbox';
+    lb.innerHTML = `<button class="lb-close" aria-label="סגירה">✕</button><div class="gal-strip">${photos.map(src => `<img src="${esc(src)}" alt="">`).join('')}</div>${photos.length > 1 ? `<span class="gal-count"></span>` : ''}`;
+    document.body.appendChild(lb);
+    const strip = lb.querySelector('.gal-strip');
+    strip.scrollLeft = (getComputedStyle(strip).direction === 'rtl' ? -1 : 1) * start * strip.clientWidth; counter(strip);
+    strip.addEventListener('scroll', () => counter(strip));
+    lb.addEventListener('click', ev => { if (ev.target.closest('.lb-close') || ev.target === lb) lb.remove(); });
+    document.addEventListener('keydown', function k(ev) { if (ev.key === 'Escape') { lb.remove(); document.removeEventListener('keydown', k); } });
+  });
 
   let localItems = [];
   try { localItems = JSON.parse(localStorage.getItem('xp_shop_data') || '[]'); } catch(e){}

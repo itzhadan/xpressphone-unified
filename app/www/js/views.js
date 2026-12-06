@@ -279,7 +279,8 @@ function findProd(kind, id) {
 function prodCard(p, kind, cls = '', idx) {
   const id = kind === 'gadget' ? idx : p.id;
   const img = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : `<span>${esc(p.icon || p.emoji || '📱')}</span>`;
-  const tag = kind === 'used' ? `<span class="tag">${p.status === 'reserved' ? 'שמור' : 'יד 2'}</span>` : kind === 'new' ? '<span class="tag">חדש</span>' : '';
+  const tag = (kind === 'used' ? `<span class="tag">${p.status === 'reserved' ? 'שמור' : 'יד 2'}</span>` : kind === 'new' ? '<span class="tag">חדש</span>' : '')
+    + ((p.images || []).length > 1 ? `<span class="pcount">📷 ${p.images.length}</span>` : '');
   const sub = kind === 'used' ? [p.condition && 'מצב ' + p.condition, p.notes].filter(Boolean).join(' · ') : kind === 'new' ? (p.sub || p.warranty.replace('🛡️', '').trim()) : p.cat.replace(/^\S+\s/, '');
   return `<div class="card prod pressable ${cls}" data-prod="${esc(id)}" data-kind="${kind}">
     <div class="pimg">${img}${tag}</div>
@@ -292,7 +293,7 @@ function productSheet(p, kind) {
   const isG = kind === 'gadget';
   const sh = openSheet(`
     <header class="sheet-head"><span class="tag accent">${kind === 'used' ? 'יד 2' : kind === 'new' ? 'חדש · יבואן רשמי' : esc(p.cat)}</span><button class="icon-btn" data-close>${icon('x')}</button></header>
-    ${p.image ? `<img class="big-img" src="${esc(p.image)}" alt="">` : `<div class="big-emoji">${esc(p.icon || p.emoji || '📱')}</div>`}
+    ${(p.images || []).length > 1 ? `<div class="gal-strip">${p.images.map((src) => `<img class="big-img" src="${esc(src)}" alt="">`).join('')}</div><div class="gal-dots">${p.images.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : p.image ? `<img class="big-img" src="${esc(p.image)}" alt="">` : `<div class="big-emoji">${esc(p.icon || p.emoji || '📱')}</div>`}
     <div class="detail-title">${esc(p.name)}</div>
     <div class="detail-price">${money(p.price)} <small>כולל הכל</small></div>
     <div class="kv">
@@ -304,6 +305,8 @@ function productSheet(p, kind) {
       <button class="btn primary big" id="ps-add">${icon('cart')} הוספה לעגלה</button>
       <div class="pay-row"><button class="btn wa" id="ps-ask">${icon('chat')} שאלה על המוצר</button><button class="btn soft" id="ps-share">${icon('share')} שיתוף</button></div>
     </div>`);
+  const strip = $('.gal-strip', sh.el);
+  if (strip) strip.addEventListener('scroll', () => { const i = Math.round(Math.abs(strip.scrollLeft) / strip.clientWidth); $$('.gal-dots i', sh.el).forEach((d, n) => d.classList.toggle('on', n === i)); });
   $('#ps-add', sh.el).onclick = () => { cart.add({ id: kind === 'gadget' ? 'g-' + p.name : p.id, name: p.name, price: p.price, emoji: p.icon || p.emoji || '📱' }); sh.close(); };
   $('#ps-ask', sh.el).onclick = () => openExternal(WA(`שלום, מתעניין/ת ב: ${p.name} (${money(p.price)})`));
   $('#ps-share', sh.el).onclick = () => share({ title: p.name, text: `${p.name} — ${money(p.price)} ב-Xpressphone`, url: CONFIG.siteUrl + '/shop.html' });
