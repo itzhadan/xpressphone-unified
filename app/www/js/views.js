@@ -4,7 +4,7 @@ import { VERSION } from './version.js';
 import { DB, onData } from './data.js';
 import { cart, cartButton } from './cart.js';
 import { themeButton } from './theme.js';
-import { openAdmin } from './admin.js';
+import { openAdmin, openQuickAdd, openAdminLogin } from './admin.js';
 import { account, xpList } from './api.js';
 import { openAuth, confirmLogout, confirmDelete } from './account.js';
 import { haptic, openExternal, share, storage, copyText, platform } from './native.js';
@@ -50,6 +50,7 @@ document.addEventListener('click', (e) => {
   else if (v === 'privacy') openPrivacy();
   else if (v === 'bookings') openMyBookings();
   else if (v === 'admin') openAdmin();
+  else if (v === 'quickadd') openQuickAdd();
   else if (v === 'promo') openPromo();
   else if (v === 'others') openOthers();
   else if (v === 'site') openExternal(CONFIG.siteUrl, { inApp: true });
@@ -331,8 +332,9 @@ export function shopScreen() {
       if (list.length) html = `<div class="section"><div class="banner">${icon('tag')}<span><b>50% הנחה</b> על תיקון לכל רוכש מכשיר · יבואן רשמי</span></div></div>` + html;
     } else if (seg === 'used') {
       const list = DB.shop.used.filter((p) => match(p.name));
-      html = list.length ? `<div class="section"><div class="banner">${icon('shield')}<span>כל מכשיר יד 2 נבדק במעבדה · <b>3 חודשי אחריות</b></span></div></div>
-        <div class="section"><div class="grid2">${list.map((p) => prodCard(p, 'used')).join('')}</div></div>` : '';
+      const add = account.admin ? `<div class="section"><button class="btn primary big" data-go="quickadd" style="width:100%">${icon('plus')} 📸 העלאת מכשיר יד 2</button></div>` : '';
+      html = add + (list.length ? `<div class="section"><div class="banner">${icon('shield')}<span>כל מכשיר יד 2 נבדק במעבדה · <b>3 חודשי אחריות</b></span></div></div>
+        <div class="section"><div class="grid2">${list.map((p) => prodCard(p, 'used')).join('')}</div></div>` : '');
     } else {
       const list = DB.gadgets.items.map((p, i) => [p, i]).filter(([p]) => (gcat === 'all' || p.cat === gcat) && match(p.name));
       const secs = {}; list.forEach(([p, i]) => ((secs[p.cat] ||= []).push([p, i])));
@@ -356,6 +358,7 @@ export function shopScreen() {
   window.addEventListener('resize', moveThumb);
   render(); requestAnimationFrame(moveThumb);
   onData(render);
+  account.onChange(() => { if (seg === 'used') render(); });
   $('#s-q', s).addEventListener('input', debounce((e) => { q = e.target.value.trim(); render(); }, 120));
   s.addEventListener('click', (e) => {
     const sg = e.target.closest('[data-seg]'); if (sg) { setSeg(sg.dataset.seg); return; }
@@ -423,6 +426,7 @@ export function moreScreen() {
       ${row('site', 'globe', 'bg-gray', 'לאתר המלא', 'expresphone.com')}
       ${row('privacy', 'lock', 'bg-gray', 'מדיניות פרטיות')}
       ${account.loggedIn ? `<button class="row-item with-ic" id="m-del"><span class="ri-ic bg-red">${icon('trash')}</span><div class="ri-main"><div class="ri-title" style="color:var(--bad)">מחיקת חשבון</div></div><span class="ri-end">${icon('chev')}</span></button>` : ''}
+      ${account.admin ? '' : `<button class="row-item with-ic" id="m-admin"><span class="ri-ic bg-gray">${icon('shield')}</span><div class="ri-main"><div class="ri-title">כניסת מנהל</div></div><span class="ri-end">${icon('chev')}</span></button>`}
       <button class="row-item with-ic" id="m-share"><span class="ri-ic bg-orange">${icon('share')}</span><div class="ri-main"><div class="ri-title">שיתוף האפליקציה</div></div><span class="ri-end">${icon('chev')}</span></button>
     </div></div>
     <div class="brand-foot">${wordmark()}<span dir="rtl">גרסה ${VERSION.name}${VERSION.date ? ' · ' + VERSION.date : ''} · © ${new Date().getFullYear()} Xpressphone INC</span></div>`;
@@ -432,6 +436,7 @@ export function moreScreen() {
   s.addEventListener('screen:show', render);
   s.addEventListener('click', (e) => {
     if (e.target.closest('#m-in')) openAuth();
+    if (e.target.closest('#m-admin')) openAdminLogin(openAdmin);
     if (e.target.closest('#m-out')) confirmLogout();
     if (e.target.closest('#m-del')) confirmDelete();
     if (e.target.closest('#m-share')) share({ title: 'Xpressphone', text: 'מעבדת תיקונים, חנות ועוזר AI — Xpressphone INC', url: CONFIG.siteUrl });

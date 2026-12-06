@@ -1,12 +1,14 @@
-// ניהול (אדמין בלבד): מלאי חנות + פרסום לאתר, מתג AI, סטטיסטיקות שימוש
+// ניהול (אדמין בלבד): העלאת מכשיר יד 2 בלחיצה אחת, מלאי החנות, מתג AI, סטטיסטיקות שימוש.
+// המלאי חי בשרת האתר (www.expresphone.com/api/shop): כל שינוי מתפרסם מיד באתר ובאפליקציה — בלי טוקן GitHub ובלי שלב "פרסום".
 import { CONFIG } from './config.js';
-import { account, headers, checkStatus } from './api.js';
-import { DB } from './data.js';
-import { storage, haptic, saveFile } from './native.js';
+import { account, headers, checkStatus, login } from './api.js';
+import { refreshLive } from './data.js';
+import { haptic } from './native.js';
 import { el, esc, money, icon, toast, openSheet, push, $, $$ } from './ui.js';
 import { confirmSheet } from './ai.js';
 
 const nativeFetch = window.fetch.bind(window);
+const SHOP_API = CONFIG.shopApi || 'https://www.expresphone.com/api/shop';
 const TYPES = [
   ['used', '📱', 'יד 2 — מכשיר'], ['phone', '📱', 'טלפון יד 2'], ['tablet', '📟', 'טאבלט יד 2'],
   ['part', '🔧', 'חלק חילוף'], ['accessory', '🎧', 'אביזר'], ['service', '⚙️', 'שירות תיקון'],
@@ -15,81 +17,133 @@ const EMOJI = Object.fromEntries(TYPES.map(([k, e]) => [k, e]));
 const CONDITIONS = ['מעולה', 'טוב מאוד', 'טוב', 'חדש'];
 const STATUS = { available: ['זמין', 'ok'], reserved: ['שמור', 'warn'], sold: ['נמכר', 'bad'] };
 const LABOR = 289;
-const USED = (t) => t === 'used' || t === 'phone' || t === 'tablet';
 
-// ── הגדרות פרסום (GitHub) — נשמרות רק בטלפון של המנהל ──
-const pub = () => {
-  const p = storage.get('xp_admin_pub', { repo: CONFIG.siteRepo, branch: 'main', path: CONFIG.siteRepoPath, token: '' });
-  // המאגרים אוחדו: הגדרה ישנה (xpressphone-site / shop-data.json) מתעדכנת אוטומטית למאגר המאוחד
-  if (!p.repo || /\/xpressphone-site$/i.test(p.repo)) { p.repo = CONFIG.siteRepo; if (!p.path || p.path === 'shop-data.json') p.path = CONFIG.siteRepoPath; }
-  return p;
-};
-
-let inv = storage.get('xp_admin_inv', null); // עותק עבודה
-let dirty = storage.get('xp_admin_dirty', false);
-const saveLocal = () => { storage.set('xp_admin_inv', inv); storage.set('xp_admin_dirty', dirty); };
-
-const b64 = (str) => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
-const gh = (path, opts = {}) => {
-  const p = pub();
-  return nativeFetch(`https://api.github.com/repos/${p.repo}${path ? "/" + path : ""}`, {
-    ...opts, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${p.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
-  });
-};
-
-let loadedOk = !!inv; // האם המלאי נטען בהצלחה (בלי זה אסור לפרסם — כדי לא למחוק את המלאי באתר)
-async function loadInventory(force) {
-  if (inv && !force) return inv;
-  const p = pub();
-  let data = null;
+let inv = null;
+async function loadInventory() {
   try {
-    if (p.token) {
-      const r = await gh(`contents/${p.path}?ref=${encodeURIComponent(p.branch)}`, { headers: { Accept: 'application/vnd.github.raw+json' } });
-      if (r.ok) { const d = await r.json().catch(() => null); if (Array.isArray(d)) data = d; }
-    }
-    if (!data) {
-      const r = await nativeFetch(CONFIG.siteUrl + CONFIG.liveShopData + '?ts=' + Date.now(), { cache: 'no-store' });
-      if (r.ok) { const d = await r.json().catch(() => null); if (Array.isArray(d)) data = d; }
-    }
+    const r = await nativeFetch(`${SHOP_API}?ts=${Date.now()}`, { cache: 'no-store', credentials: 'omit' });
+    const d = await r.json();
+    if (Array.isArray(d)) inv = d;
   } catch (e) {}
-  if (data) { inv = data; loadedOk = true; dirty = false; saveLocal(); }
   return inv;
 }
-
-async function publish() {
-  const p = pub();
-  if (!p.token) { openPublishSettings(); toast('צריך להגדיר פעם אחת את החיבור לאתר'); return false; }
-  if (!loadedOk || !Array.isArray(inv)) throw new Error('המלאי מהאתר לא נטען — בדקו חיבור לאינטרנט ונסו שוב');
-  const json = JSON.stringify(inv, null, 2);
-  const meta = await gh(`contents/${p.path}?ref=${encodeURIComponent(p.branch)}`);
-  if (meta.status === 401 || meta.status === 403) throw new Error('הטוקן של GitHub לא תקין או בלי הרשאה');
-  const sha = meta.ok ? (await meta.json()).sha : undefined;
-  const r = await gh(`contents/${p.path}`, {
-    method: 'PUT', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: `עדכון מלאי מהאפליקציה (${new Date().toLocaleString('he-IL')})`, content: b64(json), sha, branch: p.branch }),
+// שולח שינוי לשרת — מתפרסם מיד
+async function shopPost(body) {
+  let r;
+  try { r = await nativeFetch(SHOP_API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', 'X-Site-Token': account.token || '' }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('אין חיבור לאינטרנט — נסו שוב'); }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 403) throw new Error('צריך להיות מחובר כמנהל — עוד ← כניסת מנהל');
+  if (!r.ok || !d.ok) throw new Error(d.error || 'הפרסום נכשל — נסו שוב');
+  if (Array.isArray(d.items)) inv = d.items;
+  refreshLive();
+  return d;
+}
+// בחירת / צילום תמונה, מוקטנת ל-1200px JPEG
+function pickPhoto(camera) {
+  return new Promise((resolve) => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none';
+    if (camera) i.setAttribute('capture', 'environment');
+    i.onchange = async () => {
+      const f = i.files[0]; i.remove(); if (!f) return resolve(null);
+      try {
+        const url = URL.createObjectURL(f);
+        const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+        URL.revokeObjectURL(url);
+        const sc = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+        const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL('image/jpeg', 0.82));
+      } catch (er) { toast('לא ניתן לקרוא את התמונה'); resolve(null); }
+    };
+    document.body.appendChild(i); i.click();
   });
-  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || 'הפרסום נכשל'); }
-  dirty = false; saveLocal();
-  // עדכון מיידי של החנות באפליקציה
-  DB.shop.used = inv.filter((it) => it && it.status !== 'sold' && it.name && Number(it.price) > 0).map((it) => ({
-    id: 'u' + it.id, name: String(it.name).trim(), price: Number(it.price), condition: it.condition || '', notes: it.notes || '',
-    status: it.status, image: it.image || null, added: it.added || '', emoji: it.emoji || '📱',
-  }));
-  storage.set('xp_live_used', DB.shop.used);
-  return true;
+}
+
+// ── כניסת מנהל בקוד (כמו באתר) ──
+export function openAdminLogin(then) {
+  const s = openSheet(`<header class="sheet-head"><h2>כניסת מנהל</h2><button class="icon-btn" data-close>${icon('x')}</button></header>
+    <p class="muted" style="font-size:14px;margin-bottom:12px">אותו קוד כמו בכניסה לניהול באתר.</p>
+    <input class="field" id="al-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="קוד מנהל" style="text-align:center;font-size:22px;letter-spacing:6px">
+    <div class="err" id="al-err"></div>
+    <div class="sheet-actions"><button class="btn primary big" id="al-go">כניסה</button></div>`);
+  const pin = $('#al-pin', s.el), err = $('#al-err', s.el), btn = $('#al-go', s.el);
+  setTimeout(() => pin.focus(), 300);
+  const go = async () => {
+    if (!pin.value.trim()) return;
+    btn.disabled = true; err.textContent = '';
+    try {
+      await login('leviydan', pin.value.trim());
+      if (!account.admin) throw new Error('החשבון הזה אינו מנהל');
+      haptic.success(); s.close(); toast('מחובר כמנהל 👑', 'ok'); then && then();
+    } catch (e) { err.textContent = e.message; haptic.warn(); }
+    btn.disabled = false;
+  };
+  btn.onclick = go;
+  pin.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+}
+const needAdmin = (fn) => { if (account.admin) return fn(); openAdminLogin(fn); };
+
+// ── העלאה מהירה: תמונה + שם + מחיר → פרסום ──
+export function openQuickAdd() {
+  if (!account.admin) return needAdmin(openQuickAdd);
+  const it = { image: '', condition: 'מעולה' };
+  const scr = el(`<section class="has-cta">
+    <header class="appbar"><div class="row"><button class="back-btn" data-back>${icon('back')} חזרה</button><div class="mini">מכשיר יד 2</div><span></span></div>
+      <h1 class="large-title">מכשיר יד 2 חדש</h1><p class="subtitle">תמונה, שם ומחיר — ולחיצה אחת</p></header>
+    <div class="scroll"><div class="section" style="margin-top:4px">
+      <button class="photo-pick" id="qa-photo"><span>${icon('plus')}<b>📸 צילום המכשיר</b></span></button>
+      <div class="chips" style="justify-content:center;margin-top:8px"><button class="chip" id="qa-gallery">🖼️ מהגלריה</button></div>
+      <div class="form-card" style="margin-top:12px">
+        <label class="lbl">שם המכשיר</label>
+        <input class="field" id="qa-name" placeholder="לדוגמה: iPhone 14 128GB" autocomplete="off">
+        <label class="lbl">מחיר (₪)</label>
+        <input class="field" id="qa-price" inputmode="decimal" placeholder="0">
+        <label class="lbl">מצב</label>
+        <div class="chips wrap" id="qa-cond">${CONDITIONS.map((c) => `<button class="chip ${c === it.condition ? 'on' : ''}" data-c="${c}">${c}</button>`).join('')}</div>
+        <label class="lbl" style="margin-top:6px">הערות (לא חובה)</label>
+        <textarea class="field" id="qa-notes" placeholder="לדוגמה: סוללה 90%, עם קופסה וכבל"></textarea>
+        <div class="err" id="qa-err"></div>
+      </div>
+    </div></div>
+    <div class="cta-bar"><button class="btn primary big" id="qa-go">${icon('globe')} פרסום בחנות</button></div>
+  </section>`);
+  push(scr);
+  const setPhoto = (img) => { if (!img) return; it.image = img; $('#qa-photo', scr).innerHTML = `<img src="${img}" alt="">`; haptic.success(); };
+  scr.addEventListener('click', async (e) => {
+    if (e.target.closest('#qa-photo')) return setPhoto(await pickPhoto(true));
+    if (e.target.closest('#qa-gallery')) return setPhoto(await pickPhoto(false));
+    const c = e.target.closest('[data-c]'); if (c) { it.condition = c.dataset.c; $$('#qa-cond .chip', scr).forEach((x) => x.classList.toggle('on', x === c)); haptic.select(); return; }
+    if (e.target.closest('#qa-go')) {
+      const err = $('#qa-err', scr), btn = $('#qa-go', scr);
+      const name = $('#qa-name', scr).value.trim(), price = parseFloat($('#qa-price', scr).value);
+      if (!name) { err.textContent = 'נא להזין שם מכשיר'; haptic.warn(); return; }
+      if (!(price > 0)) { err.textContent = 'נא להזין מחיר'; haptic.warn(); return; }
+      if (!it.image && !(await confirmSheet('לפרסם בלי תמונה?', 'מכשיר עם תמונה נמכר הרבה יותר מהר.', 'לפרסם בכל זאת'))) return;
+      err.textContent = ''; btn.disabled = true; btn.textContent = 'מפרסם…';
+      try {
+        await shopPost({ action: 'add', image: it.image, item: { type: 'used', name, price, cost: price, condition: it.condition, status: 'available', notes: $('#qa-notes', scr).value.trim() } });
+        haptic.success(); toast(`"${name}" פורסם בחנות ✓`, 'ok');
+        scr.querySelector('[data-back]').click();
+      } catch (er) { err.textContent = er.message; haptic.warn(); btn.disabled = false; btn.innerHTML = `${icon('globe')} פרסום בחנות`; }
+    }
+  });
 }
 
 // ── מסך ניהול ראשי ──
 export function openAdmin() {
-  if (!account.admin) { toast('הניהול זמין רק למנהל'); return; }
+  if (!account.admin) return needAdmin(openAdmin);
   const scr = el(`<section>
     <header class="appbar"><div class="row"><button class="back-btn" data-back>${icon('back')} חזרה</button><div class="mini">ניהול</div><span></span></div>
       <h1 class="large-title">ניהול</h1><p class="subtitle">שלום ${esc(account.user)} 👑</p></header>
     <div class="scroll"><div class="section" style="margin-top:4px">
-      <div class="group-title" style="margin-top:0">חנות</div>
+      <button class="card admin-card pressable" data-a="quick" style="margin-bottom:6px">
+        <span class="ri-ic bg-green" style="width:44px;height:44px;border-radius:12px">${icon('plus')}</span>
+        <div class="ri-main"><div class="ri-title" style="font-weight:700">📸 העלאת מכשיר יד 2</div><div class="ri-sub">תמונה, שם ומחיר — מתפרסם מיד</div></div>${icon('chev')}</button>
+      <div class="group-title">חנות</div>
       <div class="group">
         <button class="row-item with-ic" data-a="inv"><span class="ri-ic bg-ink">${icon('bag')}</span><div class="ri-main"><div class="ri-title">מלאי החנות</div><div class="ri-sub" id="ad-inv-sub">טוען…</div></div><span class="ri-end">${icon('chev')}</span></button>
-        <button class="row-item with-ic" data-a="new"><span class="ri-ic bg-green">${icon('plus')}</span><div class="ri-main"><div class="ri-title">הוספת פריט חדש</div><div class="ri-sub">צילום, מחיר, מצב — ופרסום לאתר</div></div><span class="ri-end">${icon('chev')}</span></button>
+        <button class="row-item with-ic" data-a="new"><span class="ri-ic bg-blue">${icon('list')}</span><div class="ri-main"><div class="ri-title">פריט אחר (חלק, אביזר, שירות)</div><div class="ri-sub">כל השדות</div></div><span class="ri-end">${icon('chev')}</span></button>
       </div>
       <div class="group-title">העוזר החכם באתר ובאפליקציה</div>
       <div class="group">
@@ -97,19 +151,11 @@ export function openAdmin() {
           <label class="switch-row" style="padding:0"><input type="checkbox" id="ad-ai" disabled><i class="switch"></i></label></div>
         <button class="row-item with-ic" data-a="stats"><span class="ri-ic bg-blue">${icon('list')}</span><div class="ri-main"><div class="ri-title">שימוש במודלים</div><div class="ri-sub">תשובות, נפילות וגיבוי</div></div><span class="ri-end">${icon('chev')}</span></button>
       </div>
-      <div class="group-title">הגדרות</div>
-      <div class="group">
-        <button class="row-item with-ic" data-a="pub"><span class="ri-ic bg-gray">${icon('globe')}</span><div class="ri-main"><div class="ri-title">חיבור לאתר (פרסום)</div><div class="ri-sub" id="ad-pub-sub"></div></div><span class="ri-end">${icon('chev')}</span></button>
-      </div>
     </div></div></section>`);
   push(scr);
-  const paint = () => {
-    $('#ad-inv-sub', scr).textContent = !inv && invTried ? 'לא נטען — בדקו חיבור' : inv ? `${inv.filter((i) => i.status !== 'sold').length} פעילים · ${inv.length} סה"כ${dirty ? ' · יש שינויים שלא פורסמו' : ''}` : 'טוען…';
-    const p = pub();
-    $('#ad-pub-sub', scr).textContent = p.token ? `מחובר · ${p.repo}` : 'לא מחובר — לחצו להגדרה';
-  };
-  let invTried = false;
-  loadInventory(!dirty).then(() => { invTried = true; paint(); }); paint();
+  const paint = () => { $('#ad-inv-sub', scr).textContent = inv ? `${inv.filter((i) => i.status !== 'sold').length} פעילים · ${inv.length} סה"כ` : 'טוען…'; };
+  loadInventory().then(paint); paint();
+  scr.addEventListener('screen:show', () => loadInventory().then(paint));
   // מתג AI
   const sw = $('#ad-ai', scr), sub = $('#ad-ai-sub', scr);
   const loadAi = async () => {
@@ -134,10 +180,10 @@ export function openAdmin() {
   });
   scr.addEventListener('click', (e) => {
     const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'quick') openQuickAdd();
     if (a.dataset.a === 'inv') openInventory(paint);
-    if (a.dataset.a === 'new') { if (!inv) { toast('המלאי עוד נטען…'); loadInventory().then(paint); return; } openEditor(null, paint); }
+    if (a.dataset.a === 'new') openEditor(null, paint);
     if (a.dataset.a === 'stats') openStats();
-    if (a.dataset.a === 'pub') openPublishSettings(paint);
   });
 }
 
@@ -151,46 +197,48 @@ function openInventory(onChange) {
     <div class="search-wrap" style="padding-bottom:6px"><div class="segmented" id="iv-seg"><span class="thumb"></span>
       <button data-f="active" class="on">פעילים</button><button data-f="sold">נמכרו</button><button data-f="all">הכל</button></div></div>
     <div class="scroll"><div class="section" style="margin-top:10px" id="iv-list"></div></div>
-    <div class="cta-bar"><button class="btn primary big" id="iv-pub">${icon('globe')} פרסום לאתר ולאפליקציה</button></div>
+    <div class="cta-bar"><button class="btn primary big" id="iv-quick">${icon('plus')} מכשיר יד 2 חדש</button></div>
   </section>`);
   push(scr);
   const moveThumb = () => { const b = $(`#iv-seg [data-f="${filter}"]`, scr), t = $('#iv-seg .thumb', scr); if (!b.offsetWidth) return requestAnimationFrame(moveThumb); t.style.width = b.offsetWidth + 'px'; t.style.insetInlineStart = (b.parentNode.offsetWidth - b.offsetLeft - b.offsetWidth) + 'px'; };
+  let loadTried = false;
   const render = () => {
     const list = (inv || []).filter((i) => filter === 'all' || (filter === 'sold' ? i.status === 'sold' : i.status !== 'sold'));
-    $('#iv-pub', scr).classList.toggle('pulse', dirty);
-    $('#iv-pub', scr).innerHTML = `${icon('globe')} ${dirty ? 'פרסום השינויים לאתר' : 'הכל מפורסם ✓'}`;
-    $('#iv-list', scr).innerHTML = !inv ? (loadTried ? `<div class="empty"><div class="empty-ic">${icon('info')}</div><b>לא הצלחתי לטעון את המלאי מהאתר</b><span>בדקו חיבור לאינטרנט ונסו שוב</span><button class="btn soft" style="margin-top:12px" id="iv-retry">נסו שוב</button></div>` : '<div class="skeleton"></div><div class="skeleton"></div>') : list.length ? `<div class="group">${list.map((i) => `
+    $('#iv-list', scr).innerHTML = !inv ? (loadTried ? `<div class="empty"><div class="empty-ic">${icon('info')}</div><b>לא הצלחתי לטעון את המלאי</b><span>בדקו חיבור לאינטרנט ונסו שוב</span><button class="btn soft" style="margin-top:12px" id="iv-retry">נסו שוב</button></div>` : '<div class="skeleton"></div><div class="skeleton"></div>') : list.length ? `<div class="group">${list.map((i) => `
       <div class="row-item inv-row" data-id="${esc(i.id)}">
-        <div class="inv-thumb">${i.image ? `<img src="${esc(i.image)}" alt="">` : esc(i.emoji || EMOJI[i.type] || '📦')}</div>
+        <div class="inv-thumb">${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy">` : esc(i.emoji || EMOJI[i.type] || '📦')}</div>
         <div class="ri-main"><div class="ri-title ellip">${esc(i.name)}</div><div class="ri-sub">${money(i.price)}${i.condition ? ' · ' + esc(i.condition) : ''}${i.added ? ' · ' + esc(i.added) : ''}</div></div>
-        <button class="st-chip ${STATUS[i.status]?.[1] || ''}" data-st="${esc(i.id)}">${STATUS[i.status]?.[0] || i.status}</button>
-      </div>`).join('')}</div><p class="fine">לחיצה על הסטטוס: זמין ← שמור ← נמכר · לחיצה על פריט לעריכה</p>`
-      : `<div class="empty"><div class="empty-ic">${icon('bag')}</div><b>אין פריטים כאן</b><span>הוסיפו פריט חדש בכפתור +</span></div>`;
+        <button class="st-chip ${STATUS[i.status]?.[1] || ''}" data-st="${esc(i.id)}">${STATUS[i.status]?.[0] || esc(i.status)}</button>
+      </div>`).join('')}</div><p class="fine">לחיצה על הסטטוס: זמין ← שמור ← נמכר (מתעדכן מיד) · לחיצה על פריט לעריכה</p>`
+      : `<div class="empty"><div class="empty-ic">${icon('bag')}</div><b>אין פריטים כאן</b><span>הוסיפו מכשיר בכפתור למטה</span></div>`;
     onChange && onChange();
   };
-  let loadTried = false;
-  loadInventory().then(() => { loadTried = true; render(); }); render(); requestAnimationFrame(moveThumb);
+  const reload = () => loadInventory().then(() => { loadTried = true; render(); });
+  reload(); render(); requestAnimationFrame(moveThumb);
+  scr.addEventListener('screen:show', reload);
   scr.addEventListener('click', async (e) => {
     const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; $$('#iv-seg button', scr).forEach((b) => b.classList.toggle('on', b === f)); moveThumb(); render(); haptic.select(); return; }
     const st = e.target.closest('[data-st]');
-    if (st) { e.stopPropagation(); const it = inv.find((i) => String(i.id) === st.dataset.st); it.status = { available: 'reserved', reserved: 'sold', sold: 'available' }[it.status] || 'available'; dirty = true; saveLocal(); haptic.select(); render(); return; }
-    const row = e.target.closest('[data-id]'); if (row) { openEditor(inv.find((i) => String(i.id) === row.dataset.id), render); return; }
-    if (e.target.closest('#iv-retry')) { loadTried = false; render(); loadInventory(true).then(() => { loadTried = true; render(); }); return; }
-    if (e.target.closest('#iv-new')) { if (!inv) { toast('קודם צריך לטעון את המלאי מהאתר'); return; } openEditor(null, render); return; }
-    if (e.target.closest('#iv-pub')) {
-      if (!dirty) { toast('אין שינויים לפרסם'); return; }
-      const btn = $('#iv-pub', scr); btn.disabled = true; btn.textContent = 'מפרסם…';
-      try { if (await publish()) { haptic.success(); toast('פורסם! יופיע באתר תוך דקה-שתיים', 'ok'); } }
-      catch (err) { haptic.warn(); toast(err.message); }
-      btn.disabled = false; render();
+    if (st) {
+      e.stopPropagation();
+      const it = inv.find((i) => String(i.id) === st.dataset.st); if (!it) return;
+      const next = { available: 'reserved', reserved: 'sold', sold: 'available' }[it.status] || 'available';
+      st.disabled = true; haptic.select();
+      try { await shopPost({ action: 'status', id: it.id, status: next }); } catch (er) { toast(er.message); }
+      render(); return;
     }
+    const row = e.target.closest('[data-id]'); if (row) { openEditor(inv.find((i) => String(i.id) === row.dataset.id), render); return; }
+    if (e.target.closest('#iv-retry')) { loadTried = false; render(); reload(); return; }
+    if (e.target.closest('#iv-new')) { openEditor(null, render); return; }
+    if (e.target.closest('#iv-quick')) { openQuickAdd(); return; }
   });
 }
 
-// ── עריכת / הוספת פריט ──
+// ── עריכת / הוספת פריט (כל השדות) — נשמר ומתפרסם מיד ──
 function openEditor(item, onSave) {
   const isNew = !item;
   const it = item ? { ...item } : { type: 'used', condition: 'מעולה', status: 'available', name: '', cost: '', price: '', notes: '', image: '' };
+  let newImage = '';
   const scr = el(`<section class="has-cta">
     <header class="appbar"><div class="row"><button class="back-btn" data-back>${icon('back')} חזרה</button><div class="mini">${isNew ? 'פריט חדש' : 'עריכת פריט'}</div>
       <div class="actions">${isNew ? '' : `<button class="icon-btn" id="ed-del" aria-label="מחק" style="color:var(--bad)">${icon('trash')}</button>`}</div></div>
@@ -216,7 +264,7 @@ function openEditor(item, onSave) {
         <div class="err" id="ed-err"></div>
       </div>
     </div></div>
-    <div class="cta-bar"><button class="btn primary big" id="ed-save">${isNew ? 'הוספה לחנות' : 'שמירת שינויים'}</button></div>
+    <div class="cta-bar"><button class="btn primary big" id="ed-save">${isNew ? 'פרסום בחנות' : 'שמירה ופרסום'}</button></div>
   </section>`);
   push(scr);
   const calc = () => {
@@ -226,51 +274,37 @@ function openEditor(item, onSave) {
     $('#ed-price', scr).value = price;
     $('#ed-calc', scr).textContent = (it.type === 'service' || it.type === 'part') ? `עלות ₪${cost} + עבודה ₪${LABOR} = ₪${price}` : `מחיר מכירה: ₪${price}`;
   };
-  calc();
+  if (isNew) calc();
   $('#ed-cost', scr).addEventListener('input', calc);
   scr.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-t]'); if (t) { it.type = t.dataset.t; $$('#ed-type .chip', scr).forEach((x) => x.classList.toggle('on', x === t)); haptic.select(); calc(); return; }
     const c = e.target.closest('[data-c]'); if (c) { it.condition = c.dataset.c; $$('#ed-cond .chip', scr).forEach((x) => x.classList.toggle('on', x === c)); haptic.select(); return; }
     const s = e.target.closest('[data-s]'); if (s) { it.status = s.dataset.s; $$('#ed-st .chip', scr).forEach((x) => x.classList.toggle('on', x === s)); haptic.select(); return; }
     if (e.target.closest('#ed-photo')) {
-      const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none';
-      i.onchange = async () => {
-        const f = i.files[0]; i.remove(); if (!f) return;
-        try {
-          const url = URL.createObjectURL(f);
-          const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
-          URL.revokeObjectURL(url);
-          const sc = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
-          const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
-          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          it.image = cv.toDataURL('image/jpeg', 0.8);
-          $('#ed-photo', scr).innerHTML = `<img src="${it.image}" alt="">`;
-          haptic.success();
-        } catch (er) { toast('לא ניתן לקרוא את התמונה'); }
-      };
-      document.body.appendChild(i); i.click();
+      const img = await pickPhoto(false);
+      if (img) { newImage = img; $('#ed-photo', scr).innerHTML = `<img src="${img}" alt="">`; haptic.success(); }
       return;
     }
     if (e.target.closest('#ed-del')) {
       if (!(await confirmSheet('למחוק את הפריט?', it.name, 'מחיקה', true))) return;
-      inv = inv.filter((x) => String(x.id) !== String(it.id)); dirty = true; saveLocal();
-      haptic.medium(); onSave && onSave(); scr.querySelector('[data-back]').click(); toast('נמחק · לא לשכוח לפרסם'); return;
+      try { await shopPost({ action: 'delete', id: it.id }); } catch (er) { toast(er.message); return; }
+      haptic.medium(); onSave && onSave(); scr.querySelector('[data-back]').click(); toast('נמחק מהחנות'); return;
     }
     if (e.target.closest('#ed-save')) {
+      const err = $('#ed-err', scr), btn = $('#ed-save', scr);
       it.name = $('#ed-name', scr).value.trim();
       it.cost = parseFloat($('#ed-cost', scr).value) || 0;
       it.price = parseFloat($('#ed-price', scr).value) || 0;
       it.notes = $('#ed-notes', scr).value.trim();
-      if (!it.name) { $('#ed-err', scr).textContent = 'נא להזין שם מוצר'; haptic.warn(); return; }
-      if (!(it.price > 0)) { $('#ed-err', scr).textContent = 'נא להזין מחיר תקין'; haptic.warn(); return; }
-      it.emoji = EMOJI[it.type] || '📦';
-      it.category = USED(it.type) ? 'used' : 'shop';
-      if (isNew) { it.id = Date.now(); it.added = new Date().toLocaleDateString('he-IL'); inv = [it, ...(inv || [])]; }
-      else inv = inv.map((x) => (String(x.id) === String(it.id) ? it : x));
-      dirty = true; saveLocal(); haptic.success();
-      onSave && onSave();
+      if (!it.name) { err.textContent = 'נא להזין שם מוצר'; haptic.warn(); return; }
+      if (!(it.price > 0)) { err.textContent = 'נא להזין מחיר תקין'; haptic.warn(); return; }
+      const item = { id: it.id, type: it.type, name: it.name, price: it.price, cost: it.cost, condition: it.condition, status: it.status, notes: it.notes };
+      err.textContent = ''; btn.disabled = true; btn.textContent = 'מפרסם…';
+      try { await shopPost({ action: isNew ? 'add' : 'update', item, image: newImage || undefined }); }
+      catch (er) { err.textContent = er.message; haptic.warn(); btn.disabled = false; btn.textContent = isNew ? 'פרסום בחנות' : 'שמירה ופרסום'; return; }
+      haptic.success(); onSave && onSave();
       scr.querySelector('[data-back]').click();
-      toast(isNew ? 'נוסף · לחצו "פרסום" כדי שיופיע לכולם' : 'נשמר · לא לשכוח לפרסם', 'ok');
+      toast(isNew ? 'פורסם בחנות ✓' : 'נשמר ופורסם ✓', 'ok');
     }
   });
 }
@@ -317,47 +351,5 @@ function openStats() {
   scr.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; range = b.dataset.r; $$('#stt-seg button', scr).forEach((x) => x.classList.toggle('on', x === b)); moveThumb(); render(); haptic.select(); });
 }
 
-// ── הגדרת חיבור לאתר (GitHub) ──
-function openPublishSettings(onChange) {
-  const p = pub();
-  const s = openSheet(`<header class="sheet-head"><h2>חיבור לאתר</h2><button class="icon-btn" data-close>${icon('x')}</button></header>
-    <p class="muted" style="font-size:14px;margin-bottom:12px">האפליקציה מעדכנת את קובץ המלאי (<b dir="ltr">shop-data.json</b>) ישירות במאגר האתר ב-GitHub, ו-Netlify מעלה את האתר לבד. מגדירים פעם אחת — הטוקן נשמר רק בטלפון הזה.</p>
-    <div class="form-card" style="box-shadow:none;background:var(--surface2)">
-      <label class="lbl">מאגר האתר ב-GitHub</label>
-      <input class="field" id="ps-repo" dir="ltr" value="${esc(p.repo)}" placeholder="itzhadan/xpressphone-unified" style="background:var(--surface)">
-      <div class="two-col">
-        <div><label class="lbl">ענף</label><input class="field" id="ps-branch" dir="ltr" value="${esc(p.branch)}" style="background:var(--surface)"></div>
-        <div><label class="lbl">קובץ</label><input class="field" id="ps-path" dir="ltr" value="${esc(p.path)}" style="background:var(--surface)"></div>
-      </div>
-      <label class="lbl">GitHub Token</label>
-      <input class="field" id="ps-token" dir="ltr" type="password" value="${esc(p.token)}" placeholder="github_pat_…" autocomplete="off" style="background:var(--surface)">
-      <p class="fine" style="justify-content:flex-start;text-align:start;display:block">יוצרים ב-github.com ← Settings ← Developer settings ← Fine-grained tokens. בוחרים רק את מאגר האתר, והרשאה <b>Contents: Read and write</b>.</p>
-      <div class="err" id="ps-err"></div>
-    </div>
-    <div class="sheet-actions two"><button class="btn soft" id="ps-export">${icon('download')} ייצוא קובץ</button><button class="btn primary" id="ps-save">שמירה ובדיקה</button></div>`, { cls: 'tall' });
-  $('#ps-save', s.el).onclick = async () => {
-    const clean = (v) => v.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
-    const np = { repo: clean($('#ps-repo', s.el).value), branch: $('#ps-branch', s.el).value.trim() || 'main', path: clean($('#ps-path', s.el).value) || CONFIG.siteRepoPath, token: $('#ps-token', s.el).value.replace(/\s+/g, '') };
-    // המאגרים אוחדו — תיקון אוטומטי של שם המאגר והנתיב הישנים
-    if (!np.repo || /\/xpressphone-site$/i.test(np.repo)) np.repo = CONFIG.siteRepo;
-    if (np.repo === CONFIG.siteRepo && np.path === 'shop-data.json') np.path = CONFIG.siteRepoPath;
-    $('#ps-repo', s.el).value = np.repo; $('#ps-path', s.el).value = np.path;
-    storage.set('xp_admin_pub', np);
-    const err = $('#ps-err', s.el); err.textContent = 'בודק…'; err.style.color = 'var(--muted)';
-    try {
-      if (!np.token) throw new Error('חסר טוקן — הדביקו את הטוקן מ-GitHub');
-      const rr = await gh('');
-      if (rr.status === 401) throw new Error('הטוקן לא תקין (אולי הועתק חלקית או פג תוקפו) — צרו טוקן חדש');
-      if (rr.status === 404 || rr.status === 403) throw new Error(`הטוקן לא רואה את המאגר ${np.repo} — ביצירת הטוקן בחרו ב-Repository access את xpressphone-unified`);
-      if (!rr.ok) throw new Error('שגיאה בחיבור ל-GitHub (' + rr.status + ')');
-      const r = await gh(`contents/${np.path}?ref=${encodeURIComponent(np.branch)}`);
-      if (r.status === 404) throw new Error(`המאגר תקין, אבל הקובץ ${np.path} לא נמצא בענף ${np.branch}`);
-      if (r.status === 403) throw new Error('לטוקן אין הרשאת Contents — בחרו Contents: Read and write');
-      if (!r.ok) throw new Error('הטוקן לא תקין או בלי הרשאה למאגר (' + r.status + ')');
-      haptic.success(); toast('מחובר לאתר ✓', 'ok'); s.close(); onChange && onChange();
-    } catch (e) { err.style.color = 'var(--bad)'; err.textContent = e.message; haptic.warn(); }
-  };
-  $('#ps-export', s.el).onclick = () => saveFile(new Blob([JSON.stringify(inv || [], null, 2)], { type: 'application/json' }), 'shop-data.json', 'קובץ מלאי');
-}
 
 export async function refreshAdminFlag() { await checkStatus(); return account.admin; }

@@ -20,6 +20,7 @@ export const CONFIG = {
   // האתר החי — ממנו האפליקציה מושכת עדכוני מלאי יד 2 בכל פתיחה
   siteUrl: 'https://expresphone.com',
   liveShopData: '/shop-data.json',
+  shopApi: 'https://www.expresphone.com/api/shop', // מלאי חי (Netlify function) — העלאה מהאפליקציה ומהאתר
   privacyUrl: 'https://expresphone.com/privacy.html',
   // מאגר האתר ב-GitHub (לפרסום מלאי מהאפליקציה — מסך ניהול)
   siteRepo: 'itzhadan/xpressphone-unified',

@@ -1,2 +1,5 @@
 [build]
   publish = "website"
+
+[functions]
+  node_bundler = "esbuild"

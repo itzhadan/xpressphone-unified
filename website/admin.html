@@ -78,6 +78,8 @@
     .s-reserved{background:rgba(250,204,21,.1);color:var(--yellow);border:1px solid rgba(250,204,21,.2)}
 
     .export-btn{margin-top:16px;padding:11px 20px;border-radius:10px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;transition:background .2s}
+    .pub-msg{display:none;padding:12px 14px;border-radius:12px;font-weight:700;font-size:14px;margin-bottom:14px}.pub-msg.ok{display:block;background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.3)}.pub-msg.err{display:block;background:rgba(255,107,107,.12);color:#ff6b6b;border:1px solid rgba(255,107,107,.3)}
+    .add-btn:disabled{opacity:.6;cursor:wait;transform:none}
     .export-btn:hover{background:rgba(0,212,255,.15)}
     .about-manager{background:var(--surface);border:1px solid rgba(167,139,250,.3);border-radius:20px;padding:28px;margin-top:28px}
     .about-manager h2{font-size:17px;font-weight:800;margin-bottom:8px}
@@ -182,45 +184,11 @@
     <a href="shop.html" target="_blank">← צפה בחנות</a>
   </div>
 
-  <!-- AI SWITCH (expresphone.com AI only — not related to Cozy) -->
-  <div class="ai-card">
-    <div class="ai-head">
-      <h2>🤖 עוזר AI באתר</h2>
-      <span class="ai-state" id="ai-state">בודק...</span>
-    </div>
-    <div class="ai-login" id="ai-login">
-      <input id="ai-user" value="leviydan" autocomplete="username" placeholder="שם משתמש">
-      <input id="ai-pass" type="password" autocomplete="current-password" placeholder="סיסמת AI">
-      <button type="button" onclick="aiLogin(document.getElementById('ai-user').value, document.getElementById('ai-pass').value)">כניסה</button>
-    </div>
-    <button class="ai-toggle" id="ai-toggle" onclick="aiToggle()" style="display:none"></button>
-    <div class="ai-note">כשסגור — אין AI באתר לאף אחד, חוץ ממך (leviydan) שתמיד פתוח לך. המתג הזה נפרד מכוזי.</div>
-    <div class="ai-msg" id="ai-msg"></div>
-  </div>
-
-  <!-- AI USAGE STATS (from the AI server on the Linux PC) -->
-  <div class="st-card">
-    <div class="ai-head">
-      <h2>📊 שימוש במודלים</h2>
-      <span class="ai-note" id="st-updated" style="margin:0"></span>
-    </div>
-    <div class="st-tabs">
-      <button class="st-tab on" data-range="today" onclick="statsRange(this)">היום</button>
-      <button class="st-tab" data-range="week" onclick="statsRange(this)">7 ימים</button>
-      <button class="st-tab" data-range="month" onclick="statsRange(this)">החודש</button>
-    </div>
-    <div id="st-table"><div class="st-empty">טוען...</div></div>
-    <div class="st-errors" id="st-errors"></div>
-    <div class="st-links">
-      <a href="https://ollama.com/settings" target="_blank" rel="noopener">☁️ מכסת Ollama (כמה % ניצלתי)</a>
-      <button type="button" onclick="statsLoad()">🔄 רענן</button>
-    </div>
-    <div class="ai-note">ספירה בלבד — השאלות והתשובות עצמן לא נשמרות. "גיבוי" = מודל 1 נפל ומודל 2 ענה במקומו.</div>
-  </div>
-
   <!-- ADD FORM -->
   <div class="add-form">
-    <h2>➕ הוסף פריט חדש</h2>
+    <h2>➕ מכשיר חדש לחנות</h2>
+    <p class="manager-note" style="margin:-10px 0 16px">צילום, שם ומחיר — ולחיצה אחת. הפריט מופיע מיד באתר ובאפליקציה.</p>
+    <div class="pub-msg" id="pub-msg"></div>
 
     <div class="form-row">
       <div class="field">
@@ -292,7 +260,7 @@
       </div>
     </div>
 
-    <button class="add-btn" onclick="addItem()">✅ הוסף לחנות עכשיו</button>
+    <button class="add-btn" id="add-btn" onclick="addItem()">✅ פרסום בחנות עכשיו</button>
   </div>
 
   <!-- INVENTORY LIST -->
@@ -301,9 +269,45 @@
       📦 מלאי קיים
       <span class="inv-count" id="inv-count">0 פריטים</span>
     </h2>
-    <div id="inv-list"><div class="inv-empty">עדיין אין פריטים — הוסף את הראשון למעלה 👆</div></div>
-    <button class="export-btn" onclick="exportToShop()">🔄 עדכן תצוגה במכשיר הזה</button>
-    <button class="export-btn" onclick="downloadShopData()">⬇️ הורד קובץ לחנות Netlify</button>
+    <div id="inv-list"><div class="inv-empty">טוען…</div></div>
+    <button class="export-btn" onclick="loadItems()">🔄 רענן</button>
+    <button class="export-btn" onclick="downloadShopData()">⬇️ גיבוי (קובץ)</button>
+  </div>
+
+  <!-- AI SWITCH (expresphone.com AI only — not related to Cozy) -->
+  <div class="ai-card">
+    <div class="ai-head">
+      <h2>🤖 עוזר AI באתר</h2>
+      <span class="ai-state" id="ai-state">בודק...</span>
+    </div>
+    <div class="ai-login" id="ai-login">
+      <input id="ai-user" value="leviydan" autocomplete="username" placeholder="שם משתמש">
+      <input id="ai-pass" type="password" autocomplete="current-password" placeholder="סיסמת AI">
+      <button type="button" onclick="aiLogin(document.getElementById('ai-user').value, document.getElementById('ai-pass').value)">כניסה</button>
+    </div>
+    <button class="ai-toggle" id="ai-toggle" onclick="aiToggle()" style="display:none"></button>
+    <div class="ai-note">כשסגור — אין AI באתר לאף אחד, חוץ ממך (leviydan) שתמיד פתוח לך. המתג הזה נפרד מכוזי.</div>
+    <div class="ai-msg" id="ai-msg"></div>
+  </div>
+
+  <!-- AI USAGE STATS (from the AI server on the Linux PC) -->
+  <div class="st-card">
+    <div class="ai-head">
+      <h2>📊 שימוש במודלים</h2>
+      <span class="ai-note" id="st-updated" style="margin:0"></span>
+    </div>
+    <div class="st-tabs">
+      <button class="st-tab on" data-range="today" onclick="statsRange(this)">היום</button>
+      <button class="st-tab" data-range="week" onclick="statsRange(this)">7 ימים</button>
+      <button class="st-tab" data-range="month" onclick="statsRange(this)">החודש</button>
+    </div>
+    <div id="st-table"><div class="st-empty">טוען...</div></div>
+    <div class="st-errors" id="st-errors"></div>
+    <div class="st-links">
+      <a href="https://ollama.com/settings" target="_blank" rel="noopener">☁️ מכסת Ollama (כמה % ניצלתי)</a>
+      <button type="button" onclick="statsLoad()">🔄 רענן</button>
+    </div>
+    <div class="ai-note">ספירה בלבד — השאלות והתשובות עצמן לא נשמרות. "גיבוי" = מודל 1 נפל ומודל 2 ענה במקומו.</div>
   </div>
 
   <div class="about-manager">
@@ -360,47 +364,51 @@ const PIN = "8899"; // שנה את זה לקוד שלך!
 const EMOJI = {used:'📱', phone:'📱', tablet:'📟', part:'🔧', accessory:'🎧', service:'⚙️'};
 const LABOR = 289;
 
-let items = JSON.parse(localStorage.getItem('xp_inventory') || '[]');
+let items = [];
 let aboutImages = JSON.parse(localStorage.getItem('xp_about_images') || '[]');
 
 let pinEntry = '';
 let selectedImage = '';
 let selectedAboutImage = '';
 
-function normalizeShopItems(value) {
-  return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : [];
+// ===== המלאי חי בשרת האתר (/api/shop) — כל שינוי מתפרסם מיד לכולם =====
+const SHOP_API = '/api/shop';
+function pubMsg(text, type) {
+  const el = document.getElementById('pub-msg');
+  el.textContent = text || ''; el.className = 'pub-msg' + (text ? ' ' + type : '');
 }
-
-function shopItemKey(item) {
-  return String(item.id || `${item.name || ''}-${item.price || ''}-${item.added || ''}`);
-}
-
-function mergeShopItems(localItems, publishedItems) {
-  const merged = new Map();
-  normalizeShopItems(publishedItems).forEach(item => merged.set(shopItemKey(item), item));
-  normalizeShopItems(localItems).forEach(item => merged.set(shopItemKey(item), item));
-  return Array.from(merged.values()).sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
-}
-
-async function loadPublishedShopData() {
+async function loadItems() {
   try {
-    const response = await fetch('/shop-data.json?admin_merge=' + Date.now(), {cache: 'no-store'});
-    if (!response.ok) return [];
-    return normalizeShopItems(await response.json());
-  } catch (err) {
-    return [];
-  }
+    const r = await fetch(SHOP_API + '?ts=' + Date.now(), {cache: 'no-store'});
+    const d = await r.json();
+    if (Array.isArray(d)) items = d;
+  } catch (e) { pubMsg('אין חיבור לאתר — נסה לרענן', 'err'); }
+  renderList();
 }
-
-async function syncPublishedShopData() {
-  const publishedItems = await loadPublishedShopData();
-  if (!publishedItems.length) return;
-  const before = items.length;
-  items = mergeShopItems(items, publishedItems);
-  if (items.length !== before) {
-    save();
-    renderList();
-  }
+async function shopPost(body) {
+  if (!aiToken) await aiLoad();
+  const r = await fetch(SHOP_API, {method: 'POST', credentials: 'omit', headers: aiHeaders(true), body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 403) throw new Error('צריך להתחבר: הזן את סיסמת המנהל בכרטיס "עוזר AI באתר" למטה ונסה שוב');
+  if (!r.ok || !d.ok) throw new Error(d.error || 'הפרסום נכשל — נסה שוב');
+  if (Array.isArray(d.items)) { items = d.items; renderList(); }
+  return d;
+}
+// מקטין תמונה מהמצלמה (אייפון: 4000px, כמה MB) ל-1200px JPEG
+function shrinkImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const sc = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      resolve(cv.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('לא ניתן לקרוא את התמונה')); };
+    img.src = url;
+  });
 }
 
 function addDigit(d) {
@@ -430,7 +438,7 @@ function doLogin() {
     document.getElementById('app').style.display = 'block';
     renderList();
     renderAboutList();
-    syncPublishedShopData();
+    loadItems();
     aiStart(pinEntry);
     statsLoad();
     if (!window._statsTimer) window._statsTimer = setInterval(() => { if (!document.hidden) statsLoad(); }, 60000);
@@ -443,19 +451,13 @@ function doLogin() {
 
 function updateEmoji() { calcPrice(); }
 
-function handleImage(event) {
+async function handleImage(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
-  if (!file.type.startsWith('image/')) {
-    alert('נא לבחור קובץ תמונה');
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = function() {
-    selectedImage = reader.result;
+  try {
+    selectedImage = await shrinkImage(file);
     document.getElementById('image-preview').innerHTML = `<img src="${selectedImage}" alt="תצוגה מקדימה">`;
-  };
-  reader.readAsDataURL(file);
+  } catch (e) { alert(e.message); }
 }
 
 function calcPrice() {
@@ -480,54 +482,39 @@ function manualPrice() {
   document.getElementById('price-preview').innerHTML = `מחיר ידני: <strong>₪${document.getElementById('f-price').value}</strong>`;
 }
 
-function addItem() {
+async function addItem() {
   const name  = document.getElementById('f-name').value.trim();
   const price = parseFloat(document.getElementById('f-price').value);
   const type  = document.getElementById('f-type').value;
-  if (!name) { alert('נא להזין שם מוצר'); return; }
-  if (!price || price <= 0) { alert('נא להזין מחיר תקין'); return; }
-
-  const item = {
-    id: Date.now(),
-    type,
-    category: type === 'used' || type === 'phone' || type === 'tablet' ? 'used' : 'shop',
-    emoji: EMOJI[type],
-    name,
-    image: selectedImage,
-    cost: parseFloat(document.getElementById('f-cost').value) || 0,
-    price,
-    condition: document.getElementById('f-condition').value,
-    status: document.getElementById('f-status').value,
-    notes: document.getElementById('f-notes').value.trim(),
-    added: new Date().toLocaleDateString('he-IL')
-  };
-
-  items.unshift(item);
-  save();
-  renderList();
-  clearForm();
-  alert(`✅ "${name}" נוסף לחנות!`);
+  pubMsg('');
+  if (!name) { pubMsg('נא להזין שם מוצר', 'err'); document.getElementById('f-name').focus(); return; }
+  if (!price || price <= 0) { pubMsg('נא להזין מחיר', 'err'); document.getElementById('f-price').focus(); return; }
+  const btn = document.getElementById('add-btn');
+  btn.disabled = true; btn.textContent = '⏳ מפרסם…';
+  try {
+    await shopPost({action: 'add', image: selectedImage || '', item: {
+      type, name, price,
+      cost: parseFloat(document.getElementById('f-cost').value) || 0,
+      condition: document.getElementById('f-condition').value,
+      status: document.getElementById('f-status').value,
+      notes: document.getElementById('f-notes').value.trim(),
+    }});
+    clearForm();
+    pubMsg(`✅ "${name}" פורסם בחנות — כבר מופיע באתר ובאפליקציה`, 'ok');
+  } catch (e) { pubMsg('⚠️ ' + e.message, 'err'); }
+  btn.disabled = false; btn.textContent = '✅ פרסום בחנות עכשיו';
 }
 
-function deleteItem(id) {
-  if (!confirm('למחוק פריט זה?')) return;
-  items = items.filter(i => i.id !== id);
-  save();
-  renderList();
+async function deleteItem(id) {
+  if (!confirm('למחוק פריט זה מהחנות?')) return;
+  try { await shopPost({action: 'delete', id}); pubMsg('🗑️ נמחק מהחנות', 'ok'); } catch (e) { pubMsg('⚠️ ' + e.message, 'err'); }
 }
 
-function toggleStatus(id) {
-  const item = items.find(i => i.id === id);
+async function toggleStatus(id) {
+  const item = items.find(i => String(i.id) === String(id));
   if (!item) return;
   const cycle = {available:'reserved', reserved:'sold', sold:'available'};
-  item.status = cycle[item.status];
-  save();
-  renderList();
-}
-
-function save() {
-  localStorage.setItem('xp_inventory', JSON.stringify(items));
-  localStorage.setItem('xp_shop_data', JSON.stringify(items));
+  try { await shopPost({action: 'status', id, status: cycle[item.status] || 'available'}); } catch (e) { pubMsg('⚠️ ' + e.message, 'err'); }
 }
 
 function clearForm() {
@@ -554,35 +541,21 @@ function renderList() {
       <div class="inv-info">
         <strong>${i.name}</strong>
         <span>${i.condition} · נוסף: ${i.added}${i.notes ? ' · ' + i.notes : ''}</span>
-        <span class="inv-status ${STATUS_CLASS[i.status]}" onclick="toggleStatus(${i.id})" style="cursor:pointer" title="לחץ לשינוי סטטוס">
+        <span class="inv-status ${STATUS_CLASS[i.status]}" onclick="toggleStatus('${i.id}')" style="cursor:pointer" title="לחץ לשינוי סטטוס">
           ${STATUS_LABEL[i.status]}
         </span>
       </div>
       <div class="inv-price">₪${i.price}</div>
-      <button class="inv-delete" onclick="deleteItem(${i.id})">🗑️ מחק</button>
+      <button class="inv-delete" onclick="deleteItem('${i.id}')">🗑️ מחק</button>
     </div>
   `).join('');
 }
 
-function exportToShop() {
-  save();
-  alert('✅ התצוגה במכשיר הזה עודכנה. כדי לפרסם ב-Netlify לכולם, הורד shop-data.json והעלה אותו לאתר.');
-}
-
-async function downloadShopData() {
-  const publishedItems = await loadPublishedShopData();
-  items = mergeShopItems(items, publishedItems);
-  save();
-  renderList();
-  const data = JSON.stringify(items, null, 2);
-  const blob = new Blob([data], {type: 'application/json;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'shop-data.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+function downloadShopData() {
+  const blob = new Blob([JSON.stringify(items, null, 2)], {type: 'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'shop-data.json';
+  document.body.appendChild(a); a.click(); a.remove();
   URL.revokeObjectURL(url);
 }
 
