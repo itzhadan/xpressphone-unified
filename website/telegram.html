@@ -269,7 +269,7 @@ html{scroll-behavior:smooth}
 
   <div class="hero">
     <h1>קידום <span class="grad">טלגרם</span> בלי סיסמה ובלי הרשאות</h1>
-    <p class="lead">מנויים לערוץ, חברים לקבוצה וצפיות לפוסטים. בוחרים שירות וכמות, מדביקים קישור, והמספרים מתחילים לעלות. החל מ־38 ₪.</p>
+    <p class="lead">מנויים לערוץ, חברים לקבוצה וצפיות לפוסטים. בוחרים שירות וכמות, מדביקים קישור, והמספרים מתחילים לעלות. החל מ־76 ₪.</p>
     <div class="fee-banner"><b class="num">500 ₪</b><span>דמי פתיחת תיק · תשלום חד־פעמי בהזמנה הראשונה, בנוסף למחיר השירות</span></div>
     <div class="steps3">
       <div><i>1</i><span>בוחרים שירות וכמות: כמות מוכנה או גרירה של הסרגל</span></div>
@@ -454,7 +454,7 @@ html{scroll-behavior:smooth}
 
 <script>
 (function(){
-  // All prices = reference price list ×2 (ILS, incl. VAT).
+  // All prices = reference price list ×4 (×2, then doubled again 2026-12-06) (ILS, incl. VAT).
   // views-il: only the 1,000 price is confirmed (35×2=70); other rows are scaled by the same ratio — ESTIMATE, to confirm.
   const ICONS={
     users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.4 4.5 4"/></svg>',
@@ -462,9 +462,9 @@ html{scroll-behavior:smooth}
     eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
   };
-  const MEMBERS=[[100,38],[250,58],[500,70],[1000,98],[2500,198],[5000,318],[10000,478],[20000,698],[25000,838],[50000,1658]];
-  const VIEWS=[[1000,48],[2500,108],[5000,198],[10000,358],[25000,798]];
-  const VIEWS_IL=VIEWS.map(([q,p])=>[q,Math.round(p*70/48)]);
+  const MEMBERS=[[100,76],[250,116],[500,140],[1000,196],[2500,396],[5000,636],[10000,956],[20000,1396],[25000,1676],[50000,3316]];
+  const VIEWS=[[1000,96],[2500,216],[5000,396],[10000,716],[25000,1596]];
+  const VIEWS_IL=VIEWS.map(([q,p])=>[q,Math.round(p*140/96)]);
   const S={
     subscribers:{tab:'subscribers',name:'מנויים לערוץ',hubTitle:'מנויים לערוץ טלגרם',tag:'ערוץ שנראה כמו מקום שקוראים בו',icon:'users',unit:'מנויים',q:'כמה מנויים להוסיף?',link:'קישור לערוץ (אפשר גם אחרי התשלום)',ph:'t.me/your_channel או @your_channel',tiers:MEMBERS,feat:[1000,5000,10000],def:1000},
     members:{tab:'members',name:'חברים לקבוצה',hubTitle:'חברים לקבוצת טלגרם',tag:'קבוצה שמזמינה להצטרף לשיחה',icon:'chat',unit:'חברים',q:'כמה חברים להוסיף?',link:'קישור לקבוצה (אפשר גם אחרי התשלום)',ph:'t.me/your_group או @your_group',tiers:MEMBERS,feat:[1000,5000,10000],def:1000},
