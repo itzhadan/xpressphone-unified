@@ -5620,7 +5620,7 @@ def webhook_receive():
         if msg_type in ('image', 'document'):
             from policy_flow import handle_policy_media
             if handle_policy_media(wa_id, msg.get(msg_type) or {},
-                                   lambda mid: download_ai_image(mid, license_file=True), wa_send_text):
+                                   lambda mid: download_ai_image(mid, license_file=True), wa_send_text, wa_send_document):
                 return jsonify(ok=True), 200
 
         if os.getenv("SLACK_BOT_TOKEN", "").strip():
@@ -6310,8 +6310,10 @@ def handle_text(wa_id: str, text: str, message_id: str = ""):
         notify_admins(f"💬 לקוח כתב 'שילמתי'\nWA: {wa_id}\nבדוק עסקאות Robin/Grow/PayPal לפי הזמנות ממתינות.")
         return jsonify(ok=True), 200
 
-    priority_service, priority_price = _flow_item_from_text(text_raw)
-    priority_intent = detect_intent(text_raw)
+    # Free-text form steps (admin invoice, custom payment) must get the typed text as their answer.
+    in_text_form = str((st or {}).get("step", "")).startswith(("admin_inv_", "payc_"))
+    priority_service, priority_price = (None, None) if in_text_form else _flow_item_from_text(text_raw)
+    priority_intent = "" if in_text_form else detect_intent(text_raw)
     if priority_service and priority_price and priority_intent in ("water", "transfer"):
         intro = CORROSION_TREATMENT_TEXT if priority_intent == "water" else DATA_TRANSFER_TEXT
         if priority_intent == "transfer":
@@ -6518,7 +6520,7 @@ def handle_text(wa_id: str, text: str, message_id: str = ""):
 
     if st.get("step") == "admin_inv_amount":
         try:
-            amount = float(text_raw.replace(",", ""))
+            amount = float(re.sub(r"[^\d.]", "", text_raw.replace(",", "")))   # accepts "250", "₪250", "250 ש״ח"
             order_id, pdf_path = create_manual_invoice_and_pdf(
                 admin_wa_id=wa_id,
                 customer_name=st.get("customer_name", ""),
