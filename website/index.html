@@ -1454,6 +1454,37 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
 <!-- /Xpressphone AI Widget -->
 
 <script src="cart-shared.js?v=2"></script>
+<style id="pw-eye-css">.pwwrap{position:relative;display:block;width:100%;min-width:0}.pwwrap>input{width:100%;box-sizing:border-box}.pwwrap>input.pw-r{padding-right:48px!important}.pwwrap>input.pw-l{padding-left:48px!important}.pwbtn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:inherit;opacity:.7;border-radius:10px;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;z-index:2;box-shadow:none;min-height:0}.pwbtn.pw-r{right:4px}.pwbtn.pw-l{left:4px}.pwbtn:hover,.pwbtn:focus-visible{opacity:1}.pwbtn svg{width:22px;height:22px;pointer-events:none}</style>
+<script>
+/* show/hide password: eye button on every password field (also fields added later) */
+(()=>{
+  const eye='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  const set=(inp,btn,show)=>{inp.type=show?'text':'password';btn.innerHTML=show?eyeOff:eye;btn.setAttribute('aria-label',show?'הסתרת הסיסמה':'הצגת הסיסמה');btn.setAttribute('aria-pressed',show?'true':'false')};
+  const add=inp=>{
+    if(inp.dataset.pw)return;inp.dataset.pw='1';
+    const side=getComputedStyle(inp).direction==='rtl'?'pw-l':'pw-r';
+    const wrap=document.createElement('span');wrap.className='pwwrap';
+    inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);inp.classList.add(side);
+    const btn=document.createElement('button');btn.type='button';btn.className='pwbtn '+side;
+    set(inp,btn,false);wrap.appendChild(btn);
+    /* keep focus (and the phone keyboard) on the field, so the tap is not lost */
+    btn.addEventListener('pointerdown',e=>e.preventDefault());
+    btn.addEventListener('mousedown',e=>e.preventDefault());
+    btn.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      const show=inp.type==='password',a=inp.selectionStart,b=inp.selectionEnd,f=document.activeElement===inp;
+      set(inp,btn,show);
+      if(f){try{inp.setSelectionRange(a,b)}catch(_){}}
+    });
+    const hide=()=>set(inp,btn,false);
+    if(inp.form){inp.form.addEventListener('reset',hide);inp.form.addEventListener('submit',hide,true)}
+  };
+  const scan=root=>{if(!root||!root.querySelectorAll)return;if(root.matches&&root.matches('input[type=password]'))add(root);root.querySelectorAll('input[type=password]').forEach(add)};
+  const go=()=>{scan(document);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)scan(n)}).observe(document.documentElement,{childList:true,subtree:true})};
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
+})();
+</script>
 </body>
 </html>
 <style>

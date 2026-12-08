@@ -18,7 +18,6 @@ export function openAuth({ register = false, reason = '' } = {}) {
         <input class="field" id="a-user" name="username" placeholder="שם משתמש" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
         <div class="pin-wrap">
           <input class="field pin" id="a-pin" name="pin" placeholder="סיסמה · 4 ספרות" inputmode="numeric" pattern="[0-9]*" maxlength="4" type="password">
-          <button type="button" class="pin-eye" id="a-eye" aria-label="הצג סיסמה">👁</button>
         </div>
         <div class="err" id="a-err" role="alert"></div>
         <button class="btn primary big" id="a-go" type="submit"></button>
@@ -42,7 +41,6 @@ export function openAuth({ register = false, reason = '' } = {}) {
   };
   paint();
   $('#a-switch', r).onclick = () => { mode = !mode; haptic.select(); paint(); };
-  $('#a-eye', r).onclick = () => { const p = $('#a-pin', r); p.type = p.type === 'password' ? 'text' : 'password'; };
   $('#a-pin', r).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
   $('#a-form', r).onsubmit = async (e) => {
     e.preventDefault();
