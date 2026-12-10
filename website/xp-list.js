@@ -2,7 +2,7 @@
 // Data: /api/xp-list. With the admin's sign-in (localStorage xp_site_token) rows also carry tpPrice, tpStock, mine.
 (function(){
   const GROUPS = [
-    {id:'parts', label:'חלקים למעבדה', icon:'🔧'},
+    {id:'parts', label:'תיקונים לסלולר', icon:'🔧'},
     {id:'lab', label:'ציוד למעבדה', icon:'🔬'},
     {id:'acc', label:'אביזרים', icon:'🎧'},
     {id:'devices', label:'מכשירים', icon:'📱'}
@@ -51,7 +51,7 @@
     const d = await r.json();
     const items = (d.items || []).filter(i => i && i.sku && Number(i.price) > 0);
     items.sort((a, b) => (b.inStock - a.inStock) || a.cat.localeCompare(b.cat, 'he') || a.name.localeCompare(b.name, 'he'));
-    return {items, admin: !!d.admin, at: d.at};
+    return {items, admin: !!d.admin, at: d.at, services: Array.isArray(d.services) ? d.services : []};
   }
   window.XPList = {GROUPS, group, icon, search, load, token, norm};
 })();
