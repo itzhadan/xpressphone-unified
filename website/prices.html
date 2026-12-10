@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מחירון וחלקים למעבדה | Xpressphone INC</title>
+<title>מחירון תיקונים לסלולר | Xpressphone INC</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cart-shared.css">
 <style>
@@ -64,6 +64,25 @@ a{text-decoration:none;color:inherit}
 .mainnav::-webkit-scrollbar{display:none}
 
 <header class="hdr">
+/* COMMON REPAIRS */
+.fix{max-width:1200px;margin:0 auto;padding:26px 20px 4px}
+.fix h2{font-size:clamp(20px,3vw,28px);font-weight:900;letter-spacing:-.8px;margin-bottom:4px}
+.fix h2 em{font-style:normal;background:linear-gradient(90deg,var(--accent),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.fix .fix-sub{color:var(--muted2);font-size:13px;margin-bottom:16px}
+.fix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.fix-card{background:var(--surf);border:1px solid var(--border);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.fix-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.fix-img{position:relative;height:150px;background:#090d1a}
+.fix-img img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.05)}
+.fix-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,15,0) 45%,rgba(5,7,15,.85))}
+.fix-emoji{position:absolute;bottom:10px;right:12px;z-index:1;font-size:26px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.fix-body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.fix-name{font-size:15px;font-weight:800}
+.fix-note{font-size:12px;color:var(--muted2);line-height:1.5}
+.fix-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fix-price{font-size:19px;font-weight:900;color:var(--accent)}
+.fix-price span{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.fix-terms{font-size:11px;color:var(--muted);margin-top:12px}
 /* PRICE LIST */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0 0}
 .tab{padding:8px 16px;border-radius:999px;border:1px solid var(--border2);background:var(--surf);color:var(--muted2);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -109,10 +128,16 @@ a{text-decoration:none;color:inherit}
 </header>
 
 <section class="hero">
-  <h1>מחירון <em>וחלקים למעבדה</em></h1>
-  <p>חלקי חילוף, ציוד למעבדה, אביזרים ומכשירים. המחירים מתעדכנים אוטומטית.</p>
-  <div class="tabs" id="tabs"></div>
+  <h1>מחירון <em>תיקונים לסלולר</em></h1>
+  <p>תיקונים נפוצים, מסכים, סוללות וחלפים. המחירים כוללים מע״מ ומתעדכנים אוטומטית.</p>
 </section>
+<section class="fix" id="common-repairs" hidden>
+  <h2>🔧 <em>תיקונים נפוצים</em></h2>
+  <div class="fix-sub">מחיר כולל חלק, עבודה ומע״מ · המחיר הסופי לפי דגם ובדיקה במעבדה</div>
+  <div class="fix-grid" id="fix-grid"></div>
+  <div class="fix-terms">⚠️ המחירון תקף ל-72 שעות מרגע הפצתו · ט.ל.ח · אין אחריות למסכי סמסונג מקוריים לאחר הדבקה</div>
+</section>
+<div class="tabs" id="tabs" style="max-width:1200px;margin:22px auto 0;padding:0 20px"></div>
 <div class="admin-bar" id="admin-bar" hidden>👑 מחובר כמנהל: אתה רואה גם את מחיר Total Phone ואת המלאי שלך · <a href="stock.html">ניהול מלאי ומדבקות</a></div>
 <div class="tools">
   <input id="q" type="search" placeholder="חיפוש לפי דגם, חלק או מק״ט (למשל: מסך A52)" autocomplete="off">
@@ -175,6 +200,14 @@ a{text-decoration:none;color:inherit}
   tabs();
   XPList.load().then(d => {
     all = d.items; admin = d.admin;
+    if (d.services.length) {
+      $('fix-grid').innerHTML = d.services.map(sv => `<div class="fix-card">
+        <div class="fix-img"><img loading="lazy" src="${esc(sv.img)}" alt="${esc(sv.name)}" onerror="this.remove()"><div class="fix-emoji">${esc(sv.emoji)}</div></div>
+        <div class="fix-body"><div class="fix-name">${esc(sv.name)}</div><div class="fix-note">${esc(sv.note)}</div>
+        <div class="fix-foot"><div class="fix-price">${esc(sv.priceText)}<span>כולל מע״מ</span></div>
+        <button class="btn-add" title="הוסף לסל" onclick='addServiceCardToCart(this,${JSON.stringify(sv.name).replace(/'/g, "&#39;")},${Number(sv.price)},${JSON.stringify(sv.emoji)})'>🛒</button></div></div></div>`).join('');
+      $('common-repairs').hidden = false;
+    }
     $('admin-bar').hidden = !admin;
     cats(); draw();
   }).catch(() => { $('count').textContent = 'המחירון לא נטען כרגע. נסו לרענן בעוד דקה.'; });
