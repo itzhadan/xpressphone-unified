@@ -82,6 +82,14 @@ a{text-decoration:none;color:inherit}
 .admin-bar{max-width:1200px;margin:14px auto 0;padding:10px 20px;color:var(--yellow);font-size:13px;text-align:center}
 .admin-bar a{color:var(--accent);font-weight:700}
 .empty{color:var(--muted);text-align:center;padding:40px 0}
+.svc-box{max-width:1100px;margin:18px auto 0;padding:18px 18px 14px;border:2px solid var(--border2);border-radius:20px;background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(0,212,255,.02))}
+.svc-box h2{margin:0 0 12px;font-size:20px;color:var(--accent)}
+.svc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.svc{display:flex;align-items:center;gap:10px;background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:12px}
+.svc .e{font-size:24px}.svc .t{flex:1;min-width:0}.svc b{display:block;font-size:15px}.svc small{color:var(--muted2);font-size:12px}
+.svc .p{font-weight:800;color:var(--accent);white-space:nowrap}
+.svc button{background:var(--accent);color:#000;border:0;border-radius:10px;padding:8px 10px;font-size:16px;cursor:pointer}
+@media(max-width:600px){.svc-box{padding:14px 10px 10px}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lux.css?v=5">
@@ -116,11 +124,11 @@ a{text-decoration:none;color:inherit}
 </section>
 <div class="admin-bar" id="admin-bar" hidden>👑 מחובר כמנהל: אתה רואה גם את מחיר Total Phone ואת המלאי שלך · <a href="stock.html">ניהול מלאי ומדבקות</a></div>
 <div class="tools">
-  <input id="q" type="search" placeholder="חיפוש לפי דגם, חלק או מק״ט (למשל: מסך A52)" autocomplete="off">
+  <input id="q" type="search" placeholder="חיפוש לפי דגם או תיקון (למשל: מסך A52)" autocomplete="off">
   <select id="cat"><option value="">כל הקטגוריות</option></select>
   <div class="count" id="count">טוען את המחירון...</div>
 </div>
-<main class="sec"><div class="grid" id="grid"></div><button class="more" id="more" hidden>הצג עוד</button></main>
+<main class="sec"><div id="svc"></div><div class="grid" id="grid"></div><button class="more" id="more" hidden>הצג עוד</button></main>
 
 <footer class="footer">
   © 2025 Xpressphone INC · <a href="tel:0547474646">054-747-4646</a><br><span dir="ltr" style="opacity:.6;font-size:12px">Powered by Xpressphone INC</span>
@@ -147,7 +155,20 @@ a{text-decoration:none;color:inherit}
     $('tabs').innerHTML = XPList.GROUPS.map(g => `<button class="tab${g.id === group ? ' on' : ''}" data-g="${g.id}">${g.icon} ${esc(g.label)}</button>`).join('');
     $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { group = b.dataset.g; shown = PAGE; $('cat').value = ''; tabs(); cats(); draw(); history.replaceState(null, '', '?g=' + group); });
   }
+  const SVC = [
+    ['📲','העברת נתונים (ללא היסטוריית WhatsApp)',299,'','כל התמונות, אנשי הקשר והקבצים'],
+    ['📲','העברת נתונים כולל היסטוריית WhatsApp',399,'','כולל כל השיחות בוואטסאפ'],
+    ['📡','החלפת חיישן',289,'מ־','חיישן קרבה / FaceID / אחר · ₪289–₪489 לפי דגם'],
+    ['🔌','החלפת שקע טעינה',250,'מ־','₪250–₪450 לפי דגם · כולל חלק ועבודה'],
+    ['🔊','החלפת מסרק / רמקול',389,'','כולל חלק ועבודה'],
+    ['💧','ניקוי קורוזיה / לחות',249,'','ללא אחריות · אם נדרש חלק, 50% הנחה על הניקוי']
+  ];
+  function svc(){
+    const on = group === 'parts' && !$('q').value.trim();
+    $('svc').innerHTML = on ? `<div class="svc-box"><h2>🛠 תיקונים נפוצים</h2><div class="svc-list">${SVC.map(([e,n,p,f,note]) => `<div class="svc"><span class="e">${e}</span><span class="t"><b>${esc(n)}</b><small>${esc(note)}</small></span><span class="p">${f}${money(p)}</span><button title="הוסף לסל" onclick='addItem(${JSON.stringify('svc-' + n)},${JSON.stringify(n)},${p},${JSON.stringify(e)},this)'>🛒</button></div>`).join('')}</div></div><h2 style="max-width:1100px;margin:22px auto 6px;padding:0 4px;font-size:18px">כל התיקונים לפי דגם</h2>` : '';
+  }
   function draw(){
+    svc();
     const q = $('q').value.trim(), cat = $('cat').value;
     let list = q ? XPList.search(all, q) : all.filter(i => XPList.group(i.cat, i.name) === group);
     if (cat && !q) list = list.filter(i => i.cat === cat);
