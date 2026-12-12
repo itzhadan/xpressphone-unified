@@ -128,7 +128,7 @@ a{text-decoration:none;color:inherit}
 </footer>
 
 <script src="cart-shared.js?v=2"></script>
-<script src="xp-list.js?v=1"></script>
+<script src="xp-list.js?v=2"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
@@ -138,7 +138,7 @@ a{text-decoration:none;color:inherit}
   let all = [], admin = false, group = new URLSearchParams(location.search).get('g') || 'parts', shown = PAGE;
 
   function cats(){
-    const inGroup = all.filter(i => XPList.group(i.cat) === group);
+    const inGroup = all.filter(i => XPList.group(i.cat, i.name) === group);
     const names = [...new Set(inGroup.map(i => i.cat))].sort((a, b) => a.localeCompare(b, 'he'));
     const cur = $('cat').value;
     $('cat').innerHTML = '<option value="">כל הקטגוריות</option>' + names.map(n => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
@@ -149,7 +149,7 @@ a{text-decoration:none;color:inherit}
   }
   function draw(){
     const q = $('q').value.trim(), cat = $('cat').value;
-    let list = q ? XPList.search(all, q) : all.filter(i => XPList.group(i.cat) === group);
+    let list = q ? XPList.search(all, q) : all.filter(i => XPList.group(i.cat, i.name) === group);
     if (cat && !q) list = list.filter(i => i.cat === cat);
     $('count').textContent = list.length ? `${list.length.toLocaleString('he-IL')} פריטים${q ? ' בכל המחירון' : ''}` : '';
     $('grid').innerHTML = list.length ? list.slice(0, shown).map(card).join('') : '<div class="empty">לא נמצאו פריטים. נסו מילה אחרת או שלחו לנו הודעה בוואטסאפ.</div>';
@@ -160,7 +160,7 @@ a{text-decoration:none;color:inherit}
     const adm = admin ? `<div class="adm">Total Phone: ${money(i.tpPrice)} · ${i.tpStock ? 'במלאי אצלם' : 'אזל אצלם'}<br>המלאי שלי: ${i.mine || 0}</div>` : '';
     return `<div class="card">${pic}<div class="card-body">
       <div class="warranty">${esc(i.cat)}</div>
-      <div class="card-name">${esc(i.name)}</div>
+      <div class="card-name">${esc(XPList.group(i.cat, i.name) === 'parts' ? XPList.repairName(i.name) : i.name)}</div>
       ${i.type ? `<div class="card-sub">${esc(i.type)}</div>` : ''}
       <div class="sku">מק״ט ${esc(i.sku)}</div>
       <div class="${i.inStock ? 'stock-in' : 'stock-out'}">${i.inStock ? '✓ במלאי' : 'אזל מהמלאי'}</div>

@@ -165,7 +165,10 @@ const XP_GROUPS = [
   { id: 'acc', label: 'אביזרים', icon: '🎧' },
   { id: 'devices', label: 'מכשירים', icon: '📱' },
 ];
-const xpGroup = (cat = '') => cat === 'כלי מעבדה' ? 'lab' : cat === 'אביזרים' ? 'acc' : /^מכשירי|^טאבלטים$/.test(cat) ? 'devices' : 'parts';
+const XP_LAB = /מדבק|דבק|ברגים|בורג|קיט|ערכת|שבלונ|בדיל|פלאקס|משחת|שעוות|טייפ|קפטון|כפפ|פינצט|מברג|סכין|תער|ספוג|אלכוהול|נוזל|מנקה|ניקוי|מזרק|מגנט|כלי|עמדת|ספק כוח|מיקרוסקופ|מפריד|חימום|מכונ|תבנית|מסגרת למינציה|למינציה|OCA|פוליגון/i;
+const XP_REPAIR = /תצוגה|מסך|טאץ|סולל|שקע|טעינה|מצלמ|עדשה|עדשת|גב |גב$|זכוכית|רמקול|אפרכסת|מיקרופון|כפתור|פלט|מגירת|רטט|ויברצ|חיישן|פייס|face|אנטנה|לוח|מקלדת|LCD|OLED|display|battery|camera/i;
+const xpGroup = (cat = '', name = '') => cat === 'כלי מעבדה' ? 'lab' : cat === 'אביזרים' ? 'acc' : /^מכשירי|^טאבלטים$/.test(cat) ? 'devices' : XP_LAB.test(name) ? 'lab' : XP_REPAIR.test(name + ' ' + cat) ? 'parts' : 'lab';
+const xpRepairName = (n = '') => (/^(החלפת|תיקון)/.test(n) ? n : 'החלפת ' + n);
 const xpIcon = (cat = '') => /מסכי/.test(cat) ? '📱' : /סוללות/.test(cat) ? '🔋' : /כלי מעבדה/.test(cat) ? '🔬' : /פלטים|שקעים/.test(cat) ? '🔌' : /אביזרים/.test(cat) ? '🎧' : /מכשירי|טאבלטים/.test(cat) ? '📲' : '🔧';
 const XP_SYN = [['iphone', 'אייפון', 'איפון', 'אפל', 'apple'], ['ipad', 'אייפד', 'איפד'], ['samsung', 'סמסונג', 'סאמסונג', 'galaxy', 'גלקסי'], ['xiaomi', 'שיאומי', 'שיומי'], ['redmi', 'רדמי'], ['pixel', 'פיקסל', 'גוגל', 'google'], ['screen', 'מסך', 'מסכים', 'מסכי', 'תצוגה', 'display', 'lcd'], ['battery', 'סוללה', 'סוללות'], ['back', 'גב', 'מכסה'], ['camera', 'מצלמה'], ['charging', 'טעינה', 'שקע'], ['flex', 'פלט'], ['pro', 'פרו'], ['max', 'מקס'], ['mini', 'מיני'], ['plus', 'פלוס'], ['ultra', 'אולטרה']];
 const XP_ALT = {}; XP_SYN.forEach((g) => g.forEach((w) => (XP_ALT[w] = g)));
@@ -202,7 +205,7 @@ export function repairsScreen() {
   let data = null;
   const render = () => {
     if (!data) return;
-    const rows = q ? xpSearch(data.items, q) : data.items.filter((i) => xpGroup(i.cat) === group);
+    const rows = q ? xpSearch(data.items, q) : data.items.filter((i) => xpGroup(i.cat, i.name) === group);
     let html = '';
     if (!q) html += servicesBlock();
     if (data.admin) html += `<div class="section" style="margin-top:12px"><div class="notice">${icon('info')}<span>👑 מנהל: מוצג גם מחיר Total Phone והמלאי שלך. ניהול מלאי ומדבקות: expresphone.com/stock</span></div></div>`;
@@ -217,7 +220,7 @@ export function repairsScreen() {
         html += `<div class="series-title">${xpIcon(cat)} ${esc(cat)}</div>
           <div class="section" style="margin-top:0"><div class="group">${items.map((r) => `
             <button class="row-item" data-sku="${esc(r.sku)}">
-              <div class="ri-main"><div class="ri-title">${esc(r.name)}</div><div class="ri-sub">${r.type ? esc(r.type) + ' · ' : ''}מק״ט ${esc(r.sku)} · ${r.inStock ? 'במלאי' : 'אזל מהמלאי'}${data.admin ? ` · TP ${money(r.tpPrice)} · שלי ${r.mine || 0}` : ''}</div></div>
+              <div class="ri-main"><div class="ri-title">${esc(group === 'parts' && !q ? xpRepairName(r.name) : r.name)}</div><div class="ri-sub">${r.type ? esc(r.type) + ' · ' : ''}מק״ט ${esc(r.sku)} · ${r.inStock ? 'במלאי' : 'אזל מהמלאי'}${data.admin ? ` · TP ${money(r.tpPrice)} · שלי ${r.mine || 0}` : ''}</div></div>
               <span class="ri-end"><span class="price">${money(r.price)}</span>${icon('chev')}</span>
             </button>`).join('')}</div></div>`;
       });
@@ -286,7 +289,7 @@ function itemSheet(r, admin) {
       ${admin ? `<div><span>מחיר Total Phone</span><span>${money(r.tpPrice)} · ${r.tpStock ? 'במלאי אצלם' : 'אזל אצלם'}</span></div><div><span>המלאי שלי</span><span>${r.mine || 0}</span></div>` : ''}
     </div>
     <div class="sheet-actions">
-      ${xpGroup(r.cat) === 'parts' ? `<button class="btn primary big" id="rs-book">${icon('wrench')} הזמנת תיקון</button>` : ''}
+      ${xpGroup(r.cat, r.name) === 'parts' ? `<button class="btn primary big" id="rs-book">${icon('wrench')} הזמנת תיקון</button>` : ''}
       <div class="pay-row">${r.inStock ? `<button class="btn soft" id="rs-cart">${icon('cart')} לעגלה</button>` : ''}<button class="btn wa" id="rs-ask">${icon('chat')} שאלה</button></div>
     </div>`);
   $('#rs-book', sh.el)?.addEventListener('click', () => { sh.close(); openBooking({ device: r.name, problem: /סולל/.test(r.cat + r.name) ? 'battery' : /מסכי/.test(r.cat) ? 'screen' : 'other', note: `${name} · מק״ט ${r.sku} · ${money(r.price)}` }); });
