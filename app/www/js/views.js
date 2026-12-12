@@ -218,11 +218,17 @@ export function repairsScreen() {
       rows.slice(0, shown).forEach((r) => ((byCat[r.cat] ||= []).push(r)));
       Object.entries(byCat).forEach(([cat, items]) => {
         html += `<div class="series-title">${xpIcon(cat)} ${esc(group === 'parts' && !q ? cat.replace(/^חלקי /, 'תיקוני ').replace(/^פירוקים$/, 'מסכים מקוריים (פירוק)') : cat)}</div>
-          <div class="section" style="margin-top:0"><div class="group">${items.map((r) => `
-            <button class="row-item" data-sku="${esc(r.sku)}">
-              <div class="ri-main"><div class="ri-title">${esc(group === 'parts' && !q ? xpRepairName(r.name) : r.name)}</div><div class="ri-sub">${r.type ? esc(r.type) + ' · ' : ''}מק״ט ${esc(r.sku)} · ${r.inStock ? 'במלאי' : 'אזל מהמלאי'}${data.admin ? ` · TP ${money(r.tpPrice)} · שלי ${r.mine || 0}` : ''}</div></div>
-              <span class="ri-end"><span class="price">${money(r.price)}</span>${icon('chev')}</span>
-            </button>`).join('')}</div></div>`;
+          <div class="section" style="margin-top:0"><div class="grid2">${items.map((r) => {
+            const rp = xpGroup(r.cat, r.name) === 'parts';
+            const nm = rp && !(q && group !== 'parts') ? xpRepairName(r.name) : r.name;
+            const pic = r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy" style="object-fit:contain;background:#fff" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${xpIcon(r.cat)}'}))">` : `<span>${xpIcon(r.cat)}</span>`;
+            const sub = rp ? (r.inStock ? 'כולל חלק ועבודה' : 'כולל חלק ועבודה · החלק בהזמנה') : `${r.type ? r.type + ' · ' : ''}${r.inStock ? 'במלאי' : 'אזל מהמלאי'}`;
+            return `<div class="card prod pressable" data-sku="${esc(r.sku)}">
+              <div class="pimg">${pic}</div>
+              <div class="pbody"><div class="pname">${esc(nm)}</div><div class="psub">${esc(rp && r.type ? r.type + ' · ' + sub : sub)}</div>${data.admin ? `<div class="psub">TP ${money(r.tpPrice)} · שלי ${r.mine || 0}</div>` : ''}
+              <div class="pfoot"><span class="price">${money(r.price)}</span>${r.inStock || rp ? `<button class="add" data-xpadd="${esc(r.sku)}" aria-label="הוסף לעגלה">${icon('plus')}</button>` : ''}</div></div>
+            </div>`;
+          }).join('')}</div></div>`;
       });
       if (rows.length > shown) html += `<div class="section"><button class="btn soft big" data-more>הצג עוד</button></div>`;
     }
@@ -248,6 +254,7 @@ export function repairsScreen() {
     if (e.target.closest('[data-more]')) { shown += 60; render(); return; }
     if (e.target.closest('[data-retry]')) { load(); return; }
     const sv = e.target.closest('[data-svc]'); if (sv) { const v = labServices()[+sv.dataset.svc]; cart.add({ id: 'svc-' + v.name, name: v.name, price: v.price, emoji: v.emoji }); return; }
+    const xa = e.target.closest('[data-xpadd]'); if (xa && data) { e.stopPropagation(); const it = data.items.find((x) => x.sku === xa.dataset.xpadd); if (it) { const rp = xpGroup(it.cat, it.name) === 'parts'; const n = (rp ? xpRepairName(it.name) : it.name) + (it.type ? ' (' + it.type + ')' : ''); cart.add({ id: 'xp' + it.sku, name: `${n} · מק״ט ${it.sku}`, price: it.price, emoji: xpIcon(it.cat) }); } return; }
     const r = e.target.closest('[data-sku]'); if (r && data) { const it = data.items.find((x) => x.sku === r.dataset.sku); if (it) itemSheet(it, data.admin); return; }
     if (e.target.closest('[data-askprice]')) openExternal(WA(`שלום, אשמח לקבל מחיר: ${inp.value}`));
   });
