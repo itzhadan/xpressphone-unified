@@ -2,18 +2,22 @@
 // Data: /api/xp-list. With the admin's sign-in (localStorage xp_site_token) rows also carry tpPrice, tpStock, mine.
 (function(){
   const GROUPS = [
-    {id:'parts', label:'תיקונים לסלולר', icon:'🔧'},
+    {id:'parts', label:'תיקונים', icon:'🛠'},
     {id:'lab', label:'ציוד למעבדה', icon:'🔬'},
     {id:'acc', label:'אביזרים', icon:'🎧'},
     {id:'devices', label:'מכשירים', icon:'📱'}
   ];
-  function group(cat){
-    cat = cat || '';
+  function group(cat, name){
+    cat = cat || ''; name = name || '';
     if (cat === 'כלי מעבדה') return 'lab';
     if (cat === 'אביזרים') return 'acc';
     if (/^מכשירי|^טאבלטים$/.test(cat)) return 'devices';
-    return 'parts';
+    if (/מדבק|דבק|ברגים|בורג|קיט|ערכת|שבלונ|בדיל|פלאקס|משחת|שעוות|טייפ|קפטון|כפפ|פינצט|מברג|סכין|תער|ספוג|אלכוהול|נוזל|מנקה|ניקוי|מזרק|מגנט|כלי|עמדת|ספק כוח|מיקרוסקופ|מפריד|חימום|מכונ|תבנית|מסגרת למינציה|למינציה|OCA|פוליגון/i.test(name)) return 'lab';
+    if (/תצוגה|מסך|טאץ|סולל|שקע|טעינה|מצלמ|עדשה|עדשת|גב |גב$|זכוכית|רמקול|אפרכסת|מיקרופון|כפתור|פלט|מגירת|רטט|ויברצ|חיישן|פייס|face|אנטנה|לוח|מקלדת|LCD|OLED|display|battery|camera/i.test(name + ' ' + cat)) return 'parts';
+    return 'lab';
   }
+  // How a repair row reads to customers: the repair, not the part.
+  function repairName(name){ name = name || ''; return /^(החלפת|תיקון)/.test(name) ? name : 'החלפת ' + name; }
   function icon(cat){
     cat = cat || '';
     if (/מסכי/.test(cat)) return '📱';
@@ -43,6 +47,8 @@
       return ws.every(opts => opts.some(o => /^\d+$/.test(o) ? new RegExp('(^|[^0-9])' + o + '([^0-9]|$)').test(hay) : hay.includes(o)));
     });
   }
+  // Total Phone's photos go through our own server (direct loading is often blocked).
+  function img(u){ return u ? '/api/xp-img?u=' + encodeURIComponent(u) : ''; }
   function token(){ try { return localStorage.getItem('xp_site_token') || ''; } catch(e){ return ''; } }
   async function load(){
     const t = token();
@@ -51,7 +57,7 @@
     const d = await r.json();
     const items = (d.items || []).filter(i => i && i.sku && Number(i.price) > 0);
     items.sort((a, b) => (b.inStock - a.inStock) || a.cat.localeCompare(b.cat, 'he') || a.name.localeCompare(b.name, 'he'));
-    return {items, admin: !!d.admin, at: d.at, services: Array.isArray(d.services) ? d.services : []};
+    return {items, admin: !!d.admin, at: d.at};
   }
-  window.XPList = {GROUPS, group, icon, search, load, token, norm};
+  window.XPList = {GROUPS, group, repairName, icon, img, search, load, token, norm};
 })();

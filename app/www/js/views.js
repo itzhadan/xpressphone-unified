@@ -160,12 +160,15 @@ export function homeScreen() {
 
 /* ═════════════ מחירון (Total Phone × 3 לפי מק"ט, מתעדכן אוטומטית) ═════════════ */
 const XP_GROUPS = [
-  { id: 'parts', label: 'חלקים למעבדה', icon: '🔧' },
+  { id: 'parts', label: 'תיקונים', icon: '🛠' },
   { id: 'lab', label: 'ציוד למעבדה', icon: '🔬' },
   { id: 'acc', label: 'אביזרים', icon: '🎧' },
   { id: 'devices', label: 'מכשירים', icon: '📱' },
 ];
-const xpGroup = (cat = '') => cat === 'כלי מעבדה' ? 'lab' : cat === 'אביזרים' ? 'acc' : /^מכשירי|^טאבלטים$/.test(cat) ? 'devices' : 'parts';
+const XP_LAB = /מדבק|דבק|ברגים|בורג|קיט|ערכת|שבלונ|בדיל|פלאקס|משחת|שעוות|טייפ|קפטון|כפפ|פינצט|מברג|סכין|תער|ספוג|אלכוהול|נוזל|מנקה|ניקוי|מזרק|מגנט|כלי|עמדת|ספק כוח|מיקרוסקופ|מפריד|חימום|מכונ|תבנית|מסגרת למינציה|למינציה|OCA|פוליגון/i;
+const XP_REPAIR = /תצוגה|מסך|טאץ|סולל|שקע|טעינה|מצלמ|עדשה|עדשת|גב |גב$|זכוכית|רמקול|אפרכסת|מיקרופון|כפתור|פלט|מגירת|רטט|ויברצ|חיישן|פייס|face|אנטנה|לוח|מקלדת|LCD|OLED|display|battery|camera/i;
+const xpGroup = (cat = '', name = '') => cat === 'כלי מעבדה' ? 'lab' : cat === 'אביזרים' ? 'acc' : /^מכשירי|^טאבלטים$/.test(cat) ? 'devices' : XP_LAB.test(name) ? 'lab' : XP_REPAIR.test(name + ' ' + cat) ? 'parts' : 'lab';
+const xpRepairName = (n = '') => (/^(החלפת|תיקון)/.test(n) ? n : 'החלפת ' + n);
 const xpIcon = (cat = '') => /מסכי/.test(cat) ? '📱' : /סוללות/.test(cat) ? '🔋' : /כלי מעבדה/.test(cat) ? '🔬' : /פלטים|שקעים/.test(cat) ? '🔌' : /אביזרים/.test(cat) ? '🎧' : /מכשירי|טאבלטים/.test(cat) ? '📲' : '🔧';
 const XP_SYN = [['iphone', 'אייפון', 'איפון', 'אפל', 'apple'], ['ipad', 'אייפד', 'איפד'], ['samsung', 'סמסונג', 'סאמסונג', 'galaxy', 'גלקסי'], ['xiaomi', 'שיאומי', 'שיומי'], ['redmi', 'רדמי'], ['pixel', 'פיקסל', 'גוגל', 'google'], ['screen', 'מסך', 'מסכים', 'מסכי', 'תצוגה', 'display', 'lcd'], ['battery', 'סוללה', 'סוללות'], ['back', 'גב', 'מכסה'], ['camera', 'מצלמה'], ['charging', 'טעינה', 'שקע'], ['flex', 'פלט'], ['pro', 'פרו'], ['max', 'מקס'], ['mini', 'מיני'], ['plus', 'פלוס'], ['ultra', 'אולטרה']];
 const XP_ALT = {}; XP_SYN.forEach((g) => g.forEach((w) => (XP_ALT[w] = g)));
@@ -192,34 +195,36 @@ async function loadXP() {
 
 export function repairsScreen() {
   let group = 'parts', q = '', shown = 60;
-  const s = el(`<section>${rootBar('מחירון', { sub: 'חלקים למעבדה, ציוד, אביזרים ומכשירים · מתעדכן אוטומטית' })}
+  const s = el(`<section>${rootBar('מחירון תיקונים', { sub: 'מחירי תיקון לפי דגם, ציוד, אביזרים ומכשירים · מתעדכן אוטומטית' })}
     <div class="sticky-tools">
       <div class="search-wrap"><label class="search">${icon('search')}<input id="r-q" type="search" placeholder="חיפוש דגם, חלק או מק״ט · מסך A52, סוללה אייפון 13…" autocomplete="off"><button class="clear" id="r-clear" hidden>${icon('x')}</button></label></div>
       <div class="chips" id="r-chips">${XP_GROUPS.map((g) => `<button class="chip${g.id === group ? ' on' : ''}" data-g="${g.id}">${g.icon} ${esc(g.label)}</button>`).join('')}</div>
     </div>
-    <div class="scroll" id="r-scroll"><div class="empty"><b>טוען את המחירון…</b></div></div></section>`);
+    <div class="scroll" id="r-scroll">${group === 'parts' ? servicesBlock() : ''}<div class="empty"><b>טוען את המחירון…</b></div></div></section>`);
   const sc = $('#r-scroll', s);
   let data = null;
   const render = () => {
     if (!data) return;
-    const rows = q ? xpSearch(data.items, q) : data.items.filter((i) => xpGroup(i.cat) === group);
+    const rows = q ? xpSearch(data.items, q) : data.items.filter((i) => xpGroup(i.cat, i.name) === group);
     let html = '';
+    if (!q && group === 'parts') html += servicesBlock();
     if (data.admin) html += `<div class="section" style="margin-top:12px"><div class="notice">${icon('info')}<span>👑 מנהל: מוצג גם מחיר Total Phone והמלאי שלך. ניהול מלאי ומדבקות: expresphone.com/stock</span></div></div>`;
     if (!rows.length) {
       html += `<div class="empty"><div class="empty-ic">${icon('search')}</div><b>לא מצאנו את הפריט</b><span>שלחו לנו הודעה ונחזור עם מחיר</span>
         <button class="btn wa" style="margin-top:14px" data-askprice>${icon('chat')} שאלו על מחיר</button></div>`;
     } else {
       html += `<div class="count-line">${rows.length.toLocaleString('he-IL')} פריטים${q ? ' בכל המחירון' : ''}</div>`;
-      const byCat = {};
-      rows.slice(0, shown).forEach((r) => ((byCat[r.cat] ||= []).push(r)));
-      Object.entries(byCat).forEach(([cat, items]) => {
-        html += `<div class="series-title">${xpIcon(cat)} ${esc(cat)}</div>
-          <div class="section" style="margin-top:0"><div class="group">${items.map((r) => `
-            <button class="row-item" data-sku="${esc(r.sku)}">
-              <div class="ri-main"><div class="ri-title">${esc(r.name)}</div><div class="ri-sub">${r.type ? esc(r.type) + ' · ' : ''}מק״ט ${esc(r.sku)} · ${r.inStock ? 'במלאי' : 'אזל מהמלאי'}${data.admin ? ` · TP ${money(r.tpPrice)} · שלי ${r.mine || 0}` : ''}</div></div>
-              <span class="ri-end"><span class="price">${money(r.price)}</span>${icon('chev')}</span>
-            </button>`).join('')}</div></div>`;
-      });
+      html += `<div class="section" style="margin-top:0"><div class="grid2">${rows.slice(0, shown).map((r) => {
+            const rp = xpGroup(r.cat, r.name) === 'parts';
+            const nm = rp && !(q && group !== 'parts') ? xpRepairName(r.name) : r.name;
+            const pic = r.img ? `<img src="${esc(CONFIG.siteUrl + '/api/xp-img?u=' + encodeURIComponent(r.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${xpIcon(r.cat)}'}))">` : `<span>${xpIcon(r.cat)}</span>`;
+            const sub = rp ? (r.inStock ? 'כולל חלק ועבודה' : 'כולל חלק ועבודה · החלק בהזמנה') : `${r.type ? r.type + ' · ' : ''}${r.inStock ? 'במלאי' : 'אזל מהמלאי'}`;
+            return `<div class="card prod pressable" data-sku="${esc(r.sku)}">
+              <div class="pimg">${pic}</div>
+              <div class="pbody"><div class="pname">${esc(nm)}</div><div class="psub">${esc(rp && r.type ? r.type + ' · ' + sub : sub)}</div>${data.admin ? `<div class="psub">TP ${money(r.tpPrice)} · שלי ${r.mine || 0}</div>` : ''}
+              <div class="pfoot"><span class="price">${money(r.price)}</span>${r.inStock || rp ? `<button class="add" data-xpadd="${esc(r.sku)}" aria-label="הוסף לעגלה">${icon('plus')}</button>` : ''}</div></div>
+            </div>`;
+          }).join('')}</div></div>`;
       if (rows.length > shown) html += `<div class="section"><button class="btn soft big" data-more>הצג עוד</button></div>`;
     }
     sc.innerHTML = html;
@@ -232,7 +237,7 @@ export function repairsScreen() {
   s._setGroup = (g) => { showTab('repairs'); setGroup(g); };
   s._setBrand = () => showTab('repairs');
   const load = () => loadXP().then((d) => { data = d; render(); }).catch(() => {
-    sc.innerHTML = `<div class="empty"><b>המחירון לא נטען</b><span>בדקו חיבור לאינטרנט</span><button class="btn soft" style="margin-top:14px" data-retry>נסו שוב</button></div>`;
+    sc.innerHTML = (group === 'parts' ? servicesBlock() : '') + `<div class="empty"><b>המחירון לא נטען</b><span>בדקו חיבור לאינטרנט</span><button class="btn soft" style="margin-top:14px" data-retry>נסו שוב</button></div>`;
   });
   load();
   account.onChange(() => { XP = null; load(); });
@@ -243,17 +248,48 @@ export function repairsScreen() {
     const c = e.target.closest('[data-g]'); if (c) { setGroup(c.dataset.g); return; }
     if (e.target.closest('[data-more]')) { shown += 60; render(); return; }
     if (e.target.closest('[data-retry]')) { load(); return; }
+    const sv = e.target.closest('[data-svc]'); if (sv) { const v = labServices()[+sv.dataset.svc]; cart.add({ id: 'svc-' + v.name, name: v.name, price: v.price, emoji: v.emoji }); return; }
+    const xa = e.target.closest('[data-xpadd]'); if (xa && data) { e.stopPropagation(); const it = data.items.find((x) => x.sku === xa.dataset.xpadd); if (it) { const rp = xpGroup(it.cat, it.name) === 'parts'; const n = (rp ? xpRepairName(it.name) : it.name) + (it.type ? ' (' + it.type + ')' : ''); cart.add({ id: 'xp' + it.sku, name: `${n} · מק״ט ${it.sku}`, price: it.price, emoji: xpIcon(it.cat) }); } return; }
     const r = e.target.closest('[data-sku]'); if (r && data) { const it = data.items.find((x) => x.sku === r.dataset.sku); if (it) itemSheet(it, data.admin); return; }
     if (e.target.closest('[data-askprice]')) openExternal(WA(`שלום, אשמח לקבל מחיר: ${inp.value}`));
   });
   return s;
 }
 
+// Lab services (repair price list on the site: expresphone.com/repairs.html), each with its own add-to-cart.
+function labServices() {
+  const out = [];
+  (DB.repairs?.services || []).forEach((v) => {
+    if (/העברת נתונים/.test(v.name)) {
+      out.push({ emoji: v.emoji, name: 'העברת נתונים (ללא היסטוריית WhatsApp)', price: 299, note: 'כל התמונות, אנשי הקשר והקבצים' });
+      out.push({ emoji: v.emoji, name: 'העברת נתונים כולל היסטוריית WhatsApp', price: 399, note: 'כולל כל השיחות בוואטסאפ' });
+    } else out.push({ emoji: v.emoji, name: v.name, price: v.price, note: v.note, label: v.label });
+  });
+  const rank = (n) => ['העברת נתונים', 'חיישן', 'שקע', 'רמקול', 'קורוזיה'].findIndex((k) => n.includes(k));
+  return out.sort((x, y) => rank(x.name) - rank(y.name) || 0);
+}
+const svcImg = (n) => (/WhatsApp/.test(n) && /כולל/.test(n) ? 'data-wa' : /העברת נתונים/.test(n) ? 'data' : /חיישן/.test(n) ? 'sensor' : /שקע/.test(n) ? 'charging' : /רמקול|מסרק/.test(n) ? 'speaker' : 'water');
+const svcShort = (n) => (/WhatsApp/.test(n) && /כולל/.test(n) ? 'העברת נתונים + WhatsApp' : /העברת נתונים/.test(n) ? 'העברת נתונים' : n.replace(/^החלפת /, '').replace(' / ', '/'));
+function servicesBlock() {
+  const list = labServices();
+  if (!list.length) return '';
+  return `<div class="section" style="margin-top:12px"><div class="svc-box" style="border:2px solid var(--accent, #00d4ff);border-radius:18px;padding:12px 10px 6px;background:rgba(0,212,255,.06)">
+    <div class="series-title" style="margin:0 6px 8px">🛠 תיקונים נפוצים</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 2px 6px">${list.map((v, i) => `
+      <div class="card" style="padding:8px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px">
+        <img src="img/svc/${svcImg(v.name)}.svg" alt="" width="44" height="44" style="width:44px;height:44px;border-radius:11px">
+        <div style="font-size:12px;font-weight:700;line-height:1.25;min-height:30px">${esc(svcShort(v.name))}</div>
+        <div class="price" style="font-size:13px">${v.label && /–/.test(v.label) ? 'מ־' : ''}${money(v.price)}</div>
+        <button class="add" data-svc="${i}" aria-label="הוספה לעגלה" style="width:30px;height:30px">${icon('plus')}</button>
+      </div>`).join('')}</div></div></div>
+    <div class="series-title">🔧 כל התיקונים לפי דגם</div>`;
+}
+
 function itemSheet(r, admin) {
   const name = `${r.name}${r.type ? ' (' + r.type + ')' : ''}`;
   const sh = openSheet(`
     <header class="sheet-head"><span class="tag accent">${xpIcon(r.cat)} ${esc(r.cat)}</span><button class="icon-btn" data-close>${icon('x')}</button></header>
-    ${r.img ? `<img src="${esc(r.img)}" alt="" style="display:block;max-width:100%;max-height:180px;margin:0 auto 10px;border-radius:12px;background:#fff;object-fit:contain">` : ''}
+    ${r.img ? `<img src="${esc(CONFIG.siteUrl + '/api/xp-img?u=' + encodeURIComponent(r.img))}" alt="" style="display:block;max-width:100%;max-height:180px;margin:0 auto 10px;border-radius:12px;background:#fff;object-fit:contain">` : ''}
     <div class="detail-title">${esc(name)}</div>
     <div class="detail-price">${money(r.price)} <small>כולל מע"מ</small></div>
     <div class="kv">
@@ -262,7 +298,7 @@ function itemSheet(r, admin) {
       ${admin ? `<div><span>מחיר Total Phone</span><span>${money(r.tpPrice)} · ${r.tpStock ? 'במלאי אצלם' : 'אזל אצלם'}</span></div><div><span>המלאי שלי</span><span>${r.mine || 0}</span></div>` : ''}
     </div>
     <div class="sheet-actions">
-      ${xpGroup(r.cat) === 'parts' ? `<button class="btn primary big" id="rs-book">${icon('wrench')} הזמנת תיקון</button>` : ''}
+      ${xpGroup(r.cat, r.name) === 'parts' ? `<button class="btn primary big" id="rs-book">${icon('wrench')} הזמנת תיקון</button>` : ''}
       <div class="pay-row">${r.inStock ? `<button class="btn soft" id="rs-cart">${icon('cart')} לעגלה</button>` : ''}<button class="btn wa" id="rs-ask">${icon('chat')} שאלה</button></div>
     </div>`);
   $('#rs-book', sh.el)?.addEventListener('click', () => { sh.close(); openBooking({ device: r.name, problem: /סולל/.test(r.cat + r.name) ? 'battery' : /מסכי/.test(r.cat) ? 'screen' : 'other', note: `${name} · מק״ט ${r.sku} · ${money(r.price)}` }); });
@@ -332,7 +368,7 @@ export function shopScreen() {
       const list = DB.shop.new.filter((p) => match(p.name));
       const secs = {}; list.forEach((p) => ((secs[p.section] ||= []).push(p)));
       html = Object.entries(secs).map(([t, ps]) => `<div class="section"><div class="sec-head"><h3>${esc(t)}</h3></div><div class="grid2">${ps.map((p) => prodCard(p, 'new')).join('')}</div></div>`).join('');
-      if (list.length) html = `<div class="section"><div class="banner">${icon('tag')}<span><b>50% הנחה</b> על תיקון לכל רוכש מכשיר · יבואן רשמי</span></div></div>` + html;
+      if (list.length) html = `<div class="section"><div class="banner">${icon('tag')}<span><b>50% הנחה</b> על העברת נתונים לכל רוכש מכשיר · יבואן רשמי</span></div></div>` + html;
     } else if (seg === 'used') {
       const list = DB.shop.used.filter((p) => match(p.name));
       const add = account.admin ? `<div class="section"><button class="btn primary big" data-go="quickadd" style="width:100%">${icon('plus')} 📸 העלאת מכשיר יד 2</button></div>` : '';
