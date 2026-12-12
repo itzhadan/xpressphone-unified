@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הנקמות שלי</title>
+<meta name="claude:search" content="A playful pink Hebrew page titled My Revenges. Tap the big plus button to open an arsenal of small, silly revenges like replying late to texts, then add them to a pending-revenge queue at the top. You can also file a custom revenge claim of your own. Looks like a cute pink phone app.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="הנקמות שלי">
+<meta name="theme-color" content="#ff2e88">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--dp:light-dark(#d6578e,#e2568f);--bar:light-dark(#fce8f0,#151114);--barInk:light-dark(#c2185b,#ff8fb8);--bg:light-dark(#f7f5f6,#110e10);--hero:light-dark(#fce8f0,#1a1518);--heroInk:light-dark(#6b5a63,#b4a3ab);--card:light-dark(#fff,#1d181b);--ink:light-dark(#3a0a24,#f3ecef);--soft:light-dark(#7a6a72,#a3949b);--hot:light-dark(#e8679b,#ec5f98);--deep:light-dark(#c2185b,#ff8fb8);--deepX:light-dark(#c2185b,#ff5fa6);--line:light-dark(#ece4e8,#2b2428)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:8;background:var(--dp);color:#fff;padding:max(10px,env(safe-area-inset-top)) 14px 10px;box-shadow:0 2px 12px #7a0f3d40}
+.topin{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;flex:1}
+.hi{font-size:13px;color:#ffd6e8;font-weight:600}
+.app{max-width:560px;margin:0 auto;padding:0 16px 140px}
+.url{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--soft);direction:ltr;box-shadow:0 2px 0 var(--line)}
+.url svg{flex:none}
+.hero{text-align:center;padding:22px 16px 22px;margin:0 -16px;background:var(--hero);border-radius:0 0 30px 30px}
+.hero h1{margin:0;font-size:clamp(34px,9vw,50px);line-height:1.05;font-weight:800;color:#fff}
+.hero p{margin:0;color:var(--heroInk)}
+.kick{color:#ffd6e8;font-weight:700;font-size:16px;margin-bottom:2px}.kick:empty{display:none}
+.stats{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.stats span{background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.stats b{color:inherit}
+.stats .stp{background:#e8174a;color:#fff}.stats .std{background:#1fa35b;color:#fff}
+</style>
+<style>
+/* ---- layout: same for web and phone ---- */
+.install{display:none}
+.install:not([hidden]){display:flex;align-items:center;gap:10px;background:var(--card);border:2px dashed var(--hot);border-radius:16px;padding:10px 14px;margin-top:14px;font-weight:600;font-size:14px}
+.install span{flex:1}.install button{border:0;background:var(--hot);color:#fff;border-radius:999px;min-height:38px;padding:0 14px;font-weight:700}.install #instX{background:none;color:var(--soft)}
+.topin{display:grid!important;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
+.brand{justify-content:center}
+.avatar{width:44px;height:44px;border-radius:50%;border:2px solid #ffffffaa;background:#ffffff26;color:#fff;font-weight:800;font-size:18px;display:grid;place-items:center;padding:0;justify-self:end;overflow:hidden}
+.avatar:empty{visibility:hidden}
+.hero{padding:18px 16px 22px}
+.fab{left:auto!important;right:max(18px,calc(50% - 262px))}
+.fab-l{left:auto!important;right:max(18px,calc(50% - 262px))}
+.bomiB{right:auto!important;left:max(16px,calc(50% - 264px))}
+@media (min-width:860px){
+ .topin{max-width:1180px!important}
+ .app{max-width:1180px;padding:0 24px 120px}
+ .hero{margin:0 calc(50% - 50vw);border-radius:0 0 30px 30px;padding:22px 24px 26px}
+ .cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+ .fab,.fab-l{right:max(24px,calc(50% - 566px))}
+ .bomiB{left:max(24px,calc(50% - 566px))!important}
+ .sheet{max-width:640px;bottom:auto;top:50%;border-radius:28px;max-height:86vh;transform:translateY(-50%) scale(.96);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+ .open .sheet{transform:translateY(-50%);opacity:1;pointer-events:auto}
+ .bomi{inset:auto auto 24px max(24px,calc(50% - 566px));width:400px;height:600px;border-radius:26px;transform:translateY(20px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+ .bomiOpen .bomi{transform:none;opacity:1;pointer-events:auto}
+ .auth .abox{width:420px}
+}
+</style>
+<style>
+/* delicate light theme */
+.top{background:var(--bar)!important;color:var(--barInk)!important;box-shadow:0 1px 0 var(--line),0 4px 14px light-dark(#c2185b12,#0004)!important}
+.brand svg path:first-child{fill:var(--barInk)}.brand svg path:last-child{fill:var(--bar)}
+.burger{background:light-dark(#fbeef3,#ffffff26)!important}.burger i{background:var(--barInk)!important}
+.avatar{border-color:light-dark(#f0c2d4,#ffffffaa)!important;background:light-dark(#fbeef3,#ffffff26)!important;color:var(--barInk)!important}
+.stats .stp{background:light-dark(#fdecef,#e8174a)!important;color:light-dark(#c8264f,#fff)!important}
+.stats .std{background:light-dark(#e8f6ee,#1fa35b)!important;color:light-dark(#1b7a45,#fff)!important}
+.pend{border-inline-start-color:light-dark(#f2a7b8,#e8174a)!important;border-inline-start-width:3px!important}
+.done{border-inline-start-color:light-dark(#a8dcbc,#1fa35b)!important;border-inline-start-width:3px!important}
+.fab{box-shadow:0 8px 22px light-dark(#d6578e40,#c2185b77),0 0 0 6px var(--bg)!important}
+.bomiB{background:light-dark(#fff,var(--ink))!important;color:light-dark(#c2185b,var(--bg))!important;box-shadow:0 4px 16px light-dark(#c2185b22,#3a0a2440)!important;border:1px solid var(--line)!important}
+.item{box-shadow:0 1px 0 var(--line),0 2px 10px light-dark(#c2185b0d,#0000)!important}
+.okb{background:var(--hot)!important}
+.dot{background:var(--hot)!important}
+.fab-l{color:var(--deep)}
+</style>
+<style>
+/* refined dark */
+.top{box-shadow:none!important}
+.burger{background:light-dark(#fbeef3,#231c20)!important}
+.avatar{border-color:light-dark(#f0c2d4,#3a2e34)!important;background:light-dark(#fbeef3,#231c20)!important}
+.nag{background:light-dark(#fdeef4,#2a1820)!important;color:light-dark(#b3125a,#ff8fb8)!important}
+.bomiB{background:light-dark(#fff,#1d181b)!important;color:light-dark(#c2185b,#ff8fb8)!important;border:1px solid var(--line)!important}
+.pgb{background:light-dark(#f3cfdd,#2a2226)!important}
+.seg [aria-selected=true]{background:light-dark(var(--bg),#2a2226)!important}
+.ib{background:light-dark(var(--bg),#272024)!important}
+.ib.on{background:var(--hot)!important;color:#fff}
+.done{background:light-dark(#f6fbf8,#15201a)!important}
+.sw{background:light-dark(var(--bg),#272024)!important}
+.pill{background:light-dark(var(--bg),#272024)!important}
+.empty{border-color:light-dark(var(--line),#2f272c)!important}
+.mnav>button,.mrowt{background:light-dark(var(--card),#1d181b)!important}
+.prof{background:light-dark(var(--dp),#2a1820)!important;color:light-dark(#fff,#ffd6e6)!important}
+.bh{background:light-dark(var(--dp),#1d181b)!important;border-bottom:1px solid var(--line)}
+.fab{color:#fff}
+.sheet,.menu,.bomi{background:light-dark(var(--bg),#151114)!important}
+.sheet,.bomi{border:1px solid light-dark(transparent,#2b2428)}
+.item{box-shadow:0 1px 0 var(--line)!important}
+.tabs button,.chips button{background:light-dark(var(--card),#1d181b)}
+</style>
+<div class="top"><div class="topin"><button class="burger" id="burger" aria-label="תפריט"><i></i><i></i><i></i></button><div class="brand"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.4C1 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.8 3.8 4.4 7.1C19.5 16.4 12 21 12 21z"/><path fill="#c2185b" d="M13 7l-3 5h2.5L11 17l4-6h-2.5L14 7z"/></svg>הנקמות שלי</div><button class="avatar" id="avatar" aria-label="החשבון שלי"></button></div></div>
+<div class="app">
+<header class="hero">
+<p>משלוחי נקמה קטנים, מתוקים ומרושעים בדיוק במידה</p>
+<div class="prog"><div class="pgt"><b id="pgTxt">עוד לא התחלנו</b><span id="pgPct">0%</span></div><div class="pgb"><i id="pgBar"></i></div></div>
+</header>
+<div class="install" id="install" hidden><span>רוצה את זה כאפליקציה באייפון? הוסיפי למסך הבית</span><button id="instGo">איך?</button><button id="instX" aria-label="סגירה">✕</button></div>
+<style>
+.prog{max-width:420px;margin:14px auto 0;text-align:start}
+.pgt{display:flex;justify-content:space-between;font-size:14px;color:var(--heroInk);margin-bottom:6px}.pgt b{color:var(--ink)}
+.pgb{height:10px;border-radius:99px;background:light-dark(#fdecef,#ffffff22);overflow:hidden}
+.pgb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#46c37b,#1fa35b);border-radius:99px;transition:width .6s ease}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin:18px 0 4px;position:sticky;top:72px;z-index:4}
+.seg button{border:0;background:none;border-radius:999px;min-height:46px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--soft)}
+.seg b{min-width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font-size:13px;padding:0 7px}
+.seg [data-tab=p] b{background:light-dark(#fdecef,#e8174a33);color:light-dark(#c8264f,#ff8da6)}
+.seg [data-tab=d] b{background:light-dark(#e8f6ee,#1fa35b33);color:light-dark(#1b7a45,#7fe0a8)}
+.seg [aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0001}
+.sd{width:9px;height:9px;border-radius:50%}.sd.r{background:#e8174a}.sd.g{background:#1fa35b}
+.sh2{justify-content:flex-start}
+.sh2 .cnt{font-size:13px;border-radius:99px;padding:2px 10px;margin-inline-start:4px}
+.sh2.r .cnt{background:light-dark(#fdecef,#e8174a33);color:light-dark(#c8264f,#ff8da6)}
+.sh2.g .cnt{background:light-dark(#e8f6ee,#1fa35b33);color:light-dark(#1b7a45,#7fe0a8)}
+.sh2 .ck{width:22px;height:22px;border-radius:50%;background:#1fa35b;color:#fff;display:grid;place-items:center;font-size:13px}
+.done .t{text-decoration:none!important;opacity:1!important}
+.done{background:light-dark(#f6fbf8,#1fa35b14)!important}
+.done .tx::before{content:"";}
+@media (max-width:859px){
+ .sh2{display:none!important}
+ [data-tab=p] #secD,[data-tab=d] #secP{display:none}
+ .sec{padding-top:10px}
+}
+@media (min-width:860px){.seg{display:none}}
+</style>
+<div class="seg" role="tablist"><button role="tab" data-tab="p" aria-selected="true"><span class="sd r"></span>ממתינות<b id="nPend">0</b></button><button role="tab" data-tab="d" aria-selected="false"><span class="sd g"></span>בוצעו<b id="nDone">0</b></button></div>
+<div class="cols">
+
+<style>
+.sec h2{font-size:20px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--hot);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--line)}
+.item .tx{flex:1}
+.item .t{font-weight:600}
+.item .s{font-size:13px;color:var(--soft)}
+.pill{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--deep);font-weight:600;white-space:nowrap}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);display:grid;place-items:center;flex:none}
+.ib.ok{background:var(--hot);color:#fff}
+.empty{text-align:center;color:var(--soft);padding:22px;border:2px dashed var(--line);border-radius:18px}
+.done .t{text-decoration:line-through;opacity:.6}
+.clear{border:0;background:none;color:var(--soft);text-decoration:underline;font-size:14px;margin-top:8px;padding:10px}
+.radar{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px 14px;margin-bottom:10px;box-shadow:0 3px 0 var(--line)}
+.radar .tx{flex:1;font-size:14px}.radar b{display:block;font-size:15px}
+.sw{border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:700;background:var(--bg)}
+.sw[aria-pressed=true]{background:var(--hot);color:#fff}
+.place{color:var(--deep);font-weight:600}
+.nag{background:light-dark(#fdeef4,var(--hot));color:light-dark(#b3125a,#fff);border-radius:18px;padding:12px 16px;margin-bottom:10px;font-weight:600}
+.nag[hidden]{display:none}
+.ib.on{background:var(--hot);color:#fff}
+.dlg{position:fixed;inset:0;display:none;place-items:center;background:#3a0a2499;z-index:25;padding:16px}
+.dlg.show{display:grid}
+.box{background:var(--bg);border-radius:24px;padding:20px;width:min(420px,100%);display:grid;gap:10px}
+.box h4{margin:0;font-size:20px;color:var(--deep)}
+.box p{margin:0;font-size:14px;color:var(--soft)}
+.box input{width:100%;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.ghost{border:0;border-radius:14px;background:var(--card);font-weight:600;padding:12px;min-height:44px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+<section class="sec" id="secP">
+<h2 class="sh2 r"><span class="dot"></span>ממתינות לנקמה<b class="cnt" id="cP">0</b></h2>
+<div class="nag" id="nag" hidden></div>
+<div class="radar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--hot)" stroke-width="2.2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div class="tx"><b>רדאר נקמות</b><span id="rStat">כשתעברי ליד מקום של נקמה, אשאל אם היא בוצעה</span></div><button class="sw" id="rBtn" aria-pressed="false">הפעלה</button></div>
+<div class="list" id="pending"></div>
+</section>
+<section class="sec" id="secD">
+<h2 class="sh2 g"><span class="ck">✓</span>נקמות שבוצעו<b class="cnt" id="cD">0</b></h2>
+<div class="list" id="done"></div>
+<button class="clear" id="clearDone" hidden>לנקות היסטוריה</button>
+</section>
+</div>
+</div>
+
+<style>
+.fab{position:fixed;bottom:24px;left:max(18px,calc(50% - 262px));width:78px;height:78px;border-radius:50%;border:0;background:var(--dp);color:#fff;box-shadow:0 8px 24px #c2185b77,0 0 0 6px var(--bg);display:grid;place-items:center;z-index:5;transition:transform .2s}
+.fab:active{transform:scale(.92)}
+.fab-l{position:fixed;bottom:108px;left:max(18px,calc(50% - 262px));width:78px;text-align:center;font-size:13px;font-weight:600;color:var(--deep);z-index:5;white-space:nowrap}
+.sheet-bg{position:fixed;inset:0;background:#3a0a2499;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+.sheet{position:fixed;inset-inline:0;bottom:0;max-width:560px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 16px 28px;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1.1);z-index:10}
+.open .sheet-bg{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.sh{display:flex;justify-content:space-between;align-items:center}
+.sh h3{margin:0;font-size:24px;color:var(--deep)}
+.tabs{display:flex;gap:8px;margin:12px 0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none}
+.tabs button{border:0;border-radius:999px;padding:10px 16px;background:var(--card);font-weight:600;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--hot);color:#fff}
+.ars .item{cursor:pointer;border:0;width:100%;text-align:start}
+.step[hidden]{display:none}
+.fld{display:grid;gap:8px;margin:14px 0}
+.fld>b{font-size:16px}
+.fld input{width:100%;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:2px solid var(--line);border-radius:999px;padding:8px 16px;background:var(--card);font-weight:600;min-height:44px}
+.chips button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.plst{font-size:14px;color:var(--deep);font-weight:600}
+.sub{font-size:15px;color:var(--soft);margin:14px 0 6px}
+.back{border:0;background:var(--card);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600}
+.pend{flex-wrap:wrap;border-inline-start:5px solid #e8174a}
+.done{border-inline-start:5px solid #1fa35b}.done .s::before{content:'✓ ';color:#1fa35b;font-weight:800}.pend .tx{flex-basis:100%}.acts{display:flex;gap:8px;width:100%;align-items:center}.acts .okb{margin-inline-start:auto;padding:0 12px;font-size:14px}.acts .ib{width:38px;height:38px}
+.grp{font-weight:800;color:var(--deep);margin:12px 4px 2px;font-size:15px}
+.keep{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px}
+.keep input{width:20px;height:20px;accent-color:var(--hot)}
+.ars .item:active{transform:scale(.98)}
+.claim{background:var(--card);border-radius:22px;padding:16px;margin-top:18px;border:2px dashed var(--hot)}
+.claim h4{margin:0 0 4px;font-size:18px}
+.claim p{margin:0 0 10px;font-size:14px;color:var(--soft)}
+.claim input,.claim textarea{width:100%;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);margin-bottom:8px}
+.claim textarea{min-height:70px;resize:vertical}
+.go{width:100%;border:0;border-radius:14px;background:var(--hot);color:#fff;font-weight:800;font-size:17px;padding:14px;min-height:48px}
+.toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-300%);opacity:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;z-index:20;transition:transform .3s,opacity .3s;white-space:nowrap}
+.toast.show{transform:translate(-50%,max(0px,env(safe-area-inset-top)));opacity:1}
+.okb{border:0;border-radius:999px;background:var(--hot);color:#fff;font-weight:700;padding:0 14px;min-height:44px;white-space:nowrap;flex:none}
+.party{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.bal{position:absolute;bottom:-140px;width:58px;height:72px;border-radius:50% 50% 48% 52%/55% 55% 45% 45%;animation:up var(--d) cubic-bezier(.3,.1,.6,1) forwards}
+.bal b{position:absolute;inset:0;border-radius:50%;opacity:0;animation:burst .45s ease-out forwards;animation-delay:inherit}
+.bal .pf{position:absolute;top:20%;left:-6px;font-weight:900;font-size:18px;color:#fff;text-shadow:0 2px 0 #d4005f;opacity:0;animation:pf .6s ease-out forwards}
+@keyframes burst{0%{opacity:1;box-shadow:0 0 0 0 #fff}100%{opacity:0;box-shadow:0 -40px 0 -20px #ffd23f,30px -25px 0 -20px #fff,40px 10px 0 -20px #ff2e88,25px 38px 0 -20px #3ec7ff,-25px 38px 0 -20px #ffd23f,-40px 10px 0 -20px #fff,-30px -25px 0 -20px #c13cff}}
+@keyframes pf{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.5) translateY(-10px)}}
+.bal::after{content:"";position:absolute;top:100%;left:50%;width:1.5px;height:60px;background:#0004}
+.bal::before{content:"";position:absolute;bottom:-6px;left:calc(50% - 5px);border:5px solid transparent;border-bottom-color:inherit;border-top:0}
+.bal i{position:absolute;top:14%;left:22%;width:14px;height:20px;border-radius:50%;background:#fff8;transform:rotate(25deg)}
+@keyframes up{0%{transform:none}88%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:1}93%{transform:translate(var(--x),var(--y)) scale(1.35);opacity:1;background-color:inherit}100%{transform:translate(var(--x),var(--y)) scale(1.5);opacity:0}}
+.bal.pop{animation-name:up}
+.conf{position:absolute;top:-20px;width:10px;height:14px;animation:fall var(--d) linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(720deg)}}
+.big{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) scale(.3);font-size:clamp(30px,9vw,54px);font-weight:800;color:var(--deep);text-align:center;text-shadow:0 3px 0 #fff;animation:pop 2.6s ease forwards;white-space:nowrap}
+@keyframes pop{15%{transform:translate(-50%,-50%) scale(1.15)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+</style>
+<button class="fab" id="fab" aria-label="אוסף נקמה"><svg width="34" height="34" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<div id="wrap">
+<div class="sheet-bg" id="bg"></div>
+<div class="sheet" role="dialog" aria-label="אוסף נקמה">
+<div class="grab"></div>
+<div class="step" id="s1">
+<div class="sh"><h3>נקמה חדשה</h3><button class="ib" id="close" aria-label="סגירה"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="fld"><b>נגד מי?</b><div class="chips" id="pplChips"></div><input id="dWho" placeholder="או שם חדש" maxlength="30"></div>
+<div class="fld"><b>על מה? (סעיף האשמה)</b><input id="dWhy" placeholder="למשל: שכח את יום השנה" maxlength="120"></div>
+<div class="fld"><b>איפה? (לא חובה)</b><input id="dPlName" placeholder="שם המקום (למשל: הבית שלו)" maxlength="40">
+<button type="button" class="ghost" id="dHere">אני שם עכשיו, לשמור מיקום</button>
+<input id="dLink" placeholder="או להדביק קישור מגוגל מפות / וייז" dir="ltr">
+<span class="plst" id="dPlSt"></span></div>
+<button type="button" class="go" id="toS2">להציג את הנקמות</button>
+</div>
+<div class="step" id="s2" hidden>
+<div class="sh"><button class="back" id="back">חזרה</button><h3 id="s2T">ארסנל הנקמות</h3><button class="ib" id="close2" aria-label="סגירה"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="mineWrap"><div class="sub" id="mineT"></div><div class="list ars" id="mine"></div></div>
+<div class="sub">הארסנל הקבוע</div>
+<div class="tabs" id="tabs"></div>
+<div class="list ars" id="arsenal"></div>
+<form class="claim" id="claim">
+<h4>לא מצאת? תמציאי נקמה חדשה</h4>
+<p>היא תיכנס לתור ההמתנה, ואפשר לשמור אותה גם בארסנל של האדם הזה לפעם הבאה</p>
+<textarea id="cWhat" placeholder="מה הנקמה?" maxlength="160" required></textarea>
+<input id="cSub" placeholder="פירוט קטן (לא חובה)" maxlength="80">
+<label class="keep"><input type="checkbox" id="cKeep" checked><span id="cKeepL">לשמור בארסנל שלו</span></label>
+<button class="go" type="submit">הוספת הנקמה</button>
+</form>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="dlg" id="pDlg"><form class="box" id="pForm"><h4>הוספת מקום לנקמה</h4><p>כשתעברי ליד המקום הזה, הרדאר ישאל אם הנקמה בוצעה. המיקום נשמר רק בטלפון שלך.</p>
+<input id="pName" placeholder="שם המקום (למשל: הבית שלו)" maxlength="40">
+<button type="button" class="go" id="pHere">אני כאן עכשיו, לשמור</button>
+<p>או להדביק קישור מגוגל מפות / וייז:</p>
+<input id="pLink" placeholder="https://maps.google.com/..." dir="ltr">
+<div class="row2"><button type="submit" class="ghost">שמירה מהקישור</button><button type="button" class="ghost" id="pCancel">ביטול</button></div></form></div>
+<div class="dlg" id="mDlg"><div class="box"><h4>העברת נקמה</h4><p id="mS"></p><div class="chips" id="mChips"></div><input id="mNew" placeholder="או לאדם חדש" maxlength="30"><div class="row2"><button class="go" id="mGo">העברה</button><button class="ghost" id="mNo">ביטול</button></div></div></div>
+<div class="dlg" id="aDlg"><div class="box"><h4 id="aT"></h4><p id="aS"></p><div class="row2"><button class="go" id="aYes">כן, בוצע!</button><button class="ghost" id="aNo">עוד לא</button></div></div></div>
+
+<style>
+.help{border:0;background:var(--card);color:var(--deep);border-radius:999px;padding:0 16px;min-height:40px;font-weight:700;margin-top:12px;box-shadow:0 2px 0 var(--line)}
+.tour{position:fixed;inset:0;z-index:40;background:#2a0f1f;color:#fff;display:none;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+.tour.show{display:flex}
+.bars{display:flex;gap:4px;direction:rtl}.bars i{flex:1;height:4px;border-radius:4px;background:#ffffff40;overflow:hidden}.bars i b{display:block;height:100%;width:0;background:#fff}
+.bars i.d b{width:100%}.bars i.a b{animation:fill var(--t) linear forwards}.tour.paused .bars i.a b,.tour.paused .stage *{animation-play-state:paused!important}
+@keyframes fill{to{width:100%}}
+.ttop{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.ttop span{font-weight:800;color:#ff8cc0}.ttop button{border:0;background:#ffffff22;color:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700}
+.stage{flex:1;display:grid;place-items:center;position:relative;min-height:0}
+.phone{width:min(250px,62vw);aspect-ratio:9/17;max-height:52vh;background:#ffd6e8;border:6px solid #111;border-radius:34px;position:relative;overflow:hidden;color:#3a0a24;box-shadow:0 20px 60px #ff2e8855}
+.cap{text-align:center;max-width:460px;margin:0 auto}
+.cap h3{margin:0 0 6px;font-size:clamp(24px,6.5vw,32px);line-height:1.1;color:#fff}
+.cap p{margin:0;font-size:17px;color:#ffd6e8;min-height:3.2em;white-space:pre-line}
+.tnav{display:flex;gap:10px;margin-top:14px}.tnav button{flex:1;border:0;border-radius:14px;min-height:48px;font-weight:800;font-size:16px}
+.tnav .nx{background:#ff2e88;color:#fff}.tnav .pv,.tnav .pp{background:#ffffff22;color:#fff;flex:0 0 64px}
+/* scene parts */
+.sc{position:absolute;inset:0;padding:22px 12px;display:flex;flex-direction:column;gap:8px;font-size:11px}
+.mh{font-weight:800;color:#d4005f;text-align:center;font-size:16px}
+.mc{background:#fff;border-radius:10px;padding:8px;box-shadow:0 2px 0 #ffc0dc;font-weight:600}
+.mfab{position:absolute;bottom:16px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:#ff2e88;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:300}
+.ring{position:absolute;border-radius:50%;border:3px solid #ff2e88;animation:ring 1.4s ease-out infinite}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(2);opacity:0}}
+.finger{position:absolute;width:26px;height:26px;border-radius:50%;background:#ffffffcc;border:3px solid #3a0a24;animation:tap 1.4s ease-in-out infinite}
+@keyframes tap{0%,100%{transform:translateY(14px) scale(1)}50%{transform:translateY(0) scale(.85)}}
+.fld2{background:#fff;border:2px solid #ffc0dc;border-radius:9px;padding:7px;white-space:nowrap;overflow:hidden}
+.fld2 span{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;width:0;animation:type 1.2s steps(14) forwards}
+@keyframes type{to{width:100%}}
+.lb{font-weight:800;margin-top:4px}
+.pop{opacity:0;animation:pop2 .5s ease forwards}
+@keyframes pop2{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
+.hl{animation:hl 1s ease infinite alternate}
+@keyframes hl{to{box-shadow:0 0 0 3px #ff2e88;background:#ffe3f0}}
+.rb{display:flex;gap:6px;justify-content:flex-start;align-items:center}
+.rb i{width:30px;height:30px;border-radius:50%;background:#ffd6e8;display:grid;place-items:center;font-style:normal;font-size:13px;opacity:.5;animation:on .4s forwards}
+@keyframes on{to{opacity:1;background:#ff2e88;color:#fff;transform:scale(1.15)}}
+.rb em{margin-inline-start:auto;background:#ff2e88;color:#fff;border-radius:99px;padding:6px 9px;font-style:normal}
+.tag{font-size:12px;text-align:center;color:#d4005f;font-weight:800;min-height:16px}
+.tbal{position:absolute;bottom:-60px;width:34px;height:42px;border-radius:50%;animation:rise 3s ease-in forwards}
+@keyframes rise{to{transform:translateY(-560px)}}
+.map{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffe9f3 0 26px,#fff 26px 28px),repeating-linear-gradient(90deg,#ffe9f3 0 26px,#fff 26px 28px);background-blend-mode:multiply}
+.dlg2{position:absolute;inset:auto 10px 18px;background:#fff;border-radius:14px;padding:10px;text-align:center;font-weight:700;box-shadow:0 6px 20px #0003}
+.dlg2 b{display:block;color:#d4005f;font-size:14px}
+.walker{position:absolute;bottom:40%;width:16px;height:16px;border-radius:50%;background:#3ec7ff;border:3px solid #fff;animation:walk 2.2s ease-out forwards}
+@keyframes walk{from{right:8%}to{right:42%}}
+.cal{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 0 #ffc0dc}
+.cal div{background:#ff3b30;color:#fff;text-align:center;font-weight:800;padding:4px}
+.cal p{margin:0;padding:8px;font-weight:700}
+.safari{position:absolute;inset:auto 0 0;background:#f2f2f7;padding:8px 10px 14px;display:flex;justify-content:space-around;align-items:center;color:#0a84ff;font-size:16px}
+.share{width:22px;height:22px}
+.sheetm{position:absolute;inset:auto 0 0;background:#f2f2f7;border-radius:16px 16px 0 0;padding:10px;transform:translateY(100%);animation:up2 .5s ease forwards;display:grid;gap:6px}
+@keyframes up2{to{transform:none}}
+.sheetm div{background:#fff;border-radius:9px;padding:8px;font-weight:600;color:#111;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:30px 14px;position:absolute;inset:0;background:linear-gradient(160deg,#5b2a86,#ff6fa9)}
+.grid i{aspect-ratio:1;border-radius:22%;background:#ffffff55}
+.grid .me{background:#ff2e88;display:grid;place-items:center;opacity:0;animation:pop2 .5s ease forwards}
+.grid small{display:block;color:#fff;font-size:9px;text-align:center;margin-top:3px}
+.d1{animation-delay:.6s!important}.d2{animation-delay:1.4s!important}.d3{animation-delay:2.2s!important}.d4{animation-delay:3s!important}.d5{animation-delay:3.8s!important}
+.ph1,.ph2,.ph3{position:absolute;inset:0;opacity:0;animation:phase var(--len) linear forwards}
+.ph1{--len:2.4s;animation-name:ph1}.ph2{animation-name:ph2;--len:5s}.ph3{animation-name:ph3;--len:9s}
+@keyframes ph1{0%,92%{opacity:1}100%{opacity:0}}
+@keyframes ph2{0%,48%{opacity:0}52%,94%{opacity:1}100%{opacity:0}}
+@keyframes ph3{0%,55%{opacity:0}60%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bars i.a b{width:100%}}
+</style>
+<style>
+.auth{position:fixed;inset:0;z-index:35;background:var(--bg);display:grid;place-items:center;padding:20px;overflow-y:auto}
+.auth[hidden]{display:none}
+.abox{width:min(380px,100%);display:grid;gap:12px;text-align:center}
+.abox h2{margin:0;font-size:clamp(34px,9vw,46px);line-height:1.05;color:var(--deep)}
+.abox p{margin:0;color:var(--soft)}
+.atabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);padding:5px;border-radius:999px}
+.atabs button{border:0;border-radius:999px;min-height:44px;font-weight:700;background:none}
+.atabs button[aria-pressed=true]{background:var(--hot);color:#fff}
+.abox input{width:100%;font-size:18px;border:2px solid var(--line);border-radius:14px;padding:13px;background:var(--card);text-align:center}
+.pin{letter-spacing:.6em;font-weight:800}
+.aerr{color:#e0004d;font-weight:700;min-height:1.4em;font-size:15px}
+.anote{font-size:13px}
+.who{display:flex;justify-content:center;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--soft);flex-wrap:wrap}
+.who b{color:var(--deep)}
+.who button{border:0;background:none;color:var(--soft);text-decoration:underline;min-height:40px;padding:0 6px}
+</style>
+<style>
+.burger{width:44px;height:44px;border:0;border-radius:12px;background:#ffffff26;display:grid;align-content:center;justify-items:center;gap:5px;flex:none}
+.burger i{display:block;width:20px;height:2.5px;border-radius:3px;background:#fff}
+.mbg{position:fixed;inset:0;background:#3a0a2499;z-index:15;opacity:0;pointer-events:none;transition:opacity .25s}
+.menu{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(340px,88vw);background:var(--bg);z-index:16;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 30px;transform:translateX(105%);transition:transform .3s ease}
+.mopen .mbg{opacity:1;pointer-events:auto}.mopen .menu{transform:none}
+.mhead{display:flex;align-items:center;gap:10px;margin:0 -16px 14px;padding:4px 16px 14px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;flex:1;font-size:22px}
+.prof{display:flex;align-items:center;gap:12px;background:var(--dp);color:#fff;border-radius:18px;padding:14px;margin-bottom:12px;border:0;width:100%;text-align:start}
+.prof b{display:block;font-size:17px}.prof small{color:#ffd6e8}.prof div{flex:1}
+.av{width:46px;height:46px;border-radius:50%;background:#ffffff33;color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+
+.mnav{display:grid;gap:8px}
+.mnav>button{display:flex;align-items:center;gap:12px;border:0;background:var(--card);border-radius:14px;min-height:56px;padding:0 12px;font-weight:700;font-size:16px;text-align:start}
+.mnav>button .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.mnav>button .ch{color:var(--soft);font-size:20px}
+.mrowt{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;min-height:56px;padding:0 12px;font-weight:700}
+.mnav>button .ch,.mnav>button .ic{flex:none}
+.mnav>button[aria-expanded=true]{box-shadow:0 0 0 2px var(--hot)}.mnav>button[aria-expanded=true] .ch{transform:rotate(-90deg)}
+.mpanel{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:10px}
+.mpanel[hidden]{display:none}
+.mpanel label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.mpanel input,.mpanel select{width:100%;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.mpanel p{margin:0;font-size:13px;color:var(--soft)}
+.tg{display:flex!important;grid-template-columns:none;align-items:center;justify-content:space-between}
+.tg input{width:52px;height:30px;appearance:none;border-radius:99px;background:var(--line);position:relative;border:0;padding:0;cursor:pointer;flex:none}
+.tg input::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:right .2s}
+.tg input:checked{background:var(--hot)}.tg input:checked::after{right:25px}
+.mrow{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.mrow span{flex:1;font-size:14px}
+.mrow button{border:0;background:var(--bg);border-radius:10px;min-height:36px;min-width:36px;padding:0 10px;font-weight:600}
+.mgrp{font-weight:800;color:var(--deep);margin-top:6px}
+.small{border:0;background:var(--bg);border-radius:12px;min-height:44px;font-weight:700;padding:0 12px}
+.bio{display:none;border:2px solid var(--hot);background:var(--card);color:var(--deep);border-radius:14px;min-height:50px;font-weight:800;font-size:16px}
+.bio.on{display:block}
+</style>
+<div class="mbg" id="mbg"></div>
+<nav class="menu" id="menu" aria-label="תפריט">
+<div class="mhead"><h3>הגדרות</h3><button class="ib" id="mClose" aria-label="סגירה"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<button class="prof" data-sec="acc" aria-expanded="false"><span class="av" id="mAv"></span><div><b>ברוכה הבאה, <span id="mName"></span></b><small>החשבון, הקוד והחלפת משתמשת</small></div><span>‹</span></button>
+<div class="mnav">
+<label class="mrowt tg"><span class="ic" style="background:#3a2a4a"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg></span><span style="flex:1">מצב כהה</span><input type="checkbox" id="darkOn"></label>
+<div class="mpanel" id="sec-acc" hidden>
+<p>מחוברת בתור <b id="mName2"></b></p>
+<label>החלפת קוד (4 ספרות)<input id="newPin" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="קוד חדש"></label>
+<button class="small" id="savePin">שמירת הקוד החדש</button>
+<button class="small" id="switchU">החלפת משתמשת</button>
+<button class="small" id="logout">יציאה מהחשבון</button>
+</div>
+<button data-sec="bio" aria-expanded="false"><span class="ic" style="background:#7c4dff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M9 10v1M15 10v1M12 10v3h-1M9.5 16c1.5 1 3.5 1 5 0"/></svg></span><span style="flex:1">זיהוי ביומטרי</span><span class="ch">‹</span></button>
+<div class="mpanel" id="sec-bio" hidden>
+<label class="tg"><span>כניסה עם Face ID / טביעת אצבע</span><input type="checkbox" id="bioOn"></label>
+<p id="bioSt">אחרי ההפעלה, במסך הכניסה יופיע כפתור כניסה מהירה בלי קוד.</p>
+</div>
+<button data-sec="set" aria-expanded="false"><span class="ic" style="background:#5a6b7d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span style="flex:1">הגדרות</span><span class="ch">‹</span></button>
+<div class="mpanel" id="sec-set" hidden>
+<label>שעת התזכורת היומית<input type="time" id="setRt" value="20:00"></label>
+<label>טווח רדאר הנקמות<select id="setRad"><option value="60">60 מטר</option><option value="120">120 מטר</option><option value="250">250 מטר</option><option value="500">500 מטר</option></select></label>
+<button class="small" id="help">לצפות שוב בסרטון ההדרכה</button>
+<button class="small" id="wipe">מחיקת כל הנקמות שבוצעו</button>
+</div>
+<button data-sec="col" aria-expanded="false"><span class="ic" style="background:#ff8a00"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg></span><span style="flex:1">אוסף נקמות</span><span class="ch">‹</span></button>
+<div class="mpanel" id="sec-col" hidden>
+<p>הנקמות שהמצאת, לפי אנשים. אפשר להוסיף, למחוק ולשנות שם של אדם.</p>
+<div id="colList"></div>
+<label>להוסיף נקמה לאוסף<input id="colWho" placeholder="של מי? (שם)" maxlength="30"><input id="colWhat" placeholder="מה הנקמה?" maxlength="160"></label>
+<button class="small" id="colAdd">הוספה לאוסף</button>
+</div>
+<button id="mTour"><span class="ic" style="background:#ff2e88"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span style="flex:1">איך זה עובד? סרטון הדרכה</span><span class="ch">‹</span></button>
+<button id="mShare"><span class="ic" style="background:#1fa35b"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg></span><span style="flex:1">שיתוף עם חברה</span><span class="ch">‹</span></button>
+<button id="mOut"><span class="ic" style="background:#e8174a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></span><span style="flex:1">יציאה מהחשבון</span><span class="ch">‹</span></button>
+</div>
+</nav>
+<style>
+.bomiB{position:fixed;bottom:38px;right:max(16px,calc(50% - 264px));z-index:6;border:0;border-radius:999px;background:var(--ink);color:var(--bg);min-height:48px;padding:0 16px 0 12px;font-weight:800;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px #3a0a2440}
+.in .bomiB{display:flex}
+.bomiB i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#ff2e88,#c13cff);display:grid;place-items:center;font-style:normal;color:#fff;font-size:13px}
+.bomi{position:fixed;inset:auto 0 0;z-index:12;max-width:560px;margin:0 auto;height:min(78vh,640px);background:var(--bg);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px #3a0a2450;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .3s ease}
+.bomiOpen .bomi{transform:none}
+.bh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--dp);color:#fff;border-radius:26px 26px 0 0}
+.bh b{flex:1;font-size:18px}.bh small{display:block;font-weight:500;color:#ffd6e8;font-size:12px}
+.bh .bav{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ff2e88,#c13cff);display:grid;place-items:center;font-weight:900}
+.bh button{border:0;background:#ffffff26;color:#fff;width:40px;height:40px;border-radius:12px;font-size:18px}
+.bmsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bm{max-width:84%;padding:10px 14px;border-radius:18px;line-height:1.45;white-space:pre-line}
+.bm.ai{background:var(--card);align-self:flex-start;border-end-start-radius:6px;box-shadow:0 2px 0 var(--line)}
+.bm.me{background:var(--hot);color:#fff;align-self:flex-end;border-end-end-radius:6px}
+.bsug{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;align-self:stretch}
+.bsug div{flex:1}.bsug b{display:block}.bsug small{color:var(--soft)}
+.bsug button{border:0;background:var(--hot);color:#fff;border-radius:999px;min-height:40px;padding:0 12px;font-weight:700;white-space:nowrap}
+.bchips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.bchips button{border:2px solid var(--hot);background:var(--card);color:var(--deep);border-radius:999px;min-height:40px;padding:0 14px;font-weight:700}
+.bform{display:flex;gap:8px;padding:10px 14px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.bform input{flex:1;font-size:16px;border:2px solid var(--line);border-radius:999px;padding:10px 16px;background:var(--card)}
+.bform button{border:0;background:var(--dp);color:#fff;border-radius:50%;width:46px;height:46px;flex:none}
+.typing{opacity:.6}
+</style>
+<button class="bomiB" id="bomiB"><i>AI</i>BONI AI</button>
+<div class="bomi" id="bomi" role="dialog" aria-label="BONI AI">
+<div class="bh"><span class="bav">B</span><b>BONI AI<small>היועץ לנקמות מתאימות</small></b><button id="bReset" aria-label="שיחה חדשה">↻</button><button id="bClose" aria-label="סגירה">✕</button></div>
+<div class="bmsgs" id="bMsgs" aria-live="polite"></div>
+<div class="bchips" id="bChips"></div>
+<form class="bform" id="bForm"><input id="bIn" placeholder="ספרי לי מה קרה..." maxlength="200" autocomplete="off"><button aria-label="שליחה"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12l18-9-6 18-3-7z" transform="scale(-1,1) translate(-24,0)"/></svg></button></form>
+</div>
+<div class="auth" id="auth"><form class="abox" id="aForm" autocomplete="off">
+<div style="width:84px;margin:0 auto"><svg viewBox="0 0 24 24"><path fill="#ff2e88" d="M12 21s-7.5-4.6-9.6-9.4C1 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.8 3.8 4.4 7.1C19.5 16.4 12 21 12 21z"/><path fill="#fff" d="M13 7l-3 5h2.5L11 17l4-6h-2.5L14 7z"/></svg></div>
+<h2>הנקמות שלי</h2>
+<p id="aSub">כניסה עם שם משתמש וקוד של 4 ספרות</p>
+<div class="atabs"><button type="button" id="aIn" aria-pressed="true">כניסה</button><button type="button" id="aNew" aria-pressed="false">משתמשת חדשה</button></div>
+<input id="aName" placeholder="שם משתמש" maxlength="24" autocapitalize="off" spellcheck="false" required>
+<input id="aPin" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+<input id="aPin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="שוב את הקוד" hidden>
+<div class="aerr" id="aErr" role="alert"></div>
+<button type="button" class="bio" id="bioGo">כניסה עם Face ID</button>
+<button class="go" type="submit" id="aGo">כניסה</button>
+<p class="anote">כל משתמשת רואה רק את הנקמות שלה. חברה שרוצה להשתמש צריכה ליצור לעצמה שם משתמש אחר.</p>
+</form></div>
+<div class="tour" id="tour" role="dialog" aria-label="סרטון הדרכה">
+<div class="bars" id="tBars"></div>
+<div class="ttop"><span>הנקמות שלי · הדרכה</span><button id="tSkip">דלגי</button></div>
+<div class="stage" id="tStage"></div>
+<div class="cap"><h3 id="tH"></h3><p id="tP"></p></div>
+<div class="tnav"><button class="pv" id="tPrev" aria-label="הקודם">‹</button><button class="pp" id="tPause" aria-label="השהיה">II</button><button class="nx" id="tNext">הבא</button></div>
+</div>
+<script>
+{
+const ARS=[
+['הודעות','להחזיר לו SMS רק אחרי 3 שעות','והתירוץ: "לא ראיתי"','חמודה'],
+['הודעות','להשאיר אותו על "נקרא"','וי כחול ושקט מוחלט','אכזרית'],
+['הודעות','לענות רק "אוקיי."','עם נקודה בסוף. הנקודה חשובה','בינונית'],
+['הודעות','לענות "חחח" בלי לצחוק באמת','הוא ירגיש את זה','חמודה'],
+['הודעות','לשלוח הודעה קולית של 4 דקות','בלי אפשרות להאיץ','בינונית'],
+['הודעות','לשלוח 15 הודעות קצרות ברצף','מילה אחת בכל הודעה','בינונית'],
+['הודעות','לענות לכל שאלה בשאלה','"למה אתה שואל?"','חמודה'],
+['הודעות','לא לעשות לייק לסטורי שלו','אבל לצפות בו ראשונה','אכזרית'],
+['טלפון','לא לענות לשיחה אחת','ואז לשלוח "מה רצית?"','בינונית'],
+['טלפון','לשנות לו את השם באנשי הקשר','למשהו מצחיק במיוחד','חמודה'],
+['טלפון','להעלים לו את המטען לשעה','בדיוק כשהוא על 8%','אכזרית'],
+['בבית','לגנוב לו את השמיכה בלילה','כל השמיכה','בינונית'],
+['בבית','לשים עליו רגליים קרות','בלי אזהרה מוקדמת','חמודה'],
+['בבית','לאכול את הביס האחרון שלו','ולהגיד שהוא היה שלך','אכזרית'],
+['בבית','לבחור את הסרט הערב','בלי זכות ערעור','חמודה'],
+['בבית','הוא שוטף כלים היום','גזר דין סופי','בינונית'],
+['בבית','לשים את השיר שהוא הכי שונא','בלופ','בינונית'],
+['בבית','לראות פרק של הסדרה בלעדיו','ולרמוז שקרה משהו גדול','אכזרית'],
+['בבית','"אני בסדר."','כשאת ממש לא בסדר','אכזרית'],
+['בבית','לקחת לו את הצ\'יפס הכי טוב','הארוך והפריך','חמודה'],
+['הודעות','לענות רק באימוג\'י','ושיפענח לבד','חמודה'],
+['הודעות','לכתוב "צריכים לדבר"','ואז לשאול מה הוא רוצה לארוחת ערב','אכזרית'],
+['הודעות','לשלוח "אה."','בלי שום הקשר','בינונית'],
+['הודעות','לענות אחרי שעה בדיוק','עם "סליחה הייתי עסוקה"','חמודה'],
+['הודעות','לשלוח לו תמונה של אוכל שהוא לא קיבל','"היה טעים 😋"','בינונית'],
+['טלפון','לשים לו צלצול מעצבן','לשיחות ממך בלבד','בינונית'],
+['טלפון','לשנות לו את השפה בטלפון לסינית','לחמש דקות','אכזרית'],
+['טלפון','לשים תמונה מצחיקה שלו כרקע','במסך הנעילה','חמודה'],
+['טלפון','להשתיק אותו בוואטסאפ ליום','והוא ישאל למה לא עניתי','בינונית'],
+['רשתות','לפרסם סטורי בלעדיו','שנראה שנהנית מאוד','בינונית'],
+['רשתות','לשנות את תמונת הפרופיל','לתמונה שלך עם החתול','חמודה'],
+['רשתות','לא לתייג אותו בתמונה','למרות שהוא בה','בינונית'],
+['רשתות','לעשות לייק לתמונה ישנה שלו','מלפני 6 שנים','אכזרית'],
+['רשתות','להעלות תמונה לא מחמיאה שלו','לסטורי ל־10 שניות','אכזרית'],
+['אוכל','להזמין את המנה שהוא רצה','ולא להתחלק','אכזרית'],
+['אוכל','לקנות רק את החטיף שאת אוהבת','"לא היה את שלך"','בינונית'],
+['אוכל','להכין ארוחה עם המרכיב שהוא שונא','בכמות קטנה, רק כדי שירגיש','בינונית'],
+['אוכל','לסיים לו את הגלידה','ולהחזיר את הקופסה הריקה למקפיא','אכזרית'],
+['אוכל','לשתות לו מהכוס','בלוגם ארוך במיוחד','חמודה'],
+['יציאות','לבחור מסעדה שהוא לא אוהב','"מתחשק לי משהו חדש"','בינונית'],
+['יציאות','להתארגן לאט במיוחד','כשהוא כבר מחכה ליד הדלת','אכזרית'],
+['יציאות','לקבוע עם החברות','בדיוק בערב שהוא תכנן','בינונית'],
+['יציאות','לבקש ממנו לצלם אותך 40 פעם','עד שיוצא טוב','חמודה'],
+['יציאות','לשבת ליד החלון ברכב','ולשלוט בשירים כל הדרך','חמודה'],
+['קטנוניות','להזיז לו את הכרית','חמישה סנטימטר שמאלה','חמודה'],
+['קטנוניות','לשים את השלט במקום אחר','כל פעם במקום חדש','בינונית'],
+['קטנוניות','לכבות לו את המזגן','"קר לי"','בינונית'],
+['קטנוניות','לענות "כרגיל" לכל שאלה','"מה נשמע?" "כרגיל"','חמודה'],
+['קטנוניות','להזכיר את זה','בכל ויכוח בחודש הקרוב','אכזרית'],
+['קטנוניות','לספר לאמא שלו','בגרסה המעודנת','אכזרית']
+];
+const CATS=['הכול','הודעות','טלפון','בבית','רשתות','אוכל','יציאות','קטנוניות'];
+const OLDK='revengeExpress.v1',UK='nekamot.users',SK='nekamot.session';
+let K=null,user='',st={p:[],d:[],ppl:[],c:{},set:{}},cat='הכול';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function loadUser(name,data){user=name;K='nekamot.data:'+name.toLowerCase();st={p:[],d:[]};
+  if(data&&data.p)st=data;else try{const s=JSON.parse(lsGet(K));if(s&&s.p)st=s}catch(e){}
+  st.ppl=st.ppl||[];st.c=st.c||{};st.set=st.set||{};st.p.forEach(r=>{if(r.who&&!st.ppl.includes(r.who))st.ppl.push(r.who)});}
+let draft={who:'',why:'',pl:null},mIdx=-1,mTo='';
+const API='https://nekamot-api.itzhadan.workers.dev';
+let syncT=null,dirty=false;
+const cur=()=>{try{return JSON.parse(lsGet('nekamot.tok'))}catch(e){return null}};
+async function api(path,opt={}){const c=cur(),h={'Content-Type':'application/json'};if(c&&c.token)h.Authorization='Bearer '+c.token;
+  const r=await fetch(API+path,{...opt,headers:{...h,...(opt.headers||{})}});let j={};try{j=await r.json()}catch(e){}return {s:r.status,j}}
+async function sync(){if(!K||!cur())return;clearTimeout(syncT);
+  try{const r=await api('/data',{method:'PUT',body:JSON.stringify(st)});dirty=r.s!==200;if(r.s===401)sessionGone()}catch(e){dirty=true}}
+const save=()=>{if(!K)return;lsSet(K,JSON.stringify(st));dirty=true;clearTimeout(syncT);syncT=setTimeout(sync,700)};
+addEventListener('online',()=>{if(dirty)sync()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)sync();else if(document.visibilityState==='visible'&&K&&!dirty)pull()});
+async function pull(){try{const r=await api('/data');if(r.s===200&&r.j.data&&!dirty){loadUser(user,r.j.data);lsSet(K,JSON.stringify(st));render()}else if(r.s===401)sessionGone()}catch(e){}}
+function sessionGone(){toast('צריך להתחבר שוב');$('logout').click()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`};
+const chk='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>';
+const del='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const bell='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>';
+const mvI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>';
+const pin='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+let render=function(){
+  $('nPend').textContent=st.p.length;$('nDone').textContent=st.d.length;
+  const row=(r,i)=>`<div class="item pend"><div class="tx"><div class="t">${esc(r.t)}</div><div class="s">${r.why?esc(r.why)+' · ':''}${ago(r.at)}${r.pl?' · <span class="place">'+esc(r.pl.n)+'</span>':''}</div></div><div class="acts"><button class="ib" data-mv="${i}" aria-label="העברה לאדם אחר">${mvI}</button><button class="ib${r.rem?' on':''}" data-rm="${i}" aria-label="תזכורת יומית">${bell}</button><button class="ib${r.pl?' on':''}" data-pl="${i}" aria-label="מקום">${pin}</button><button class="ib" data-x="${i}" aria-label="ביטול">${del}</button><button class="okb" data-ok="${i}">השלמת משימה</button></div></div>`;
+  const groups={};st.p.forEach((r,i)=>{(groups[r.who||'בלי שם']=groups[r.who||'בלי שם']||[]).push([r,i])});
+  $('pending').innerHTML=st.p.length?Object.entries(groups).map(([w,list])=>`<div class="grp">נגד: ${esc(w)} (${list.length})</div>`+list.map(([r,i])=>row(r,i)).join('')).join(''):'<div class="empty">אין נקמות ממתינות. בינתיים.<br>לחצי על הפלוס למטה מימין</div>';
+  $('done').innerHTML=st.d.length?st.d.map(r=>`<div class="item done"><div class="tx"><div class="t">${esc(r.t)}</div><div class="s">${r.who?'נגד: '+esc(r.who)+' · ':''}בוצע ${ago(r.at)}</div></div></div>`).join(''):'<div class="empty">עוד לא בוצעה אף נקמה</div>';
+  $('clearDone').hidden=!st.d.length;
+}
+const chips=(el,sel,skip)=>{$(el).innerHTML=st.ppl.filter(p=>p!==skip).map(p=>`<button type="button" data-p="${esc(p)}" aria-pressed="${p===sel}">${esc(p)}</button>`).join('')};
+function renderArs(){
+  const who=draft.who||'בלי שם',mine=st.c[draft.who]||[];
+  $('s2T').textContent=draft.who?`נקמות ל${draft.who}`:'ארסנל הנקמות';
+  $('mineWrap').hidden=!mine.length;$('mineT').textContent=`הנקמות שהמצאת ל${who}`;
+  $('mine').innerHTML=mine.map((m,i)=>`<button type="button" class="item" data-m="${i}"><div class="tx"><div class="t">${esc(m.t)}</div><div class="s">${esc(m.s||'מקורית שלך')}</div></div><span class="pill">שלך</span></button>`).join('');
+  $('cKeepL').textContent=draft.who?`לשמור בארסנל של ${draft.who}`:'לשמור בארסנל';
+  $('tabs').innerHTML=CATS.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join('');
+  $('arsenal').innerHTML=ARS.map((a,i)=>[a,i]).filter(([a])=>cat==='הכול'||a[0]===cat).map(([a,i])=>`<button type="button" class="item" data-a="${i}"><div class="tx"><div class="t">${a[1]}</div><div class="s">${a[2]}</div></div><span class="pill">${a[3]}</span></button>`).join('');
+}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+const COL=['#ff2e88','#ff7ab6','#ffb3d4','#c13cff','#ffd23f','#3ec7ff','#ff5f5f'];
+const WIN=['נקמה הושלמה!','צדק נעשה!','הוא לא ידע מה פגע בו','מלכת הנקמות!'];
+function party(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){toast('נקמה הושלמה!');return}
+  const p=document.createElement('div');p.className='party';let h='';
+  for(let i=0;i<22;i++){const c=COL[i%COL.length];{const d=2.6+Math.random()*2,dl=Math.random()*.8,y=-(35+Math.random()*55);h+=`<div class="bal" style="left:${Math.random()*92}%;background:${c};border-bottom-color:${c};--d:${d}s;--y:${y}vh;--x:${Math.random()*120-60}px;--r:${Math.random()*40-20}deg;animation-delay:${dl}s"><i></i><b style="animation-delay:${dl+d*.88}s"></b><span class="pf" style="animation-delay:${dl+d*.88}s">פוף!</span></div>`}}
+  for(let i=0;i<70;i++){h+=`<div class="conf" style="left:${Math.random()*100}%;background:${COL[i%COL.length]};--d:${2+Math.random()*2}s;--x:${Math.random()*160-80}px;animation-delay:${Math.random()*.6}s;border-radius:${i%3?'2px':'50%'}"></div>`}
+  h+=`<div class="big">${WIN[Math.floor(Math.random()*WIN.length)]}</div>`;
+  p.innerHTML=h;document.body.appendChild(p);setTimeout(()=>p.remove(),6500);
+}
+const step=n=>{$('s1').hidden=n!==1;$('s2').hidden=n!==2;document.querySelector('.sheet').scrollTop=0};
+function open(){draft={who:'',why:'',pl:null};$('dWho').value='';$('dWhy').value='';$('dPlName').value='';$('dLink').value='';$('dPlSt').textContent='';chips('pplChips',draft.who);step(1);document.body.classList.add('open')}
+const close=()=>document.body.classList.remove('open');
+function add(t,why){const who=draft.who;if(who&&!st.ppl.includes(who))st.ppl.push(who);
+  st.p.unshift({t,who,why:draft.why||why||'',at:Date.now(),pl:draft.pl?{...draft.pl}:null});save();render();close();toast('הנקמה נכנסה לתור ההמתנה');if(draft.pl&&!watch)startR()}
+$('fab').onclick=open;$('bg').onclick=close;$('close').onclick=close;$('close2').onclick=close;$('back').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();$('mDlg').classList.remove('show')}});
+$('pplChips').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;draft.who=draft.who===b.dataset.p?'':b.dataset.p;$('dWho').value='';chips('pplChips',draft.who)};
+$('dWho').oninput=()=>{draft.who=$('dWho').value.trim();chips('pplChips','')};
+const parseLink=v=>{const t=decodeURIComponent(v);return t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||t.match(/(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/)};
+const setDraftPl=(lat,lng)=>{draft.pl={n:$('dPlName').value.trim()||(draft.who?`המקום של ${draft.who}`:'המקום שלו'),lat,lng};$('dPlSt').textContent='המיקום נשמר: '+draft.pl.n};
+$('dHere').onclick=()=>{if(!geoOk())return toast('הדפדפן לא תומך במיקום');$('dPlSt').textContent='מאתר מיקום...';
+  navigator.geolocation.getCurrentPosition(p=>setDraftPl(p.coords.latitude,p.coords.longitude),()=>{$('dPlSt').textContent='';toast('אין גישה למיקום')},{enableHighAccuracy:true,timeout:15000})};
+$('dLink').onchange=()=>{const m=parseLink($('dLink').value);if(m)setDraftPl(+m[1],+m[2]);else if($('dLink').value)toast('לא מצאתי קואורדינטות בקישור')};
+$('toS2').onclick=()=>{draft.who=draft.who||$('dWho').value.trim();draft.why=$('dWhy').value.trim();if(draft.pl&&$('dPlName').value.trim())draft.pl.n=$('dPlName').value.trim();renderArs();step(2)};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;renderArs()}};
+$('arsenal').onclick=e=>{const b=e.target.closest('[data-a]');if(b){const a=ARS[+b.dataset.a];add(a[1],'')}};
+$('mine').onclick=e=>{const b=e.target.closest('[data-m]');if(b){const m=(st.c[draft.who]||[])[+b.dataset.m];if(m)add(m.t,'')}};
+$('claim').onsubmit=e=>{e.preventDefault();const w=$('cWhat').value.trim();if(!w)return;
+  if($('cKeep').checked){const k=draft.who||'בלי שם';(st.c[k]=st.c[k]||[]).unshift({t:w,s:$('cSub').value.trim()})}
+  add(w,'');e.target.reset();$('cKeep').checked=true};
+function openMove(i){const r=st.p[i];if(!r)return;mIdx=i;mTo='';$('mNew').value='';$('mS').textContent=`"${r.t}" עוברת מ${r.who||'בלי שם'} אל:`;chips('mChips','',r.who);$('mDlg').classList.add('show')}
+$('mChips').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;mTo=b.dataset.p;$('mNew').value='';chips('mChips',mTo,st.p[mIdx]&&st.p[mIdx].who)};
+$('mNew').oninput=()=>{mTo=$('mNew').value.trim();chips('mChips','',st.p[mIdx]&&st.p[mIdx].who)};
+$('mNo').onclick=()=>$('mDlg').classList.remove('show');
+$('mGo').onclick=()=>{const r=st.p[mIdx];if(!r||!mTo)return toast('בחרי למי להעביר');if(!st.ppl.includes(mTo))st.ppl.push(mTo);r.who=mTo;save();render();$('mDlg').classList.remove('show');toast(`הנקמה עברה ל${mTo}`)};
+$('pending').onclick=e=>{const ok=e.target.closest('[data-ok]'),x=e.target.closest('[data-x]'),pl=e.target.closest('[data-pl]');
+  if(pl)openPlace(+pl.dataset.pl);
+  const mv=e.target.closest('[data-mv]');if(mv)openMove(+mv.dataset.mv);
+  const rm=e.target.closest('[data-rm]');if(rm)remind(+rm.dataset.rm);
+  if(ok)complete(+ok.dataset.ok);
+  if(x){st.p.splice(+x.dataset.x,1);save();render();toast('הנקמה בוטלה. איזו נדיבות')}};
+$('clearDone').onclick=()=>{st.d=[];save();render()};
+function complete(i){const r=st.p.splice(i,1)[0];if(!r)return;r.at=Date.now();st.d.unshift(r);save();render();party()}
+function remind(i){const r=st.p[i];if(!r)return;
+  const p=n=>String(n).padStart(2,'0'),d=new Date(Date.now()+864e5);const [hh,mm]=(st.set.rt||'20:00').split(':');d.setHours(+hh,+mm,0,0);
+  const f=x=>`${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`;
+  const tx=s=>String(s).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
+  const end=new Date(d.getTime()+9e5);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//nekamot//he','BEGIN:VEVENT',`UID:rev-${r.at}@nekamot`,`DTSTAMP:${f(new Date())}`,`DTSTART:${f(d)}`,`DTEND:${f(end)}`,'RRULE:FREQ=DAILY',
+    `SUMMARY:${tx('נקמה ממתינה: '+r.t)}`,`DESCRIPTION:${tx('הנקמה עוד לא הושלמה! '+location.href)}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${tx('נקמה ממתינה: '+r.t)}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='nekama.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  r.rem=true;save();render();toast(`הוסיפי ללוח השנה: תזכורת כל יום ב־${st.set.rt||'20:00'}`)}
+document.body.dataset.tab='p';
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.body.dataset.tab=b.dataset.tab;
+  document.querySelectorAll('.seg [data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b))};
+function prog(){const p=st.p.length,d=st.d.length,t=p+d,pc=t?Math.round(d/t*100):0;
+  $('cP').textContent=p;$('cD').textContent=d;$('pgBar').style.width=pc+'%';$('pgPct').textContent=pc+'%';
+  $('pgTxt').textContent=!t?'עוד לא התחלנו':!p?'כל הנקמות בוצעו! 👑':`בוצעו ${d} מתוך ${t} נקמות`}
+function nag(){prog();const old=st.p.filter(r=>Date.now()-r.at>864e5).length,n=$('nag');
+  n.hidden=!old;n.textContent=old?`יש ${old} נקמות שמחכות יותר מיום. הגיע הזמן!`:`${st.p.length} נקמות מחכות לך`;
+  try{if(navigator.setAppBadge)st.p.length?navigator.setAppBadge(st.p.length):navigator.clearAppBadge()}catch(e){}}
+const _render=render;render=function(){_render();nag()};
+let pIdx=-1,watch=null,askId=null;
+const geoOk=()=>'geolocation' in navigator;
+function openPlace(i){pIdx=i;const r=st.p[i];$('pName').value=r.pl?r.pl.n:'';$('pLink').value='';$('pDlg').classList.add('show')}
+const closeP=()=>$('pDlg').classList.remove('show');
+function setPlace(lat,lng){const r=st.p[pIdx];if(!r)return;r.pl={n:$('pName').value.trim()||'המקום שלו',lat,lng};r.asked=false;save();render();closeP();toast('המקום נשמר. הרדאר יודע');if(!watch)startR()}
+$('pCancel').onclick=closeP;
+$('pHere').onclick=()=>{if(!geoOk())return toast('הדפדפן לא תומך במיקום');toast('מאתר מיקום...');
+  navigator.geolocation.getCurrentPosition(p=>setPlace(p.coords.latitude,p.coords.longitude),()=>toast('אין גישה למיקום'),{enableHighAccuracy:true,timeout:15000})};
+$('pForm').onsubmit=e=>{e.preventDefault();const t=decodeURIComponent($('pLink').value);
+  const m=parseLink(t);
+  if(!m)return toast('לא מצאתי קואורדינטות בקישור');setPlace(+m[1],+m[2])};
+const dist=(a,b,c,d)=>{const R=6371e3,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+function onPos(p){const{latitude:la,longitude:lo}=p.coords;let near=null,best=1e9;
+  st.p.forEach(r=>{if(!r.pl)return;const d=dist(la,lo,r.pl.lat,r.pl.lng);if(d<best)best=d;const R=+(st.set.rad||120);if(d>R*2)r.asked=false;if(d<R&&!r.asked&&!near)near=r});
+  $('rStat').textContent=best<1e9?`המקום הקרוב: ${best<1000?Math.round(best)+' מ׳':(best/1000).toFixed(1)+' ק״מ'}`:'אין עדיין נקמות עם מקום';
+  if(near&&!$('aDlg').classList.contains('show')){near.asked=true;save();askId=near.at;$('aT').textContent=`את ליד ${near.pl.n}!`;$('aS').textContent=`הנקמה "${near.t}" הושלמה?`;$('aDlg').classList.add('show');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+function startR(){if(!geoOk())return toast('הדפדפן לא תומך במיקום');
+  try{watch=navigator.geolocation.watchPosition(onPos,()=>{stopR();toast('אין גישה למיקום')},{enableHighAccuracy:true,maximumAge:10000})}catch(e){return toast('אין גישה למיקום')}
+  $('rBtn').setAttribute('aria-pressed','true');$('rBtn').textContent='פעיל';$('rStat').textContent='מחפש מיקום...'}
+function stopR(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('rBtn').setAttribute('aria-pressed','false');$('rBtn').textContent='הפעלה';$('rStat').textContent='הרדאר כבוי'}
+$('rBtn').onclick=()=>watch===null?startR():stopR();
+$('aYes').onclick=()=>{$('aDlg').classList.remove('show');const i=st.p.findIndex(r=>r.at===askId);if(i>-1)complete(i)};
+$('aNo').onclick=()=>{$('aDlg').classList.remove('show');toast('בסדר, הרדאר ימשיך לחכות')};
+
+const HEART='<svg viewBox="0 0 24 24" width="96" height="96"><path fill="#ff2e88" d="M12 21s-7.5-4.6-9.6-9.4C1 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.8 3.8 4.4 7.1C19.5 16.4 12 21 12 21z"/><path fill="#fff" d="M13 7l-3 5h2.5L11 17l4-6h-2.5L14 7z"/></svg>',HSM='<svg viewBox="0 0 24 24" width="30" height="30"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.4C1 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.8 3.8 4.4 7.1C19.5 16.4 12 21 12 21z"/><path fill="#ff2e88" d="M13 7l-3 5h2.5L11 17l4-6h-2.5L14 7z"/></svg>';
+const TOUR=[
+ {h:'ברוכה הבאה ל"הנקמות שלי"',p:'האפליקציה לנקמות קטנות, מתוקות ומרושעות בדיוק במידה. בואי נראה הכל בדקה.',t:5,
+  s:`<div class="sc" style="justify-content:center;align-items:center"><div class="pop" style="width:96px">${HEART}</div><div class="mh pop d1">הנקמות שלי</div><div class="pop d2" style="text-align:center">משלוחי נקמה עד הבית</div></div>`},
+ {h:'כניסה מכל מכשיר',p:'נרשמים פעם אחת עם שם משתמש וקוד של 4 ספרות. אחר כך נכנסים עם אותו שם וקוד מהטלפון או מהמחשב, והנקמות מסתנכרנות ביניהם.',t:7,
+  s:`<div class="sc" style="justify-content:center"><div class="mh">הנקמות שלי</div><div class="fld2" style="text-align:center"><span>Leviydan</span></div><div class="fld2 pop d2" style="text-align:center;letter-spacing:.5em">••••</div><div class="mc pop d3" style="background:#e8679b;color:#fff;text-align:center">כניסה</div><div class="tag pop d4">📱 ⇄ 💻 מסונכרן בין המכשירים</div></div>`},
+ {h:'המסך הראשי',p:'למעלה: שלושת הפסים מימין, ובעיגול משמאל האות של השם שלך. מתחת יש פס שמראה כמה נקמות כבר בוצעו.',t:7,
+  s:`<div class="sc" style="padding-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mc hl d1" style="padding:4px 8px">☰</span><b style="color:#c2185b">הנקמות שלי</b><span class="mc hl d2" style="border-radius:50%;padding:5px 9px">L</span></div><div class="mc pop d3">בוצעו 1 מתוך 3<div style="height:6px;border-radius:9px;background:#f3cfdd;margin-top:6px;overflow:hidden"><div style="width:33%;height:100%;background:#1fa35b"></div></div></div><div class="tag pop d1">☰ תפריט והגדרות</div><div class="tag pop d2">העיגול = החשבון שלך</div></div>`},
+ {h:'נקמה חדשה: הפלוס',p:'לוחצים על הפלוס הוורוד למטה מימין. ממלאים נגד מי, על מה, ואם רוצים גם איפה, למשל "הבית שלו".',t:7,
+  s:`<div class="sc"><div class="mh">נקמה חדשה</div><div class="lb">נגד מי?</div><div class="fld2"><span class="d1">דני</span></div><div class="lb">על מה?</div><div class="fld2"><span class="d2">שכח את יום השנה</span></div><div class="lb">איפה?</div><div class="fld2 pop d4" style="text-align:center;color:#c2185b">📍 הבית שלו</div></div><div class="ring" style="bottom:16px;right:16px;width:46px;height:46px"></div><div class="mfab" style="left:auto;right:16px;margin:0">+</div>`},
+ {h:'בוחרים נקמה',p:'יש 50 נקמות ב־8 קטגוריות: הודעות, טלפון, בבית, רשתות, אוכל, יציאות וקטנוניות. לא מצאת? כותבים נקמה חדשה, והיא נשמרת באוסף של אותו אדם.',t:8,
+  s:`<div class="sc"><div class="mh">נקמות לדני</div><div style="display:flex;gap:4px;overflow:hidden;white-space:nowrap"><span class="mc" style="background:#e8679b;color:#fff;padding:4px 8px">הכול</span><span class="mc" style="padding:4px 8px">רשתות</span><span class="mc" style="padding:4px 8px">אוכל</span><span class="mc" style="padding:4px 8px">קטנוניות</span></div><div class="mc hl d1">לעשות לייק לתמונה ישנה שלו</div><div class="mc">לענות רק באימוג'י</div><div class="mc">לסיים לו את הגלידה</div><div class="mc pop d3" style="border:2px dashed #e8679b">✏️ להמציא נקמה חדשה</div></div>`},
+ {h:'ממתינות ובוצעו',p:'בטלפון יש שתי לשוניות: ממתינות באדום ובוצעו בירוק. ליד כל נקמה יש כפתורים: העברה לאדם אחר, תזכורת יומית, מקום וביטול.',t:8,
+  s:`<div class="sc"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border-radius:99px;padding:4px"><span class="mc" style="text-align:center;box-shadow:none;background:#fdecef;color:#c8264f">ממתינות 2</span><span class="mc pop d4" style="text-align:center;box-shadow:none;background:#e8f6ee;color:#1b7a45">בוצעו 1</span></div><div class="mc">להשאיר אותו על "נקרא"<div class="rb" style="margin-top:8px"><i class="d1">⇄</i><i class="d2">🔔</i><i class="d3">📍</i><i class="d4">✕</i></div></div><div class="tag pop d1">⇄ להעביר לאדם אחר</div><div class="tag pop d2">🔔 תזכורת כל יום</div><div class="tag pop d3">📍 מקום לרדאר</div></div>`},
+ {h:'השלמת משימה',p:'ביצעת? לוחצים "השלמת משימה", ובלונים עפים למעלה ומתפוצצים. הנקמה עוברת ללשונית "בוצעו".',t:6,
+  s:`<div class="sc" style="justify-content:center;align-items:center"><div class="mc hl" style="background:#e8679b;color:#fff;font-size:15px">השלמת משימה</div><div class="mh pop d2" style="font-size:22px">פוף! צדק נעשה!</div></div>`+['#ff2e88','#c13cff','#ffd23f','#3ec7ff','#ff7ab6','#ff5f5f','#ff2e88'].map((c,i)=>`<div class="tbal" style="left:${8+i*13}%;background:${c};animation-delay:${.8+i*.15}s"></div>`).join('')},
+ {h:'BONI AI',p:'הכפתור למטה משמאל. מספרים לבוני מה הוא עשה וכמה זה חמור, והוא ממליץ על נקמה מתאימה. "לתור" מכניס את הנקמה ישר לרשימה.',t:8,
+  s:`<div class="sc"><div class="mh">BONI AI</div><div class="mc" style="max-width:85%">נגד מי הנקמה?</div><div class="mc pop d1" style="align-self:flex-end;background:#e8679b;color:#fff">דני, לא ענה לי כל היום</div><div class="mc pop d2" style="max-width:85%">אוי. הנה ההמלצה שלי:</div><div class="mc pop d3" style="border:2px solid #f3cfdd;display:flex;justify-content:space-between;align-items:center">להשאיר על "נקרא" <span style="background:#e8679b;color:#fff;border-radius:99px;padding:3px 8px">לתור</span></div></div>`},
+ {h:'רדאר נקמות',p:'מפעילים את הרדאר. כשאת עוברת ליד מקום ששמרת לנקמה, הוא קופץ ושואל אם הנקמה הושלמה. את הטווח קובעים בהגדרות.',t:7,
+  s:`<div class="map"></div><div style="position:absolute;top:30%;right:46%;width:30px;color:#ff2e88">${'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22s7-6.4 7-12A7 7 0 0 0 5 10c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>'}</div><div class="ring" style="top:30%;right:44%;width:40px;height:40px"></div><div class="walker"></div><div class="dlg2 pop d4"><b>את ליד הבית שלו!</b>הנקמה הושלמה?</div>`},
+ {h:'התפריט',p:'בשלושת הפסים: החשבון וחילוף קוד, Face ID לכניסה מהירה, הגדרות (שעת תזכורת וטווח רדאר), אוסף הנקמות שלך, מצב כהה ושיתוף עם חברה.',t:9,
+  s:`<div class="sc"><div class="mh">הגדרות</div><div class="mc pop" style="background:#d6578e;color:#fff">ברוכה הבאה, Leviydan</div><div class="mc pop d1">🌙 מצב כהה</div><div class="mc pop d2">🙂 זיהוי ביומטרי</div><div class="mc pop d3">⚙️ הגדרות</div><div class="mc pop d4">📚 אוסף נקמות</div><div class="mc pop d5">↗ שיתוף עם חברה</div></div>`},
+ {h:'להוסיף למסך הבית באייפון',p:'1. פותחים את האתר ב־Safari\n2. לוחצים על כפתור השיתוף (ריבוע עם חץ)\n3. בוחרים "הוסף למסך הבית" ולוחצים "הוסף"',t:10,
+  s:`<div class="ph1"><div class="sc"><div class="mh">הנקמות שלי</div><div class="mc">revenge.expresphone.com</div></div><div class="safari"><span>‹</span><span>›</span><span class="hl" style="border-radius:8px;padding:2px 4px"><svg class="share" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg></span><span>▢</span><span>⧉</span></div></div>
+  <div class="ph2"><div class="sc"><div class="mh">הנקמות שלי</div></div><div class="sheetm"><div>העתק <span>⧉</span></div><div class="hl">הוסף למסך הבית <span>⊞</span></div><div>הוסף לסימניות <span>☆</span></div></div></div>
+  <div class="ph3"><div class="grid"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i class="me">${HSM}</i><small>הנקמות שלי</small></span><span><i></i></span></div></div>`},
+ {h:'זהו, את מוכנה!',p:'את הסרטון אפשר לראות שוב מהתפריט: "איך זה עובד?". בהצלחה!',t:6,
+  s:`<div class="sc" style="justify-content:center;align-items:center"><div class="pop" style="width:80px">${HEART}</div><div class="mh pop d1" style="font-size:20px">בהצלחה,<br>מלכת הנקמות!</div></div>`}
+];
+let ti=0,tTimer=null,tLeft=0,tStart=0,tPaused=false;const TK='revengeTour2Seen';
+function tShow(i){ti=i;const s=TOUR[i];$('tStage').innerHTML=`<div class="phone">${s.s}</div>`;$('tH').textContent=s.h;$('tP').textContent=s.p;
+  $('tBars').innerHTML=TOUR.map((x,j)=>`<i class="${j<i?'d':j===i?'a':''}" style="--t:${x.t}s"><b></b></i>`).join('');
+  $('tNext').textContent=i===TOUR.length-1?'מתחילים!':'הבא';tPaused=false;$('tour').classList.remove('paused');$('tPause').textContent='II';tRun(s.t*1000)}
+function tRun(ms){clearTimeout(tTimer);tLeft=ms;tStart=Date.now();tTimer=setTimeout(()=>ti<TOUR.length-1?tShow(ti+1):null,ms)}
+function tOpen(){$('tour').classList.add('show');tShow(0)}
+function tClose(){clearTimeout(tTimer);$('tour').classList.remove('show');try{localStorage.setItem(TK,'1')}catch(e){}}
+$('help').onclick=tOpen;$('tSkip').onclick=tClose;
+$('tNext').onclick=()=>ti<TOUR.length-1?tShow(ti+1):tClose();
+$('tPrev').onclick=()=>tShow(Math.max(0,ti-1));
+$('tPause').onclick=()=>{tPaused=!tPaused;$('tour').classList.toggle('paused',tPaused);$('tPause').textContent=tPaused?'▶':'II';
+  if(tPaused){clearTimeout(tTimer);tLeft-=Date.now()-tStart}else tRun(tLeft)};
+
+
+const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!isApp&&isIOS&&lsGet('nekamot.instX')!=='1')$('install').hidden=false;
+$('instX').onclick=()=>{$('install').hidden=true;lsSet('nekamot.instX','1')};
+$('instGo').onclick=()=>{tOpen();tShow(TOUR.length-2)};
+$('avatar').onclick=()=>{openMenu();document.querySelector('[data-sec="acc"]').click()};
+let aMode='in';
+// ---- BONI AI (works on the phone, no server) ----
+const LV={'חמודה':1,'בינונית':2,'אכזרית':3};
+const OFF=[
+ {k:['לא ענה','לא עונה','התעלם','סין','מתעלם','לא החזיר','נקרא','וי כחול','לא הגיב','שתק'],n:'התעלם ממני',c:['הודעות','טלפון']},
+ {k:['שכח','יום הולדת','יום השנה','לא זכר','שכחה'],n:'שכח משהו חשוב',c:['בבית','הודעות','קטנוניות']},
+ {k:['איחר','מאחר','איחור','חיכיתי','לא הגיע','ביטל'],n:'איחר או ביטל',c:['טלפון','הודעות']},
+ {k:['שיקר','שקר','הסתיר','לא סיפר'],n:'שיקר',c:['הודעות','בבית']},
+ {k:['כלים','בלגן','לא עזר','לא ניקה','כביסה','מטבח'],n:'לא עזר בבית',c:['בבית','קטנוניות']},
+ {k:['טלפון','משחק','פלייסטיישן','מסך','גלל'],n:'היה כל הזמן בטלפון',c:['טלפון','הודעות']},
+ {k:['אכל','חטיף','צ\'יפס','פיצה','ביס'],n:'אכל לי משהו',c:['בבית','אוכל']},
+ {k:['סטורי','אינסטגרם','לייק','פוסט','תייג','טיקטוק'],n:'עשה משהו ברשתות',c:['רשתות']},
+ {k:['יצא','חברים','בילוי','מסעדה','ערב'],n:'בילוי שהשתבש',c:['יציאות','קטנוניות']}
+];
+const SEV=[{k:['קצת','קטן','קל','לא נורא','שטות'],v:1},{k:['חמור','נורא','ממש','מטורף','שבור','עצבן','כועסת','אכזרי'],v:3},{k:['בינוני','סביר','די'],v:2}];
+let bs={st:0,who:'',off:null,sev:0,txt:''};
+const bAdd=(t,cls='ai')=>{const d=document.createElement('div');d.className='bm '+cls;d.textContent=t;$('bMsgs').appendChild(d);$('bMsgs').scrollTop=1e6;return d};
+const bChips=a=>{$('bChips').innerHTML=a.map(x=>`<button type="button" data-v="${esc(x)}">${esc(x)}</button>`).join('')};
+function bSay(t,chips){const d=bAdd('BONI מקליד...','ai typing');bChips([]);setTimeout(()=>{d.classList.remove('typing');d.textContent=t;if(chips)bChips(chips);$('bMsgs').scrollTop=1e6},650)}
+function bStart(){$('bMsgs').innerHTML='';bs={st:1,who:'',off:null,sev:0,txt:''};
+  bSay(`היי ${user}! אני BONI AI, היועץ שלך לנקמות 😎\nאני אעזור לך למצוא את הנקמה המושלמת.\nנגד מי הנקמה?`,st.ppl.slice(0,6))}
+const find=(t,list)=>list.find(o=>o.k.some(k=>t.includes(k)));
+const AI_URL='https://ai.expresphone.com/api/ai';
+async function bAI(){const lvl=['','קלה ומתוקה','בינונית','אכזרית (אבל תמימה)'][bs.sev||2];
+  const msg=`נגד: ${bs.who||'בן הזוג'}. מה הוא עשה: ${bs.txt||'לא פירטה'}. רמת חומרה: ${lvl}. תן 3 רעיונות לנקמה קטנה ותמימה.`;
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
+  try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,client:'revenge-web',model:'auto',web:'off'}),signal:ctl.signal});
+    if(!r.ok)return null;const t=await r.text();
+    const lines=t.split('\n').map(x=>x.replace(/^[\s\-•*\d.)]+/,'').replace(/[*_#]/g,'').trim()).filter(x=>x&&x.length<120&&!x.startsWith('['));
+    return lines.length?lines.slice(0,3):null}
+  catch(e){return null}finally{clearTimeout(tm)}}
+function bShow(all){all.forEach(x=>{const d=document.createElement('div');d.className='bsug';d.innerHTML=`<div><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div><button type="button">לתור</button>`;d.querySelector('button').onclick=e=>{draft={who:bs.who,why:bs.txt,pl:null};add(x.t,'');e.target.textContent='נוסף ✓';e.target.disabled=true};$('bMsgs').appendChild(d)});
+  bAdd('רוצה עוד רעיונות? כתבי "עוד", או ספרי לי על משהו אחר.');bChips(['עוד','שיחה חדשה']);bs.st=4;$('bMsgs').scrollTop=1e6}
+async function bSuggestAI(){const th=bAdd('BONI חושב...','ai typing');bChips([]);const ai=await bAI();th.remove();
+  if(ai){bAdd(`${bs.off?'על "'+bs.off.n+'"':'על מה שקרה'}? יש לי בדיוק מה שצריך:`);const mine=(st.c[bs.who]||[]).slice(0,1).map(m=>({t:m.t,s:'מהאוסף שלך ל'+bs.who}));
+    bShow(mine.concat(ai.map(t=>({t,s:'רעיון של BONI AI'}))))}
+  else bSuggest()}
+function bSuggest(){
+  const cats=bs.off?bs.off.c:null,max=bs.sev||2;
+  let pool=ARS.filter(a=>(!cats||cats.includes(a[0]))&&LV[a[3]]<=max).sort((a,b)=>LV[b[3]]-LV[a[3]]);
+  if(pool.length<3)pool=ARS.filter(a=>LV[a[3]]<=max);
+  const pick=[...pool].sort(()=>Math.random()-.5).sort((a,b)=>LV[b[3]]-LV[a[3]]).slice(0,3).map(a=>({t:a[1],s:a[2]+' · '+a[3]}));
+  const mine=(st.c[bs.who]||[]).slice(0,1).map(m=>({t:m.t,s:'מהאוסף שלך ל'+bs.who}));
+  const all=mine.concat(pick).slice(0,4);
+  const lvl=['','קלה ומתוקה','בינונית','אכזרית (באהבה)'][max];
+  bSay(`${bs.off?'על "'+bs.off.n+'"':'על מה שקרה'}, נקמה ${lvl} זה בדיוק מה שצריך. הנה ההמלצות שלי:`);
+  setTimeout(()=>{all.forEach((x,i)=>{const d=document.createElement('div');d.className='bsug';d.innerHTML=`<div><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div><button type="button" data-add="${i}">לתור</button>`;d.querySelector('button').onclick=e=>{draft={who:bs.who,why:bs.txt,pl:null};add(x.t,'');e.target.textContent='נוסף ✓';e.target.disabled=true};$('bMsgs').appendChild(d)});
+    bAdd('רוצה עוד רעיונות? כתבי "עוד", או ספרי לי על משהו אחר.');bChips(['עוד','שיחה חדשה']);bs.st=4;$('bMsgs').scrollTop=1e6},800)}
+function bHandle(t){t=t.trim();if(!t)return;bAdd(t,'me');
+  if(t==='שיחה חדשה')return bStart();
+  if(bs.st===4){if(t==='עוד')return bSuggestAI();bs.st=2}
+  if(bs.st===1){bs.who=t;return (bs.st=2,bSay(`אוקיי, ${t}. מה הוא עשה?`,['לא ענה לי','שכח משהו חשוב','איחר','שיקר','לא עזר בבית','היה כל הזמן בטלפון']))}
+  if(bs.st===2){bs.txt=t;bs.off=find(t,OFF)||null;const sv=find(t,SEV);
+    if(sv){bs.sev=sv.v;return bSuggestAI()}
+    bs.st=3;return bSay(bs.off?`אוי, "${bs.off.n}". כמה זה חמור?`:'הבנתי. כמה זה חמור?',['קצת, שטות','בינוני','חמור מאוד'])}
+  if(bs.st===3){const sv=find(t,SEV)||{v:/חמור|מאוד/.test(t)?3:2};bs.sev=sv.v;return bSuggestAI()}
+}
+$('bomiB').onclick=()=>{document.body.classList.add('bomiOpen');if(!$('bMsgs').children.length)bStart()};
+$('bClose').onclick=()=>document.body.classList.remove('bomiOpen');$('bReset').onclick=bStart;
+$('bChips').onclick=e=>{const b=e.target.closest('[data-v]');if(b)bHandle(b.dataset.v)};
+$('bForm').onsubmit=e=>{e.preventDefault();const v=$('bIn').value;$('bIn').value='';bHandle(v)};
+
+const openMenu=()=>{$('darkOn').checked=document.documentElement.dataset.theme==='dark';$('mName').textContent=user;$('mName2').textContent=user;$('mAv').textContent=(user[0]||'?').toUpperCase();
+  $('setRt').value=st.set.rt||'20:00';$('setRad').value=String(st.set.rad||120);$('bioOn').checked=!!(toks()[user.toLowerCase()]||{}).cid;renderCol();document.querySelectorAll('[data-sec]').forEach(x=>{x.setAttribute('aria-expanded','false');$('sec-'+x.dataset.sec).hidden=true});document.body.classList.add('mopen')};
+function closeMenu(){document.body.classList.remove('mopen')}
+$('burger').onclick=openMenu;
+const applyTheme=()=>{const t=lsGet('nekamot.theme');if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};applyTheme();
+$('darkOn').onchange=e=>{lsSet('nekamot.theme',e.target.checked?'dark':'light');applyTheme()};$('mClose').onclick=closeMenu;$('mbg').onclick=closeMenu;
+document.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';
+  document.querySelectorAll('[data-sec]').forEach(x=>{x.setAttribute('aria-expanded','false');$('sec-'+x.dataset.sec).hidden=true});
+  b.setAttribute('aria-expanded',o);$('sec-'+b.dataset.sec).hidden=!o});
+$('help').onclick=()=>{closeMenu();tOpen()};$('mTour').onclick=()=>{closeMenu();tOpen()};
+$('mOut').onclick=()=>$('logout').click();
+$('mShare').onclick=async()=>{const u='https://revenge.expresphone.com',t='בואי לנקום איתי! צרי לעצמך שם משתמש משלך: '+u;
+  try{if(navigator.share){await navigator.share({title:'הנקמות שלי',text:t,url:u});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(t);toast('הקישור הועתק, שלחי לה')}catch(e){toast(u)}};
+$('newPin').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)};
+$('savePin').onclick=async()=>{const p=$('newPin').value;if(!/^\d{4}$/.test(p))return toast('הקוד צריך להיות 4 ספרות');
+  try{const r=await api('/pin',{method:'POST',body:JSON.stringify({pin:p})});if(r.s!==200)throw 0;$('newPin').value='';toast('הקוד החדש נשמר')}catch(e){toast('לא הצלחתי לשמור, בדקי חיבור לאינטרנט')}};
+$('switchU').onclick=()=>$('logout').click();
+$('setRt').onchange=()=>{st.set.rt=$('setRt').value||'20:00';save();toast('שעת התזכורת עודכנה')};
+$('setRad').onchange=()=>{st.set.rad=+$('setRad').value;save();toast('טווח הרדאר עודכן')};
+$('wipe').onclick=()=>{st.d=[];save();render();toast('ההיסטוריה נמחקה')};
+function renderCol(){const keys=Object.keys(st.c).filter(k=>st.c[k].length);
+  $('colList').innerHTML=keys.length?keys.map(k=>`<div class="mgrp">${esc(k)} <button class="small" style="min-height:30px;font-size:12px" data-ren="${esc(k)}">שינוי שם</button></div>`+st.c[k].map((m,i)=>`<div class="mrow"><span>${esc(m.t)}</span><button data-cd="${esc(k)}" data-ci="${i}" aria-label="מחיקה">✕</button></div>`).join('')).join(''):'<p>עוד אין נקמות באוסף. נקמה שממציאים נשמרת כאן.</p>'}
+$('colList').onclick=e=>{const d=e.target.closest('[data-cd]');if(d){st.c[d.dataset.cd].splice(+d.dataset.ci,1);save();renderCol();return}
+  const r=e.target.closest('[data-ren]');if(r){const o=r.dataset.ren;r.outerHTML=`<input data-renin="${esc(o)}" value="${esc(o)}" maxlength="30" style="margin-top:4px">`;const i=document.querySelector('[data-renin]');i.focus();
+    i.onchange=i.onblur=()=>{const n=i.value.trim();if(!n||n===o)return renderCol();st.c[n]=(st.c[n]||[]).concat(st.c[o]);delete st.c[o];
+      st.p.concat(st.d).forEach(x=>{if(x.who===o)x.who=n});st.ppl=st.ppl.map(p=>p===o?n:p).filter((p,j,a)=>a.indexOf(p)===j);save();render();renderCol();toast('השם עודכן')}}};
+$('colAdd').onclick=()=>{const w=$('colWho').value.trim()||'בלי שם',t=$('colWhat').value.trim();if(!t)return toast('כתבי מה הנקמה');
+  (st.c[w]=st.c[w]||[]).unshift({t,s:''});if(w!=='בלי שם'&&!st.ppl.includes(w))st.ppl.push(w);save();$('colWhat').value='';renderCol();toast('נוסף לאוסף')};
+// biometrics (WebAuthn, on this device)
+const bioOk=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const toks=()=>{try{return JSON.parse(lsGet('nekamot.toks'))||{}}catch(e){return {}}};
+function bioBtn(){const any=Object.values(toks()).some(u=>u.cid);$('bioGo').classList.toggle('on',bioOk()&&any&&aMode==='in')}
+$('bioOn').onchange=async e=>{const T=toks(),k=user.toLowerCase(),c=cur();
+  if(!e.target.checked){delete T[k];lsSet('nekamot.toks',JSON.stringify(T));return toast('הזיהוי הביומטרי כובה')}
+  if(!bioOk()){e.target.checked=false;return toast('המכשיר או הדפדפן לא תומכים בזיהוי ביומטרי כאן')}
+  try{const cr=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'הנקמות שלי'},user:{id:new TextEncoder().encode(k).slice(0,64),name:user,displayName:user},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+    T[k]={n:user,token:c&&c.token,cid:b64(cr.rawId)};lsSet('nekamot.toks',JSON.stringify(T));toast('Face ID הופעל!')}
+  catch(x){e.target.checked=false;toast('ההפעלה בוטלה')}};
+$('bioGo').onclick=async()=>{const list=Object.values(toks()).filter(u=>u.cid&&u.token);
+  try{const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:list.map(u=>({type:'public-key',id:unb64(u.cid)})),userVerification:'required',timeout:60000}});
+    const id=b64(a.rawId),u=list.find(x=>x.cid===id);if(!u)return $('aErr').textContent='לא זיהיתי, נסי עם הקוד';
+    lsSet('nekamot.tok',JSON.stringify({name:u.n,token:u.token}));
+    const r=await api('/data');if(r.s===401){try{localStorage.removeItem('nekamot.tok')}catch(e){}return $('aErr').textContent='צריך להיכנס פעם אחת עם הקוד'}
+    enter(r.j.name||u.n,r.j.data)}
+  catch(x){$('aErr').textContent='הזיהוי בוטל. אפשר להיכנס עם הקוד'}};
+
+function aSet(m){aMode=m;$('aIn').setAttribute('aria-pressed',m==='in');$('aNew').setAttribute('aria-pressed',m==='new');
+  $('aPin2').hidden=m!=='new';$('aPin2').required=m==='new';$('aGo').textContent=m==='new'?'יצירת משתמשת':'כניסה';
+  bioBtn();$('aSub').textContent=m==='new'?'בחרי שם משתמש וקוד של 4 ספרות':'כניסה עם שם משתמש וקוד של 4 ספרות';$('aErr').textContent=''}
+$('aIn').onclick=()=>aSet('in');$('aNew').onclick=()=>aSet('new');
+['aPin','aPin2'].forEach(id=>$(id).oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
+function enter(name,data){loadUser(name,data);if(data)lsSet(K,JSON.stringify(st));dirty=false;
+  $('avatar').textContent=[...name][0].toUpperCase();$('avatar').title=name;document.body.classList.add('in');$('bMsgs').innerHTML='';
+  const T=toks(),k=name.toLowerCase(),c=cur();if(T[k]&&c){T[k].token=c.token;lsSet('nekamot.toks',JSON.stringify(T))}
+  $('auth').hidden=true;$('aForm').reset();render();
+  if(!lsGet(TK))setTimeout(tOpen,400)}
+function localLegacy(n){for(const k of ['nekamot.data:'+n,'nekamot.data:'+n.toLowerCase()]){const v=lsGet(k);if(v)try{const d=JSON.parse(v);if(d&&d.p&&(d.p.length||d.d.length))return d}catch(e){}}
+  const o=lsGet(OLDK);if(o)try{return JSON.parse(o)}catch(e){}return null}
+$('aForm').onsubmit=async e=>{e.preventDefault();const n=$('aName').value.trim(),p=$('aPin').value,err=$('aErr');
+  if(!n)return err.textContent='צריך שם משתמש';
+  if(!/^\d{4}$/.test(p))return err.textContent='הקוד צריך להיות בדיוק 4 ספרות';
+  if(aMode==='new'&&p!==$('aPin2').value)return err.textContent='הקודים לא תואמים';
+  $('aGo').disabled=true;err.textContent='רגע...';
+  try{
+    const r=aMode==='new'?await api('/signup',{method:'POST',body:JSON.stringify({name:n,pin:p,data:localLegacy(n)})})
+                         :await api('/login',{method:'POST',body:JSON.stringify({name:n,pin:p})});
+    if(r.s===409)return err.textContent='השם הזה כבר תפוס, בחרי שם אחר';
+    if(r.s===404)return err.textContent='אין משתמשת בשם הזה. אולי ליצור חדשה?';
+    if(r.s===401){$('aPin').value='';return err.textContent=`קוד שגוי${r.j.left>0?` (נשארו ${r.j.left} ניסיונות)`:''}`}
+    if(r.s===429)return err.textContent='יותר מדי ניסיונות. נסי שוב בעוד 15 דקות';
+    if(r.s!==200)return err.textContent='משהו השתבש, נסי שוב';
+    lsSet('nekamot.tok',JSON.stringify({name:r.j.name,token:r.j.token}));
+    const d=await api('/data');enter(r.j.name,d.j.data||{p:[],d:[]});
+  }catch(x){err.textContent='אין חיבור לשרת. בדקי אינטרנט ונסי שוב'}
+  finally{$('aGo').disabled=false}};
+$('logout').onclick=()=>{const c=cur(),T=toks();if(dirty)sync();
+  if(c&&!(T[user.toLowerCase()]||{}).cid)api('/logout',{method:'POST'}).catch(()=>{});
+  try{localStorage.removeItem('nekamot.tok')}catch(e){}if(watch!==null)stopR();document.body.classList.remove('in','bomiOpen');K=null;user='';$('avatar').textContent='';st={p:[],d:[],ppl:[],c:{},set:{}};closeMenu();render();aSet('in');$('auth').hidden=false};
+(()=>{const c=cur();
+  if(c&&c.name&&c.token){enter(c.name);pull()}else{$('auth').hidden=false;aSet('in')}})();
+
+render();setInterval(render,60000);
+}
+</script>
+</body>
+</html>
