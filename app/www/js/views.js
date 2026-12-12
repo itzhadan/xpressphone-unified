@@ -270,18 +270,22 @@ function labServices() {
       out.push({ emoji: v.emoji, name: 'העברת נתונים כולל היסטוריית WhatsApp', price: 399, note: 'כולל כל השיחות בוואטסאפ' });
     } else out.push({ emoji: v.emoji, name: v.name, price: v.price, note: v.note, label: v.label });
   });
-  return out;
+  const rank = (n) => ['העברת נתונים', 'חיישן', 'שקע', 'רמקול', 'קורוזיה'].findIndex((k) => n.includes(k));
+  return out.sort((x, y) => rank(x.name) - rank(y.name) || 0);
 }
 const svcImg = (n) => (/WhatsApp/.test(n) && /כולל/.test(n) ? 'data-wa' : /העברת נתונים/.test(n) ? 'data' : /חיישן/.test(n) ? 'sensor' : /שקע/.test(n) ? 'charging' : /רמקול|מסרק/.test(n) ? 'speaker' : 'water');
+const svcShort = (n) => (/WhatsApp/.test(n) && /כולל/.test(n) ? 'העברת נתונים + WhatsApp' : /העברת נתונים/.test(n) ? 'העברת נתונים' : n.replace(/^החלפת /, '').replace(' / ', '/'));
 function servicesBlock() {
   const list = labServices();
   if (!list.length) return '';
   return `<div class="section" style="margin-top:12px"><div class="svc-box" style="border:2px solid var(--accent, #00d4ff);border-radius:18px;padding:12px 10px 6px;background:rgba(0,212,255,.06)">
     <div class="series-title" style="margin:0 6px 8px">🛠 תיקונים נפוצים</div>
-    <div class="group">${list.map((v, i) => `
-      <div class="row-item">
-        <img src="img/svc/${svcImg(v.name)}.svg" alt="" width="56" height="56" style="width:56px;height:56px;border-radius:14px;flex-shrink:0;margin-inline-end:10px"><div class="ri-main"><div class="ri-title">${esc(v.name)}</div><div class="ri-sub">${v.label && v.label !== money(v.price) ? esc(v.label) + ' · ' : ''}${esc(v.note || '')}</div></div>
-        <span class="ri-end"><span class="price">${v.label && /–/.test(v.label) ? 'מ־' : ''}${money(v.price)}</span><button class="icon-btn" data-svc="${i}" aria-label="הוספה לעגלה">${icon('cart')}</button></span>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 2px 6px">${list.map((v, i) => `
+      <div class="card" style="padding:8px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px">
+        <img src="img/svc/${svcImg(v.name)}.svg" alt="" width="44" height="44" style="width:44px;height:44px;border-radius:11px">
+        <div style="font-size:12px;font-weight:700;line-height:1.25;min-height:30px">${esc(svcShort(v.name))}</div>
+        <div class="price" style="font-size:13px">${v.label && /–/.test(v.label) ? 'מ־' : ''}${money(v.price)}</div>
+        <button class="add" data-svc="${i}" aria-label="הוספה לעגלה" style="width:30px;height:30px">${icon('plus')}</button>
       </div>`).join('')}</div></div></div>
     <div class="series-title">🔧 כל התיקונים לפי דגם</div>`;
 }
