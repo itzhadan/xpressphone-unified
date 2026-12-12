@@ -90,6 +90,16 @@ a{text-decoration:none;color:inherit}
 .svc .p{font-weight:800;color:var(--accent);white-space:nowrap}
 .svc button{background:var(--accent);color:#000;border:0;border-radius:10px;padding:8px 10px;font-size:16px;cursor:pointer}
 @media(max-width:600px){.svc-box{padding:14px 10px 10px}}
+.rlist{max-width:1100px;margin:0 auto}
+.rcat{margin:22px 0 8px;font-size:17px;font-weight:800;color:var(--muted2)}
+.rrows{background:var(--surf);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.rrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--border)}
+.rrow:first-child{border-top:0}
+.rrow .t{flex:1;min-width:0}.rrow b{display:block;font-size:15px;font-weight:700}.rrow small{color:var(--muted);font-size:12px}
+.rrow .p{font-weight:800;color:var(--accent);white-space:nowrap}
+.rrow button{background:var(--surf2);color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:7px 10px;font-size:15px;cursor:pointer}
+.rrow .adm{font-size:11px;color:var(--yellow)}
+.more[hidden]{display:none}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lux.css?v=5">
@@ -105,8 +115,7 @@ a{text-decoration:none;color:inherit}
       <a href="fix.html" class="nav-a" style="--nc:#00d4ff">Fix</a>
       <a href="school.html" class="nav-a" style="--nc:#00d4ff">School</a>
       <a href="stories.html" class="nav-a" style="--nc:#00d4ff">מאגר טכנולוגי</a>
-      <a href="prices.html" class="nav-a nav-active" style="--nc:#00d4ff">מחירון</a>
-      <a href="repairs.html" class="nav-a" style="--nc:#00d4ff">🛠 מחירון תיקונים</a>
+      <a href="prices.html" class="nav-a nav-active" style="--nc:#00d4ff">🛠 מחירון תיקונים</a>
       <a href="shop.html" class="nav-a" style="--nc:#00d4ff">🛒 חנות</a>
       <a href="telegram.html" class="nav-a" style="--nc:#00d4ff">📣 קידום ברשתות</a>
       <a href="gadgets.html" class="nav-a" style="--nc:#00d4ff">גאדג׳טים</a>
@@ -141,6 +150,7 @@ a{text-decoration:none;color:inherit}
 (function(){
   const $ = id => document.getElementById(id);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const catName = c => group === 'parts' ? String(c || '').replace(/^חלקי /, 'תיקוני ').replace(/^פירוקים$/, 'מסכים מקוריים (פירוק)') : c;
   const money = n => '₪' + Number(n || 0).toLocaleString('he-IL', {maximumFractionDigits: 2});
   const PAGE = 60;
   let all = [], admin = false, group = new URLSearchParams(location.search).get('g') || 'parts', shown = PAGE;
@@ -149,7 +159,7 @@ a{text-decoration:none;color:inherit}
     const inGroup = all.filter(i => XPList.group(i.cat, i.name) === group);
     const names = [...new Set(inGroup.map(i => i.cat))].sort((a, b) => a.localeCompare(b, 'he'));
     const cur = $('cat').value;
-    $('cat').innerHTML = '<option value="">כל הקטגוריות</option>' + names.map(n => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+    $('cat').innerHTML = '<option value="">כל הקטגוריות</option>' + names.map(n => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(catName(n))}</option>`).join('');
   }
   function tabs(){
     $('tabs').innerHTML = XPList.GROUPS.map(g => `<button class="tab${g.id === group ? ' on' : ''}" data-g="${g.id}">${g.icon} ${esc(g.label)}</button>`).join('');
@@ -173,8 +183,21 @@ a{text-decoration:none;color:inherit}
     let list = q ? XPList.search(all, q) : all.filter(i => XPList.group(i.cat, i.name) === group);
     if (cat && !q) list = list.filter(i => i.cat === cat);
     $('count').textContent = list.length ? `${list.length.toLocaleString('he-IL')} פריטים${q ? ' בכל המחירון' : ''}` : '';
-    $('grid').innerHTML = list.length ? list.slice(0, shown).map(card).join('') : '<div class="empty">לא נמצאו פריטים. נסו מילה אחרת או שלחו לנו הודעה בוואטסאפ.</div>';
+    const rep = group === 'parts' && !q;
+    if (rep) list = list.slice().sort((x, y) => x.cat.localeCompare(y.cat, 'he') || x.name.localeCompare(y.name, 'he'));
+    $('grid').className = rep ? 'rlist' : 'grid';
+    $('grid').innerHTML = !list.length ? '<div class="empty">לא נמצאו פריטים. נסו מילה אחרת או שלחו לנו הודעה בוואטסאפ.</div>'
+      : rep ? repairRows(list.slice(0, shown)) : list.slice(0, shown).map(card).join('');
     $('more').hidden = list.length <= shown;
+  }
+  function repairRows(list){
+    const by = {};
+    list.forEach(i => (by[i.cat] = by[i.cat] || []).push(i));
+    return Object.keys(by).map(c => `<div class="rcat">${XPList.icon(c)} ${esc(catName(c))}</div><div class="rrows">${by[c].map(i => {
+      const n = XPList.repairName(i.name);
+      const adm = admin ? `<div class="adm">Total Phone: ${money(i.tpPrice)} · ${i.tpStock ? 'במלאי אצלם' : 'אזל אצלם'} · שלי: ${i.mine || 0}</div>` : '';
+      return `<div class="rrow"><span class="t"><b>${esc(n)}</b><small>${i.type ? esc(i.type) + ' · ' : ''}כולל חלק ועבודה${i.inStock ? '' : ' · החלק בהזמנה'}</small>${adm}</span><span class="p">${money(i.price)}</span><button title="הוסף לסל" onclick='addItem(${JSON.stringify('xp' + i.sku)},${JSON.stringify(n + (i.type ? ' (' + i.type + ')' : ''))},${Number(i.price)},${JSON.stringify(XPList.icon(i.cat))},this)'>🛒</button></div>`;
+    }).join('')}</div>`).join('');
   }
   function card(i){
     const pic = i.img ? `<div class="card-img pic"><img loading="lazy" src="${esc(i.img)}" alt="" onerror="this.parentNode.className='card-img';this.parentNode.textContent='${XPList.icon(i.cat)}'"></div>` : `<div class="card-img">${XPList.icon(i.cat)}</div>`;

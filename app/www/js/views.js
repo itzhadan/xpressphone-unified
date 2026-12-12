@@ -217,7 +217,7 @@ export function repairsScreen() {
       const byCat = {};
       rows.slice(0, shown).forEach((r) => ((byCat[r.cat] ||= []).push(r)));
       Object.entries(byCat).forEach(([cat, items]) => {
-        html += `<div class="series-title">${xpIcon(cat)} ${esc(cat)}</div>
+        html += `<div class="series-title">${xpIcon(cat)} ${esc(group === 'parts' && !q ? cat.replace(/^חלקי /, 'תיקוני ').replace(/^פירוקים$/, 'מסכים מקוריים (פירוק)') : cat)}</div>
           <div class="section" style="margin-top:0"><div class="group">${items.map((r) => `
             <button class="row-item" data-sku="${esc(r.sku)}">
               <div class="ri-main"><div class="ri-title">${esc(group === 'parts' && !q ? xpRepairName(r.name) : r.name)}</div><div class="ri-sub">${r.type ? esc(r.type) + ' · ' : ''}מק״ט ${esc(r.sku)} · ${r.inStock ? 'במלאי' : 'אזל מהמלאי'}${data.admin ? ` · TP ${money(r.tpPrice)} · שלי ${r.mine || 0}` : ''}</div></div>
