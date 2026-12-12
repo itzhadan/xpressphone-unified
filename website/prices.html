@@ -90,7 +90,7 @@ a{text-decoration:none;color:inherit}
 .svc .p{font-weight:800;color:var(--accent);white-space:nowrap}
 .svc button{background:var(--accent);color:#000;border:0;border-radius:10px;padding:8px 10px;font-size:16px;cursor:pointer}
 @media(max-width:600px){.svc-box{padding:14px 10px 10px}}
-.rlist{max-width:1100px;margin:0 auto}
+.rlist{max-width:1200px;margin:0 auto}
 .rcat{margin:22px 0 8px;font-size:17px;font-weight:800;color:var(--muted2)}
 .rrows{background:var(--surf);border:1px solid var(--border);border-radius:16px;overflow:hidden}
 .rrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--border)}
@@ -193,24 +193,21 @@ a{text-decoration:none;color:inherit}
   function repairRows(list){
     const by = {};
     list.forEach(i => (by[i.cat] = by[i.cat] || []).push(i));
-    return Object.keys(by).map(c => `<div class="rcat">${XPList.icon(c)} ${esc(catName(c))}</div><div class="rrows">${by[c].map(i => {
-      const n = XPList.repairName(i.name);
-      const adm = admin ? `<div class="adm">Total Phone: ${money(i.tpPrice)} · ${i.tpStock ? 'במלאי אצלם' : 'אזל אצלם'} · שלי: ${i.mine || 0}</div>` : '';
-      return `<div class="rrow"><span class="t"><b>${esc(n)}</b><small>${i.type ? esc(i.type) + ' · ' : ''}כולל חלק ועבודה${i.inStock ? '' : ' · החלק בהזמנה'}</small>${adm}</span><span class="p">${money(i.price)}</span><button title="הוסף לסל" onclick='addItem(${JSON.stringify('xp' + i.sku)},${JSON.stringify(n + (i.type ? ' (' + i.type + ')' : ''))},${Number(i.price)},${JSON.stringify(XPList.icon(i.cat))},this)'>🛒</button></div>`;
-    }).join('')}</div>`).join('');
+    return Object.keys(by).map(c => `<div class="rcat">${XPList.icon(c)} ${esc(catName(c))}</div><div class="grid">${by[c].map(card).join('')}</div>`).join('');
   }
   function card(i){
+    const rp = XPList.group(i.cat, i.name) === 'parts';
     const pic = i.img ? `<div class="card-img pic"><img loading="lazy" src="${esc(i.img)}" alt="" onerror="this.parentNode.className='card-img';this.parentNode.textContent='${XPList.icon(i.cat)}'"></div>` : `<div class="card-img">${XPList.icon(i.cat)}</div>`;
     const adm = admin ? `<div class="adm">Total Phone: ${money(i.tpPrice)} · ${i.tpStock ? 'במלאי אצלם' : 'אזל אצלם'}<br>המלאי שלי: ${i.mine || 0}</div>` : '';
     return `<div class="card">${pic}<div class="card-body">
-      <div class="warranty">${esc(i.cat)}</div>
+      <div class="warranty">${esc(catName(i.cat))}</div>
       <div class="card-name">${esc(XPList.group(i.cat, i.name) === 'parts' ? XPList.repairName(i.name) : i.name)}</div>
       ${i.type ? `<div class="card-sub">${esc(i.type)}</div>` : ''}
       <div class="sku">מק״ט ${esc(i.sku)}</div>
-      <div class="${i.inStock ? 'stock-in' : 'stock-out'}">${i.inStock ? '✓ במלאי' : 'אזל מהמלאי'}</div>
+      <div class="${i.inStock ? 'stock-in' : 'stock-out'}">${rp ? (i.inStock ? '✓ כולל חלק ועבודה' : 'כולל חלק ועבודה · החלק בהזמנה') : (i.inStock ? '✓ במלאי' : 'אזל מהמלאי')}</div>
       ${adm}
       <div class="card-foot"><div class="card-price">${money(i.price)}<span>כולל מע״מ</span></div>
-      ${i.inStock ? `<button class="btn-add" title="הוסף לסל" onclick='addItem(${JSON.stringify('xp' + i.sku)},${JSON.stringify(i.name + (i.type ? ' (' + i.type + ')' : '') + ' · מק״ט ' + i.sku)},${Number(i.price)},${JSON.stringify(XPList.icon(i.cat))},this)'>🛒</button>` : ''}
+      ${i.inStock || rp ? `<button class="btn-add" title="הוסף לסל" onclick='addItem(${JSON.stringify('xp' + i.sku)},${JSON.stringify(i.name + (i.type ? ' (' + i.type + ')' : '') + ' · מק״ט ' + i.sku)},${Number(i.price)},${JSON.stringify(XPList.icon(i.cat))},this)'>🛒</button>` : ''}
       </div></div></div>`;
   }
   let t = null;
