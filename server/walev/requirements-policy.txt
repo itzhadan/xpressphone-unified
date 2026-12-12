@@ -1,0 +1,10 @@
+Pillow>=9.0
+python-bidi>=0.6,<1
+
+# Server executables, installed separately: tesseract, pdftotext, pdftoppm.
+# Tesseract requires the heb and eng language data.
+# The running application and policy_renderer also require Flask and ReportLab.
+
+# Optional Google Document AI reader, configured with the existing service account.
+google-auth>=2,<3
+requests>=2,<3

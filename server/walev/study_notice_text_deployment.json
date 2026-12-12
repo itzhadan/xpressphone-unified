@@ -1,0 +1,18 @@
+{
+  "environment": "walev.pythonanywhere.com",
+  "renderer": "policy_renderer.py",
+  "notice": "דוגמה לבדיקה בלבד",
+  "color_rgb": [
+    0.4,
+    0.4,
+    0.4
+  ],
+  "installer_commit": "d4e1ab9d9459135c9cfadcc4dfaab35627c37da7",
+  "deployed_on": "2026-11-15",
+  "deployment_method": "Updated the renderer in PythonAnywhere and reloaded the web app.",
+  "verification": [
+    "Saved renderer matched the intended single replacement after reopening.",
+    "The web app returned OK after reload."
+  ],
+  "whatsapp_pdf_verified": false
+}
