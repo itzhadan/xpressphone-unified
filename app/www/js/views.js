@@ -197,13 +197,14 @@ export function repairsScreen() {
       <div class="search-wrap"><label class="search">${icon('search')}<input id="r-q" type="search" placeholder="חיפוש דגם, חלק או מק״ט · מסך A52, סוללה אייפון 13…" autocomplete="off"><button class="clear" id="r-clear" hidden>${icon('x')}</button></label></div>
       <div class="chips" id="r-chips">${XP_GROUPS.map((g) => `<button class="chip${g.id === group ? ' on' : ''}" data-g="${g.id}">${g.icon} ${esc(g.label)}</button>`).join('')}</div>
     </div>
-    <div class="scroll" id="r-scroll"><div class="empty"><b>טוען את המחירון…</b></div></div></section>`);
+    <div class="scroll" id="r-scroll">${servicesBlock()}<div class="empty"><b>טוען את המחירון…</b></div></div></section>`);
   const sc = $('#r-scroll', s);
   let data = null;
   const render = () => {
     if (!data) return;
     const rows = q ? xpSearch(data.items, q) : data.items.filter((i) => xpGroup(i.cat) === group);
     let html = '';
+    if (!q) html += servicesBlock();
     if (data.admin) html += `<div class="section" style="margin-top:12px"><div class="notice">${icon('info')}<span>👑 מנהל: מוצג גם מחיר Total Phone והמלאי שלך. ניהול מלאי ומדבקות: expresphone.com/stock</span></div></div>`;
     if (!rows.length) {
       html += `<div class="empty"><div class="empty-ic">${icon('search')}</div><b>לא מצאנו את הפריט</b><span>שלחו לנו הודעה ונחזור עם מחיר</span>
@@ -232,7 +233,7 @@ export function repairsScreen() {
   s._setGroup = (g) => { showTab('repairs'); setGroup(g); };
   s._setBrand = () => showTab('repairs');
   const load = () => loadXP().then((d) => { data = d; render(); }).catch(() => {
-    sc.innerHTML = `<div class="empty"><b>המחירון לא נטען</b><span>בדקו חיבור לאינטרנט</span><button class="btn soft" style="margin-top:14px" data-retry>נסו שוב</button></div>`;
+    sc.innerHTML = servicesBlock() + `<div class="empty"><b>המחירון לא נטען</b><span>בדקו חיבור לאינטרנט</span><button class="btn soft" style="margin-top:14px" data-retry>נסו שוב</button></div>`;
   });
   load();
   account.onChange(() => { XP = null; load(); });
@@ -243,10 +244,33 @@ export function repairsScreen() {
     const c = e.target.closest('[data-g]'); if (c) { setGroup(c.dataset.g); return; }
     if (e.target.closest('[data-more]')) { shown += 60; render(); return; }
     if (e.target.closest('[data-retry]')) { load(); return; }
+    const sv = e.target.closest('[data-svc]'); if (sv) { const v = labServices()[+sv.dataset.svc]; cart.add({ id: 'svc-' + v.name, name: v.name, price: v.price, emoji: v.emoji }); return; }
     const r = e.target.closest('[data-sku]'); if (r && data) { const it = data.items.find((x) => x.sku === r.dataset.sku); if (it) itemSheet(it, data.admin); return; }
     if (e.target.closest('[data-askprice]')) openExternal(WA(`שלום, אשמח לקבל מחיר: ${inp.value}`));
   });
   return s;
+}
+
+// Lab services (repair price list on the site: expresphone.com/repairs.html), each with its own add-to-cart.
+function labServices() {
+  const out = [];
+  (DB.repairs?.services || []).forEach((v) => {
+    if (/העברת נתונים/.test(v.name)) {
+      out.push({ emoji: v.emoji, name: 'העברת נתונים (ללא היסטוריית WhatsApp)', price: 299, note: 'כל התמונות, אנשי הקשר והקבצים' });
+      out.push({ emoji: v.emoji, name: 'העברת נתונים כולל היסטוריית WhatsApp', price: 399, note: 'כולל כל השיחות בוואטסאפ' });
+    } else out.push({ emoji: v.emoji, name: v.name, price: v.price, note: v.note, label: v.label });
+  });
+  return out;
+}
+function servicesBlock() {
+  const list = labServices();
+  if (!list.length) return '';
+  return `<div class="series-title">🛠 שירותי מעבדה</div>
+    <div class="section" style="margin-top:0"><div class="group">${list.map((v, i) => `
+      <div class="row-item">
+        <div class="ri-main"><div class="ri-title">${v.emoji} ${esc(v.name)}</div><div class="ri-sub">${v.label && v.label !== money(v.price) ? esc(v.label) + ' · ' : ''}${esc(v.note || '')}</div></div>
+        <span class="ri-end"><span class="price">${v.label && /–/.test(v.label) ? 'מ־' : ''}${money(v.price)}</span><button class="icon-btn" data-svc="${i}" aria-label="הוספה לעגלה">${icon('cart')}</button></span>
+      </div>`).join('')}</div></div>`;
 }
 
 function itemSheet(r, admin) {
