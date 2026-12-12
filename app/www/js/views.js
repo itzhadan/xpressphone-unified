@@ -361,7 +361,7 @@ export function shopScreen() {
       const list = DB.shop.new.filter((p) => match(p.name));
       const secs = {}; list.forEach((p) => ((secs[p.section] ||= []).push(p)));
       html = Object.entries(secs).map(([t, ps]) => `<div class="section"><div class="sec-head"><h3>${esc(t)}</h3></div><div class="grid2">${ps.map((p) => prodCard(p, 'new')).join('')}</div></div>`).join('');
-      if (list.length) html = `<div class="section"><div class="banner">${icon('tag')}<span><b>50% הנחה</b> על תיקון לכל רוכש מכשיר · יבואן רשמי</span></div></div>` + html;
+      if (list.length) html = `<div class="section"><div class="banner">${icon('tag')}<span><b>50% הנחה</b> על העברת נתונים לכל רוכש מכשיר · יבואן רשמי</span></div></div>` + html;
     } else if (seg === 'used') {
       const list = DB.shop.used.filter((p) => match(p.name));
       const add = account.admin ? `<div class="section"><button class="btn primary big" data-go="quickadd" style="width:100%">${icon('plus')} 📸 העלאת מכשיר יד 2</button></div>` : '';
