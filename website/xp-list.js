@@ -2,7 +2,7 @@
 // Data: /api/xp-list. With the admin's sign-in (localStorage xp_site_token) rows also carry tpPrice, tpStock, mine.
 (function(){
   const GROUPS = [
-    {id:'parts', label:'חלקים למעבדה', icon:'🔧'},
+    {id:'parts', label:'תיקונים', icon:'🛠'},
     {id:'lab', label:'ציוד למעבדה', icon:'🔬'},
     {id:'acc', label:'אביזרים', icon:'🎧'},
     {id:'devices', label:'מכשירים', icon:'📱'}
