@@ -160,7 +160,7 @@ export function homeScreen() {
 
 /* ═════════════ מחירון (Total Phone × 3 לפי מק"ט, מתעדכן אוטומטית) ═════════════ */
 const XP_GROUPS = [
-  { id: 'parts', label: 'חלקים למעבדה', icon: '🔧' },
+  { id: 'parts', label: 'תיקונים', icon: '🛠' },
   { id: 'lab', label: 'ציוד למעבדה', icon: '🔬' },
   { id: 'acc', label: 'אביזרים', icon: '🎧' },
   { id: 'devices', label: 'מכשירים', icon: '📱' },
@@ -192,7 +192,7 @@ async function loadXP() {
 
 export function repairsScreen() {
   let group = 'parts', q = '', shown = 60;
-  const s = el(`<section>${rootBar('מחירון', { sub: 'חלקים למעבדה, ציוד, אביזרים ומכשירים · מתעדכן אוטומטית' })}
+  const s = el(`<section>${rootBar('מחירון תיקונים', { sub: 'מחירי תיקון לפי דגם, ציוד, אביזרים ומכשירים · מתעדכן אוטומטית' })}
     <div class="sticky-tools">
       <div class="search-wrap"><label class="search">${icon('search')}<input id="r-q" type="search" placeholder="חיפוש דגם, חלק או מק״ט · מסך A52, סוללה אייפון 13…" autocomplete="off"><button class="clear" id="r-clear" hidden>${icon('x')}</button></label></div>
       <div class="chips" id="r-chips">${XP_GROUPS.map((g) => `<button class="chip${g.id === group ? ' on' : ''}" data-g="${g.id}">${g.icon} ${esc(g.label)}</button>`).join('')}</div>
