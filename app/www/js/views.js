@@ -272,6 +272,7 @@ function labServices() {
   });
   return out;
 }
+const svcImg = (n) => (/WhatsApp/.test(n) && /כולל/.test(n) ? 'data-wa' : /העברת נתונים/.test(n) ? 'data' : /חיישן/.test(n) ? 'sensor' : /שקע/.test(n) ? 'charging' : /רמקול|מסרק/.test(n) ? 'speaker' : 'water');
 function servicesBlock() {
   const list = labServices();
   if (!list.length) return '';
@@ -279,7 +280,7 @@ function servicesBlock() {
     <div class="series-title" style="margin:0 6px 8px">🛠 תיקונים נפוצים</div>
     <div class="group">${list.map((v, i) => `
       <div class="row-item">
-        <div class="ri-main"><div class="ri-title">${v.emoji} ${esc(v.name)}</div><div class="ri-sub">${v.label && v.label !== money(v.price) ? esc(v.label) + ' · ' : ''}${esc(v.note || '')}</div></div>
+        <img src="img/svc/${svcImg(v.name)}.svg" alt="" width="56" height="56" style="width:56px;height:56px;border-radius:14px;flex-shrink:0;margin-inline-end:10px"><div class="ri-main"><div class="ri-title">${esc(v.name)}</div><div class="ri-sub">${v.label && v.label !== money(v.price) ? esc(v.label) + ' · ' : ''}${esc(v.note || '')}</div></div>
         <span class="ri-end"><span class="price">${v.label && /–/.test(v.label) ? 'מ־' : ''}${money(v.price)}</span><button class="icon-btn" data-svc="${i}" aria-label="הוספה לעגלה">${icon('cart')}</button></span>
       </div>`).join('')}</div></div></div>
     <div class="series-title">🔧 כל התיקונים לפי דגם</div>`;

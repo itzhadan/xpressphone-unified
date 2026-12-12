@@ -86,7 +86,7 @@ a{text-decoration:none;color:inherit}
 .svc-box h2{margin:0 0 12px;font-size:20px;color:var(--accent)}
 .svc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .svc{display:flex;align-items:center;gap:10px;background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:12px}
-.svc .e{font-size:24px}.svc .t{flex:1;min-width:0}.svc b{display:block;font-size:15px}.svc small{color:var(--muted2);font-size:12px}
+.svc .e{width:64px;height:64px;flex-shrink:0;border-radius:14px}.svc .t{flex:1;min-width:0}.svc b{display:block;font-size:15px}.svc small{color:var(--muted2);font-size:12px}
 .svc .p{font-weight:800;color:var(--accent);white-space:nowrap}
 .svc button{background:var(--accent);color:#000;border:0;border-radius:10px;padding:8px 10px;font-size:16px;cursor:pointer}
 @media(max-width:600px){.svc-box{padding:14px 10px 10px}}
@@ -173,9 +173,10 @@ a{text-decoration:none;color:inherit}
     ['🔊','החלפת מסרק / רמקול',389,'','כולל חלק ועבודה'],
     ['💧','ניקוי קורוזיה / לחות',249,'','ללא אחריות · אם נדרש חלק, 50% הנחה על הניקוי']
   ];
+  const svcImg = n => 'img/svc/' + (/WhatsApp/.test(n) && /כולל/.test(n) ? 'data-wa' : /העברת נתונים/.test(n) ? 'data' : /חיישן/.test(n) ? 'sensor' : /שקע/.test(n) ? 'charging' : /רמקול|מסרק/.test(n) ? 'speaker' : 'water') + '.svg';
   function svc(){
     const on = group === 'parts' && !$('q').value.trim();
-    $('svc').innerHTML = on ? `<div class="svc-box"><h2>🛠 תיקונים נפוצים</h2><div class="svc-list">${SVC.map(([e,n,p,f,note]) => `<div class="svc"><span class="e">${e}</span><span class="t"><b>${esc(n)}</b><small>${esc(note)}</small></span><span class="p">${f}${money(p)}</span><button title="הוסף לסל" onclick='addItem(${JSON.stringify('svc-' + n)},${JSON.stringify(n)},${p},${JSON.stringify(e)},this)'>🛒</button></div>`).join('')}</div></div><h2 style="max-width:1100px;margin:22px auto 6px;padding:0 4px;font-size:18px">כל התיקונים לפי דגם</h2>` : '';
+    $('svc').innerHTML = on ? `<div class="svc-box"><h2>🛠 תיקונים נפוצים</h2><div class="svc-list">${SVC.map(([e,n,p,f,note]) => `<div class="svc"><img class="e" src="${svcImg(n)}" alt="" width="64" height="64"><span class="t"><b>${esc(n)}</b><small>${esc(note)}</small></span><span class="p">${f}${money(p)}</span><button title="הוסף לסל" onclick='addItem(${JSON.stringify('svc-' + n)},${JSON.stringify(n)},${p},${JSON.stringify(e)},this)'>🛒</button></div>`).join('')}</div></div><h2 style="max-width:1100px;margin:22px auto 6px;padding:0 4px;font-size:18px">כל התיקונים לפי דגם</h2>` : '';
   }
   function draw(){
     svc();
