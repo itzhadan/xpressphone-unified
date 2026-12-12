@@ -214,14 +214,10 @@ export function repairsScreen() {
         <button class="btn wa" style="margin-top:14px" data-askprice>${icon('chat')} שאלו על מחיר</button></div>`;
     } else {
       html += `<div class="count-line">${rows.length.toLocaleString('he-IL')} פריטים${q ? ' בכל המחירון' : ''}</div>`;
-      const byCat = {};
-      rows.slice(0, shown).forEach((r) => ((byCat[r.cat] ||= []).push(r)));
-      Object.entries(byCat).forEach(([cat, items]) => {
-        html += `<div class="series-title">${xpIcon(cat)} ${esc(group === 'parts' && !q ? cat.replace(/^חלקי /, 'תיקוני ').replace(/^פירוקים$/, 'מסכים מקוריים (פירוק)') : cat)}</div>
-          <div class="section" style="margin-top:0"><div class="grid2">${items.map((r) => {
+      html += `<div class="section" style="margin-top:0"><div class="grid2">${rows.slice(0, shown).map((r) => {
             const rp = xpGroup(r.cat, r.name) === 'parts';
             const nm = rp && !(q && group !== 'parts') ? xpRepairName(r.name) : r.name;
-            const pic = r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy" style="object-fit:contain;background:#fff" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${xpIcon(r.cat)}'}))">` : `<span>${xpIcon(r.cat)}</span>`;
+            const pic = r.img ? `<img src="${esc(CONFIG.siteUrl + '/api/xp-img?u=' + encodeURIComponent(r.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="object-fit:contain;background:#fff" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${xpIcon(r.cat)}'}))">` : `<span>${xpIcon(r.cat)}</span>`;
             const sub = rp ? (r.inStock ? 'כולל חלק ועבודה' : 'כולל חלק ועבודה · החלק בהזמנה') : `${r.type ? r.type + ' · ' : ''}${r.inStock ? 'במלאי' : 'אזל מהמלאי'}`;
             return `<div class="card prod pressable" data-sku="${esc(r.sku)}">
               <div class="pimg">${pic}</div>
@@ -229,7 +225,6 @@ export function repairsScreen() {
               <div class="pfoot"><span class="price">${money(r.price)}</span>${r.inStock || rp ? `<button class="add" data-xpadd="${esc(r.sku)}" aria-label="הוסף לעגלה">${icon('plus')}</button>` : ''}</div></div>
             </div>`;
           }).join('')}</div></div>`;
-      });
       if (rows.length > shown) html += `<div class="section"><button class="btn soft big" data-more>הצג עוד</button></div>`;
     }
     sc.innerHTML = html;
@@ -294,7 +289,7 @@ function itemSheet(r, admin) {
   const name = `${r.name}${r.type ? ' (' + r.type + ')' : ''}`;
   const sh = openSheet(`
     <header class="sheet-head"><span class="tag accent">${xpIcon(r.cat)} ${esc(r.cat)}</span><button class="icon-btn" data-close>${icon('x')}</button></header>
-    ${r.img ? `<img src="${esc(r.img)}" alt="" style="display:block;max-width:100%;max-height:180px;margin:0 auto 10px;border-radius:12px;background:#fff;object-fit:contain">` : ''}
+    ${r.img ? `<img src="${esc(CONFIG.siteUrl + '/api/xp-img?u=' + encodeURIComponent(r.img))}" alt="" style="display:block;max-width:100%;max-height:180px;margin:0 auto 10px;border-radius:12px;background:#fff;object-fit:contain">` : ''}
     <div class="detail-title">${esc(name)}</div>
     <div class="detail-price">${money(r.price)} <small>כולל מע"מ</small></div>
     <div class="kv">

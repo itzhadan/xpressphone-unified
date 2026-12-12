@@ -47,6 +47,8 @@
       return ws.every(opts => opts.some(o => /^\d+$/.test(o) ? new RegExp('(^|[^0-9])' + o + '([^0-9]|$)').test(hay) : hay.includes(o)));
     });
   }
+  // Total Phone's photos go through our own server (direct loading is often blocked).
+  function img(u){ return u ? '/api/xp-img?u=' + encodeURIComponent(u) : ''; }
   function token(){ try { return localStorage.getItem('xp_site_token') || ''; } catch(e){ return ''; } }
   async function load(){
     const t = token();
@@ -57,5 +59,5 @@
     items.sort((a, b) => (b.inStock - a.inStock) || a.cat.localeCompare(b.cat, 'he') || a.name.localeCompare(b.name, 'he'));
     return {items, admin: !!d.admin, at: d.at};
   }
-  window.XPList = {GROUPS, group, repairName, icon, search, load, token, norm};
+  window.XPList = {GROUPS, group, repairName, icon, img, search, load, token, norm};
 })();
