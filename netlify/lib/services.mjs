@@ -20,7 +20,7 @@ export const SERVICES = [
 ];
 
 // Same shape as a price-list row (sku, name, type, cat, price, inStock), so every reader can show it as is.
-export const serviceRow = s => ({ sku: s.sku, name: s.name, type: `${s.priceText} · ${s.note}`, cat: "תיקונים נפוצים", img: "/" + s.img, price: s.price, priceText: s.priceText, note: s.note, emoji: s.emoji, inStock: true, service: true });
+export const serviceRow = s => ({ sku: s.sku, name: s.name, type: `${s.priceText} · ${s.note}`, cat: "תיקונים נפוצים", img: "/" + s.img, price: s.price, priceText: s.priceText, note: s.note, emoji: s.emoji, words: s.words, inStock: true, service: true });
 export const servicesFor = q => {
   const t = String(q || "").toLowerCase();
   return SERVICES.filter(s => s.words.some(w => t.includes(w.toLowerCase()))).map(serviceRow);
