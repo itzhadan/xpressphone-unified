@@ -3461,6 +3461,30 @@ _OFFER_FLOWS = {
 }
 
 
+_INLINE_OFFER_RE = re.compile(r"\[?\b(offer|handoff)\b\]?\s*:?\s*(\{[^{}\n]{0,300}\})", re.I)
+
+
+def _inline_offers(wa_id: str, reply: str):
+    """Some models write the offer tool inside the answer ("[offer]{"flow":"repair"}"): turn it into a button."""
+    offers = []
+    def take(match):
+        try:
+            args = json.loads(match.group(2))
+        except ValueError:
+            return ""
+        if match.group(1).lower() == "offer":
+            out = _tool_offer(wa_id, args)
+            if isinstance(out, tuple) and out[1]:
+                offers.append(out[1])
+        else:
+            try:
+                _tool_handoff(wa_id, args)
+            except Exception as e:
+                log(f"INLINE HANDOFF ERROR {type(e).__name__}")
+        return ""
+    return _INLINE_OFFER_RE.sub(take, reply).strip(), offers
+
+
 def _tool_offer(wa_id: str, args: dict):
     flow = str(args.get("flow", "")).strip().lower()
     if flow not in _OFFER_FLOWS:
@@ -3549,6 +3573,8 @@ def _ai_prompt_parts(question: str, results: list, is_admin: bool, allow_tools: 
         "ואחר כך מה אנחנו יכולים לעשות בשבילו. לעולם אל תסיים רק ב'נציג יחזור אליך'. "
         "בסוף תשובה על תקלה, הזכר בעדינות שאפשר להשאיר פנייה ונחזור אליו, או להמשיך לשאול. "
         "תשלום רק אחרי שהלקוח הוסיף משהו לסל.\n"
+        "לעולם אל תמציא מחיר: מספר בשקלים מותר רק אם הוא הגיע מהכלי price_lookup או מהעובדות שלמטה. "
+        "אין טכנאי שמגיע הביתה: יש שליחות (שליח אוסף ומחזיר) או הגעה למעבדה.\n"
         "אל תכניס קישורים לתשובה אלא אם הלקוח ביקש אתר, מיקום או תשלום. כפתור מציעים בכלי offer.\n"
         "מחיר לחלק (מסך/סוללה) לדגם מסוים רק דרך הכלי price_lookup, ותמיד הצג ללקוח את כל האפשרויות שהכלי החזיר עם המחיר והמלאי: 3 העיקריות קודם ואז השאר. "
         "אחרי המחיר הצע להוסיף לסל עוד משהו או לשאול עוד שאלה, ולא 'לסגור כן/לא'. אין לך יכולת לבצע תשלום, לפתוח תיקון או לשנות נתונים: "
@@ -3796,7 +3822,12 @@ def ai_answer(wa_id: str, text: str, images=None):
             [_BTN_REPAIR, _BTN_HUMAN],
         )
     # never show raw tool protocol text to a customer, nor links they did not ask for
-    reply = strip_unrequested_links(question, _TOOL_LINE_RE.sub("", reply or "").strip())
+    reply, inline_offers = _inline_offers(wa_id, reply or "")
+    for offer in inline_offers:
+        if offer not in offers:
+            offers.append(offer)
+    reply = strip_unrequested_links(question, _TOOL_LINE_RE.sub("", reply).strip())
+    reply = re.sub(r"\*\*(.+?)\*\*", r"*\1*", reply)   # WhatsApp bold is a single *
     if reply:
         ai_memory_add(wa_id, "user", remembered)
         ai_memory_add(wa_id, "assistant", reply[:1500])
