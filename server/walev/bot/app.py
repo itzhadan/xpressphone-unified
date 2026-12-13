@@ -4876,18 +4876,42 @@ def _price_lines(model: str, part: str) -> tuple:
     return query, opts
 
 
-def _groq_tool_call(messages: list, timeout=(8, 60)):
-    body = {"model": GROQ_MODEL, "messages": messages, "tools": AI_TURN_TOOLS, "tool_choice": "auto",
-            "temperature": 0.3, "max_tokens": 1200}
-    if "gpt-oss" in GROQ_MODEL:
-        body["reasoning_effort"] = "low"
-    r = requests.post(GROQ_URL, headers={"Authorization": "Bearer " + os.environ.get("GROQ_API_KEY", "").strip(),
-                                         "Content-Type": "application/json"}, json=body, timeout=timeout)
-    log(f"AI TURN STATUS {r.status_code}")
-    if r.status_code != 200:
-        log(f"AI TURN BODY {r.text[:300]}")
-        return None
-    return ((r.json().get("choices") or [{}])[0].get("message") or {})
+# Groq free tier limits every model separately (gpt-oss-120b: 8,000 tokens a minute). When one model is busy,
+# the turn moves to the next one instead of failing; all of them support tool calls.
+GROQ_TURN_MODELS = [m.strip() for m in os.environ.get(
+    "BOT_GROQ_TURN_MODELS",
+    GROQ_MODEL + ",meta-llama/llama-4-scout-17b-16e-instruct,llama-3.3-70b-versatile,openai/gpt-oss-20b").split(",") if m.strip()]
+_groq_busy_until = {}
+
+
+def _groq_tool_call(messages: list, timeout=(8, 45)):
+    key = os.environ.get("GROQ_API_KEY", "").strip()
+    now = time.time()
+    models = [m for m in GROQ_TURN_MODELS if _groq_busy_until.get(m, 0) <= now] or GROQ_TURN_MODELS[:1]
+    for model in models:
+        body = {"model": model, "messages": messages, "tools": AI_TURN_TOOLS, "tool_choice": "auto",
+                "temperature": 0.3, "max_tokens": 1200}
+        if "gpt-oss" in model:
+            body["reasoning_effort"] = "low"
+        try:
+            r = requests.post(GROQ_URL, headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+                              json=body, timeout=timeout)
+        except requests.RequestException as e:
+            logging.warning(f"AI TURN {model} {type(e).__name__}")
+            continue
+        if r.status_code == 200:
+            log(f"AI TURN OK {model}")
+            return ((r.json().get("choices") or [{}])[0].get("message") or {})
+        logging.warning(f"AI TURN {model} STATUS {r.status_code} {r.text[:200]}")
+        if r.status_code == 429:
+            try:
+                wait = float(r.headers.get("retry-after") or 20)
+            except ValueError:
+                wait = 20
+            _groq_busy_until[model] = time.time() + min(max(wait, 5), 600)
+        elif r.status_code in (400, 404) and "tool" not in r.text.lower():
+            _groq_busy_until[model] = time.time() + 3600  # model gone / not allowed: skip it for an hour
+    return None
 
 
 def _ai_turn_buttons(wa_id: str) -> list:
@@ -4958,7 +4982,8 @@ def ai_turn(wa_id: str, text: str) -> bool:
     name = "" if is_admin_wa(wa_id) else ((get_profile(wa_id) or {}).get("name") or "")
     system = (_AI_TURN_RULES + (f"\nשם הלקוח: {name}." if name else "") + "\n\nעובדות מהימנות על העסק:\n" + business_facts()
               + "\n\n" + _cart_note(st) + ("\n" + _options_note(st) if _options_note(st) else ""))
-    messages = [{"role": "system", "content": system}] + _claude_messages(ai_memory_load(wa_id), question)
+    history = [{**h, "content": str(h.get("content") or "")[:900]} for h in (ai_memory_load(wa_id) or [])[-12:]]
+    messages = [{"role": "system", "content": system}] + _claude_messages(history, question)
     allowed = _all_numbers(system) | _all_numbers(" ".join(m.get("content", "") for m in messages))
     try:
         for _round in range(4):
@@ -5026,7 +5051,12 @@ def _route_customer_text(wa_id: str, text: str, message_id: str = ""):
     t = (text or "").strip()
     if t.lower() in _COMMAND_WORDS and handle_smart_intents(wa_id, t):
         return
-    if ai_consent_state(wa_id) != "no" and ai_turn(wa_id, t):
+    if ai_consent_state(wa_id) != "no":
+        if ai_turn(wa_id, t):
+            return
+        # AI unavailable right now: only answers that are sent at once (the wrapper adds buttons if none fit)
+        if quick_answer(wa_id, t) or handle_smart_flow(wa_id, t):
+            return
         return
     if not (AI_FIRST and AI_FRONT_DOOR) or ai_consent_state(wa_id) == "no":
         if quick_answer(wa_id, t):

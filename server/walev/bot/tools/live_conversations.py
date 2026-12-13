@@ -2,7 +2,9 @@
 
 Run in ~/walev_whatsapp_bot:  python3 tools/live_conversations.py app_test /tmp/conv.txt
 Every outgoing message is captured; test numbers (97250999xx) are removed from the database afterwards."""
-import hashlib, hmac, importlib, json, os, sqlite3, sys, time
+import hashlib, hmac, importlib, json, logging, os, sqlite3, sys, time
+
+logging.basicConfig(level=logging.INFO, filename="/tmp/conv_log.txt", format="%(asctime)s %(message)s")
 
 os.environ["BOT_IDLE_MENU_SECONDS"] = "0"
 sys.path.insert(0, os.getcwd())
@@ -85,6 +87,7 @@ for i, (name, steps) in enumerate(CONVS):
         for o in OUT:
             lines.append("   🤖 " + o.replace("\n", "\n      "))
         lines.append(f"   ⏱️ {time.time() - t0:.1f}s")
+        time.sleep(float(os.environ.get("CONV_PAUSE", "2")))
 
 with open(out_path, "w", encoding="utf-8") as f:
     f.write("\n".join(lines))
