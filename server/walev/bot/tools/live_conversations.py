@@ -75,7 +75,10 @@ def send(wa, text):
 
 lines = []
 started = time.time()
+ONLY = [x for x in os.environ.get("CONV_ONLY", "").split(",") if x]
 for i, (name, steps) in enumerate(CONVS):
+    if ONLY and name not in ONLY:
+        continue
     wa = f"97250999{i:02d}"
     if name.startswith("מנהל"):
         app.ADMIN_PHONES.add(wa)

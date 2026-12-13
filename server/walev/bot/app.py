@@ -2101,7 +2101,7 @@ def _scripted_price_options(wa_id: str, text: str) -> bool:
         word, icon = _PART_WORDS[k]
         opts = _part_options(text if k == kind else f"{word} {_device_label_from_text(text)}", k)
         if opts:
-            groups.append((f"{icon} {word} {_device_label_from_text(text)}", opts))
+            groups.append((f"{icon} {word} {_nice_device(text)}".strip(), opts))
     if not groups:
         return False
     st = sessions.get(wa_id) or {}
@@ -2603,6 +2603,18 @@ def _flow_item_from_text(text: str):
         brand, data_model, name, quality, price = matches[0]
         return f"{name} {quality}".strip(), int(_price_to_float(price))
     return None, None
+
+def _nice_device(text: str) -> str:
+    """A clean phone name for a title ("iPhone 15", "Samsung A54", "Nokia C2"), never the customer's raw sentence."""
+    dev = _device_label_from_text(text or "")
+    if re.match(r"(iPhone|Samsung|Redmi|Poco|Xiaomi) ", dev):
+        return dev
+    m = re.search(r"(?i)\b(nokia|נוקיה|motorola|moto|oneplus|pixel|huawei|oppo|realme|honor|lg)\s*([a-z]?\s?\d{1,3}[a-z]?)", text or "")
+    if m:
+        brand = {"נוקיה": "Nokia", "moto": "Motorola"}.get(m.group(1).lower(), m.group(1).title())
+        return f"{brand} {m.group(2).replace(' ', '').upper()}"
+    return ""
+
 
 def _device_label_from_text(text: str) -> str:
     n = normalize_customer_text(text)
@@ -5022,7 +5034,7 @@ def _run_ai_tool(wa_id: str, name: str, args: dict, question: str) -> str:
             return "\n".join(_option_line(i, o) for i, o in enumerate(opts, 1))
         word, icon = _PART_WORDS[part]
         sessions[wa_id] = {"step": "flow_pick_option", "items": items}
-        _send_part_options(wa_id, [(f"{icon} {word} {_device_label_from_text(query)}", opts)], question)
+        _send_part_options(wa_id, [(f"{icon} {word} {_nice_device(model) or model.strip()}", opts)], question)
         return "SENT"
     if name == "add_to_cart":
         try:
@@ -5112,7 +5124,7 @@ def ai_turn(wa_id: str, text: str) -> bool:
                     query, opts = _price_lines(str(a.get("model") or ""), part)
                     if opts and part in _PART_WORDS:
                         word, icon = _PART_WORDS[part]
-                        groups.append((f"{icon} {word} {_device_label_from_text(query)}", opts))
+                        groups.append((f"{icon} {word} {_nice_device(str(a.get('model') or '')) or str(a.get('model') or '').strip()}", opts))
                 if groups:
                     log(f"AI TURN TOOL show_prices x{len(groups)}")
                     st2 = sessions.get(wa_id) or {}
@@ -5193,6 +5205,11 @@ def _route_customer_text(wa_id: str, text: str, message_id: str = ""):
         return
     if _VAT_RE.search(t) and len(t) <= 80:
         answer_vat(wa_id, t)   # exact numbers by code, never by the AI
+        return
+    # first aid (water / won't turn on / not charging / heat): the same tested steps every time, then the AI continues
+    found = fault_playbook(t)
+    if found and found[0] in ("water", "dead", "charging", "heat") and not (has_specific_model_hint(t) and _parts_in(t)):
+        answer_fault(wa_id, t)
         return
     # fixed facts with their own cards: answered by code, the same every time
     if len(t) <= 50 and not _parts_in(t):
@@ -5378,7 +5395,7 @@ _FAULT_PLAYBOOK = [
      "2) נקה בעדינות את שקע הטעינה ממוך עם קיסם עץ או פלסטיק — לא מתכת\n"
      "3) הפעל מחדש ונסה שוב\n"
      "4) אם הופיעה אזהרת נוזלים או שהמכשיר נרטב — אל תטען\n\n"
-     "תיקון שקע טעינה אצלנו: ₪349.",
+     "אם זה לא עוזר, כנראה שקע הטעינה. כתוב לי את הדגם ואתן מחיר מהמחירון.",
      [_BTN_REPAIR, _BTN_PRICE, _BTN_HUMAN]),
     ("heat",
      r"מתחמם|התחמם|חם\s+מדי|חם\s+מאוד|חום\s+גבוה",
