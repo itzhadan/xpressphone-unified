@@ -4931,6 +4931,8 @@ def _ai_turn_buttons(wa_id: str) -> list:
     return [{"id": "menu:quote", "title": "💰 מחיר לתיקון"}, _BTN_REPAIR, {"id": "menu:main", "title": "📋 תפריט"}]
 
 
+# a yes/no question at the end of an AI answer ("רוצה שאוסיף לסל?") gets a "✅ כן" button; "איך תרצה…?" does not
+_YES_NO_Q_RE = re.compile(r"^(?!.*(?:^|\s)(?:איך|מה|איזה|איזו|מתי|איפה|כמה|למה)\s).*(?:האם|רוצה|תרצה|תרצי|להוסיף|שאוסיף|לבדוק|שאבדוק|נמשיך|לפתוח|שאפתח|מתאים|לשלוח|שאשלח).*\?")
 _ADD_INTENT_RE = re.compile(r"(?i)תוסיף|תוסיפי|הוסף|להוסיף|לסל|כן|רוצה|אשמח|בבקשה|סגור|מאשר|יאללה|נזמין|להזמין|תזמין|קח|ok|yes|add")
 
 
@@ -5082,7 +5084,7 @@ def ai_turn(wa_id: str, text: str) -> bool:
     ai_memory_add(wa_id, "user", question)
     ai_memory_add(wa_id, "assistant", reply[:1500])
     buttons = (inline or [])[:3] or _ai_turn_buttons(wa_id)
-    if not inline and "?" in reply.strip().splitlines()[-1]:
+    if not inline and _YES_NO_Q_RE.search(reply.strip().splitlines()[-1]):
         buttons = [{"id": "ai:yes", "title": "✅ כן"}] + buttons[:2]
     if len(reply) <= 1000:
         wa_send_buttons(wa_id, reply, buttons, footer=BRAND_FOOTER)
