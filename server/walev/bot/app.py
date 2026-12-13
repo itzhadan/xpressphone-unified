@@ -4725,6 +4725,7 @@ def concierge_gate(wa_id: str, text: str, message_id: str = "") -> bool:
     if profile is None:
         create_profile(wa_id, "" if _is_greeting(t) else t)
         wa_send_text(wa_id, ASK_NAME_TEXT)
+        show_main_menu(wa_id, intro="👇 וכאן כל האפשרויות בלחיצה אחת:")
         return True
 
     idle = time.time() - float(profile.get("last_inbound_at") or 0)
@@ -4749,6 +4750,7 @@ def concierge_gate(wa_id: str, text: str, message_id: str = "") -> bool:
                     "יש תקלה? ספר לי מה קרה או שלח תמונה, ואגיד לך מה לעשות 📸\n"
                     "ובכל רגע אפשר לכתוב *תפריט* כדי לראות הכל.",
                 )
+                show_main_menu(wa_id)
                 mark_hint_sent(wa_id)
             return True
         # The customer asked a real question instead of giving a name: never block them.
@@ -4758,12 +4760,9 @@ def concierge_gate(wa_id: str, text: str, message_id: str = "") -> bool:
         name = profile.get("name") or ""
         hello = f"היי {name}! 😊" if name else "היי! 😊"
         again = " טוב לראות אותך שוב 💛" if idle > PROFILE_RETURN_GREETING_SECONDS else ""
-        wa_send_buttons(
+        show_main_menu(
             wa_id,
-            f"{hello}{again}\nמה קורה? אפשר לכתוב לי חופשי — תקלה, מחיר או שאלה 📱🔧\n"
-            "ואפשר גם: 🎙️ לתמלל הקלטה • 📄 לערוך PDF • 📝 להשאיר פנייה",
-            [{"id": "cap:voice", "title": "🎙️ תמלול"}, {"id": "cap:pdf", "title": "📄 עריכת PDF"}, _BTN_REPAIR],
-            footer=BRAND_FOOTER,
+            intro=f"{hello}{again}",
         )
         return True
 
