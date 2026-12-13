@@ -929,6 +929,7 @@ def wa_post(payload: dict):
     headers = {"Authorization": f"Bearer {WHATSAPP_TOKEN}", "Content-Type": "application/json"}
     r = requests.post(url, headers=headers, json=payload, timeout=25)
     log(f"WA SEND {r.status_code} {r.text[:500]}")
+    _last_outbound[norm_wa(str(payload.get("to") or ""))] = time.time()
     try:
         slack_mirror_outgoing(payload, r.status_code)
     except Exception as e:
@@ -2059,8 +2060,10 @@ def quote_part(wa_id: str, text: str, kind: str) -> bool:
         sessions.pop(wa_id, None)
         wa_send_buttons(
             wa_id,
-            f"לא מצאתי במחירון {word} לדגם הזה 🙏 נציג יבדוק ויחזור אליך עם מחיר מדויק.",
-            [_BTN_REPAIR, _BTN_HUMAN],
+            f"לא מצאתי את {word} לדגם הזה במחירון 🤔\n"
+            "אפשר לכתוב את שם הדגם המדויק (בהגדרות > כללי > אודות), "
+            "לשאול אותי כל שאלה על התקלה, או להשאיר פנייה ונחזור אליך עם מחיר מדויק 📝",
+            [_BTN_REPAIR, {"id": "flow:ask", "title": "💬 לשאול שאלה"}, _BTN_HUMAN],
             footer=BRAND_FOOTER,
         )
         notify_admins(f"💰 שאלת מחיר בלי התאמה במחירון\nWA: {norm_wa(wa_id)}\nהודעה: {t[:200]}")
@@ -3542,6 +3545,10 @@ def _ai_prompt_parts(question: str, results: list, is_admin: bool, allow_tools: 
         "זמן תיקון, זמינות): אמור בכנות שאינך בטוח, אל תמציא, והצע נציג עם הכלי handoff או offer.\n"
         "אם הלקוח מתאר תקלה: הסבר לו קודם מה לעשות עכשיו (בדיקה או פעולה ראשונית בטוחה), שאל דגם אם חסר, ואז הצע להשאיר פנייה. "
         "אם המכשיר נפל למים: הסבר את הצעדים מיד מהעובדות, ורק אחר כך הצע טיפול.\n"
+        "כל תשובה צריכה להיות פתרון: צעדים מעשיים שהלקוח יכול לעשות עכשיו (למשל מכשיר שנפל למים, טלפון שלא נדלק, גם בדגמים פחות נפוצים כמו Nokia), "
+        "ואחר כך מה אנחנו יכולים לעשות בשבילו. לעולם אל תסיים רק ב'נציג יחזור אליך'. "
+        "בסוף תשובה על תקלה, הזכר בעדינות שאפשר להשאיר פנייה ונחזור אליו, או להמשיך לשאול. "
+        "תשלום רק אחרי שהלקוח הוסיף משהו לסל.\n"
         "אל תכניס קישורים לתשובה אלא אם הלקוח ביקש אתר, מיקום או תשלום. כפתור מציעים בכלי offer.\n"
         "מחיר לחלק (מסך/סוללה) לדגם מסוים רק דרך הכלי price_lookup, ותמיד הצג ללקוח את כל האפשרויות שהכלי החזיר עם המחיר והמלאי: 3 העיקריות קודם ואז השאר. "
         "אחרי המחיר הצע להוסיף לסל עוד משהו או לשאול עוד שאלה, ולא 'לסגור כן/לא'. אין לך יכולת לבצע תשלום, לפתוח תיקון או לשנות נתונים: "
@@ -3784,8 +3791,8 @@ def ai_answer(wa_id: str, text: str, images=None):
         except Exception as e:
             log(f"REFUSAL HANDOFF ERROR: {type(e).__name__}")
         return (
-            "שאלה טובה 🙏 כדי לא לתת לך מידע לא מדויק, העברתי אותה לנציג והוא יחזור אליך. "
-            "בינתיים אפשר להשאיר פנייה.",
+            "בוא נפתור את זה יחד 🙂 ספר לי עוד קצת: איזה דגם, ומה בדיוק קורה (או שלח תמונה)? "
+            "ככה אוכל לתת לך את הפתרון המדויק. ובכל רגע אפשר גם להשאיר פנייה ונחזור אליך 📝",
             [_BTN_REPAIR, _BTN_HUMAN],
         )
     # never show raw tool protocol text to a customer, nor links they did not ask for
@@ -4014,25 +4021,76 @@ def send_text_menu_fallback(wa_id: str):
     )
 
 
-def show_main_menu(wa_id: str):
+# ----- after a minute of silence: back to the full menu (the cart stays) -----
+IDLE_MENU_SECONDS = int(os.environ.get("BOT_IDLE_MENU_SECONDS", "60") or 0)
+_idle_marks, _last_outbound, _last_menu = {}, {}, {}
+
+
+def schedule_idle_menu(wa_id: str):
+    if IDLE_MENU_SECONDS <= 0 or not wa_id or is_admin_wa(wa_id):
+        return
+    key = norm_wa(wa_id)
+    mark = time.time()
+    _idle_marks[key] = mark
+
+    def fire():
+        try:
+            if _idle_marks.get(key) != mark:
+                return   # the customer wrote again: a newer timer owns it
+            quiet = time.time() - _last_outbound.get(key, 0)
+            if quiet < IDLE_MENU_SECONDS - 1:
+                # the bot answered recently (slow AI): count the minute from that answer
+                t = threading.Timer(IDLE_MENU_SECONDS - quiet, fire)
+                t.daemon = True
+                t.start()
+                return
+            if _last_menu.get(key, 0) >= mark or _last_outbound.get(key, 0) < mark:
+                return   # the menu is already the last thing shown, or we never answered
+            step = str((sessions.get(wa_id) or {}).get("step") or "")
+            if step and not step.startswith("flow_"):
+                return   # in the middle of a form (repair request, payment...): don't interrupt
+            profile = get_profile(wa_id) or {}
+            if profile.get("state") == "ask_name":
+                return
+            try:
+                from policy_access import uses_pdf_menu
+                if uses_pdf_menu(key, is_admin_wa):
+                    return
+            except Exception:
+                pass
+            _idle_marks.pop(key, None)
+            cart = (sessions.get(wa_id) or {}).get("items") or []
+            note = f"🛒 הסל שלך שמור ({len(cart)} פריטים)." if cart else ""
+            show_main_menu(wa_id, intro=("עדיין כאן? 🙂 הנה כל מה שאפשר לעשות" + (". " + note if note else "")))
+        except Exception as e:
+            log(f"IDLE MENU ERROR {type(e).__name__}")
+
+    t = threading.Timer(IDLE_MENU_SECONDS, fire)
+    t.daemon = True
+    t.start()
+
+
+def show_main_menu(wa_id: str, intro: str = ""):
+    _last_menu[norm_wa(wa_id)] = time.time()
     rows = [
-        {"id": "menu:ai",         "title": "🤖 שאל את ה-AI", "description": "שיחה, תמונה, קול ו-PDF"},
-        {"id": "menu:repair",     "title": "📝 לפתוח פנייה", "description": "ללא תשלום"},
-        {"id": "repair:mine",     "title": "🔧 מצב התיקון שלי", "description": "תיקונים המשויכים למספר שלך"},
-        {"id": "menu:pay",        "title": "💳 תשלום מחירון", "description": "מסך/סוללה וכו'"},
-        {"id": "menu:pay_custom", "title": "💳 מקדמה/סכום", "description": "סכום חופשי"},
-        {"id": "menu:navigate",   "title": "🧭 ניווט", "description": "Waze"},
-        {"id": "cap:voice",       "title": "🎙️ תמלול הקלטה", "description": "הודעה קולית או קובץ שמע לעברית"},
-        {"id": "policy:start",    "title": "מסמך לימודי לרכב", "description": "מילוי ידני או העלאת רישיון · 4,799 ₪"},
-        {"id": "menu:more",       "title": "➡️ עוד", "description": "מחירון, שליחות, קופון, אתר, עזרה"},
+        {"id": "menu:quote",      "title": "💰 מחיר לתיקון", "description": "כל האפשרויות לדגם שלך, עם מחיר ומלאי"},
+        {"id": "menu:ai",         "title": "🔧 עזרה בתקלה", "description": "מספרים מה קרה (או שולחים תמונה) ומקבלים פתרון"},
+        {"id": "menu:repair",     "title": "📝 להשאיר פנייה", "description": "נחזור אליך, בלי התחייבות"},
+        {"id": "menu:cart",       "title": "🛒 הסל שלי", "description": "מה בחרת, ולהמשיך להזמנה"},
+        {"id": "repair:mine",     "title": "🔍 מצב התיקון שלי", "description": "תיקונים המשויכים למספר שלך"},
+        {"id": "menu:delivery",   "title": "🚚 שליחות עד הבית", "description": f"{ITEMS['delivery'][1]:.2f} ₪, או הגעה אלינו 24/7"},
+        {"id": "menu:navigate",   "title": "🧭 ניווט למעבדה", "description": "חיים ויצמן 1, מודיעין · Waze"},
+        {"id": "menu:human",      "title": "👤 נציג", "description": "לדבר עם בן אדם"},
+        {"id": "menu:pay",        "title": "💳 תשלום", "description": "תשלום מאובטח בקישור"},
+        {"id": "menu:more",       "title": "➡️ עוד", "description": "מחירון, תמלול, PDF, מקדמה, קופון, אתר"},
     ]
     if is_admin_wa(wa_id):
-        rows = [{"id": "menu:admin", "title": "🛠️ אדמין", "description": "חשבונית ידנית/כלים"}] + rows
+        rows = [{"id": "menu:admin", "title": "🛠️ אדמין", "description": "חשבונית ידנית/כלים"}] + [r for r in rows if r["id"] != "menu:pay"]
 
     wa_send_list(
         wa_id,
         title=BUSINESS_NAME,
-        body="בחר פעולה 👇",
+        body=(intro + "\n\n" if intro else "") + "מה תרצה לעשות? 👇\nאפשר גם פשוט לכתוב לי חופשי, ואני אעזור 🙂",
         button="פתח תפריט",
         rows=rows,
         section_title="ראשי"
@@ -4042,14 +4100,15 @@ def show_main_menu(wa_id: str):
 def show_more_menu(wa_id: str):
     rows = [
         {"id": "menu:pricelist",  "title": "📋 מחירון", "description": "שירותים נפוצים"},
+        {"id": "menu:pay_custom", "title": "💳 מקדמה/סכום", "description": "סכום חופשי"},
+        {"id": "cap:voice",       "title": "🎙️ תמלול הקלטה", "description": "הודעה קולית או קובץ שמע לעברית"},
+        {"id": "policy:start",    "title": "מסמך לימודי לרכב", "description": "מילוי ידני או העלאת רישיון · 4,799 ₪"},
         {"id": "menu:coupon",     "title": "🎁 קופון ₪50", "description": f"מעל ₪{COUPON_MIN_PURCHASE_ILS} באתר"},
         {"id": "menu:site",       "title": "🌐 אתר", "description": "expresphone.com"},
         {"id": "menu:reviews",    "title": "⭐ ביקורות", "description": "גוגל + איזי"},
         {"id": "menu:restore",    "title": "🧾 שחזור", "description": "חשבוניות"},
         {"id": "menu:checkpay",   "title": "🔄 בדיקת תשלום (PayPal)", "description": "אופציונלי"},
-        {"id": "menu:delivery",   "title": "🚚 שליחות", "description": f"{ITEMS['delivery'][1]:.2f} ₪"},
         {"id": "menu:help",       "title": "ℹ️ מה אפשר לעשות", "description": "AI, תמונה, קול ו-PDF"},
-        {"id": "menu:main",       "title": "⬅️ חזרה לראשי", "description": ""},
     ]
     if is_admin_wa(wa_id):
         rows = [{"id": "menu:admin", "title": "🛠️ אדמין", "description": "חשבונית ידנית/כלים"}] + rows
@@ -4309,7 +4368,7 @@ REVIEW_COOLDOWN_SECONDS = 30 * 24 * 3600
 REVIEW_WINDOW_SECONDS = 24 * 3600   # WhatsApp free-form messages only within 24h of the customer's last message
 
 ASK_NAME_TEXT = (
-    "👋 היי, ברוכים הבאים ל-*Xpressphone*, מעבדה לתיקון סלולר במודיעין 📱🔧\n"
+    "👋 היי, ברוכים הבאים ל-*Xpressphone*, מעבדה לתיקון סלולר בחיים ויצמן 1, מודיעין 📱🔧\n"
     "אנחנו פתוחים *24/7*, רוב התיקונים נעשים במקום תוך עד 30 דקות, ויש *3 חודשי אחריות* על כל תיקון.\n\n"
     "*מה אפשר לעשות כאן איתי:*\n"
     "💰 *מחיר מיידי*: כותבים דגם ותיקון (למשל _מסך אייפון 15_) ומקבלים את כל האפשרויות, עם מחיר ומלאי\n"
@@ -4959,7 +5018,13 @@ _DELIVERY_RE = re.compile(r"שליחות|משלוח|שליח(?![א-ת])|מביא
 
 def request_human(wa_id: str, text: str = ""):
     """The customer asked for a person: tell them warmly and alert the owner (at most once per 30 minutes)."""
-    wa_send_text(wa_id, f"בשמחה 🙏 העברתי את הבקשה לנציג, והוא יחזור אליך בהקדם.\nאם דחוף, אפשר להתקשר: 📞 {BUSINESS_PHONE}")
+    wa_send_buttons(
+        wa_id,
+        f"בשמחה 🙏 העברתי את הבקשה לנציג, והוא יחזור אליך בהקדם. אם דחוף: 📞 {BUSINESS_PHONE}\n\n"
+        "בינתיים אני כאן בשבילך: אפשר להמשיך לשאול אותי כל דבר, או להשאיר פנייה מסודרת (דגם + מה קרה) כדי שנחזור מוכנים.",
+        [_BTN_REPAIR, {"id": "flow:ask", "title": "💬 להמשיך לשאול"}, {"id": "menu:main", "title": "📋 תפריט"}],
+        footer=BRAND_FOOTER,
+    )
     try:
         _tool_handoff(wa_id, {"summary": f"הלקוח ביקש נציג: {(text or '')[:150]}"})
     except Exception as e:
@@ -5340,6 +5405,10 @@ def webhook_receive():
             return jsonify(ok=True), 200
         wa_id = msg.get("from")
         msg_type = msg.get("type")
+        try:
+            schedule_idle_menu(wa_id)
+        except Exception as e:
+            log(f"IDLE MENU SCHEDULE ERROR {type(e).__name__}")
 
         display_name = ""
         try:
@@ -5701,6 +5770,27 @@ def handle_action(wa_id: str, action_id: str):
         enter_ai_mode(wa_id)
         return jsonify(ok=True), 200
 
+    if action_id == "menu:quote":
+        st = sessions.get(wa_id) or {}
+        sessions[wa_id] = {"step": "flow_cart_idle", "items": list(st.get("items") or [])}
+        wa_send_text(
+            wa_id,
+            "💰 בשמחה! כתוב לי דגם ומה צריך, ואשלח לך את כל האפשרויות עם מחיר ומלאי.\n"
+            "למשל: _מסך אייפון 15_ · _סוללה סמסונג A54_ · _שקע טעינה אייפון 12_ · _נפל למים_",
+        )
+        return jsonify(ok=True), 200
+
+    if action_id == "menu:cart":
+        st = sessions.get(wa_id) or {}
+        items = list(st.get("items") or [])
+        if items:
+            sessions[wa_id] = {"step": "flow_add_more", "items": items}
+            _after_add_buttons(wa_id, "🛒 הסל שלך:")
+        else:
+            sessions[wa_id] = {"step": "flow_cart_idle", "items": []}
+            wa_send_text(wa_id, "🛒 הסל שלך ריק כרגע.\nכתוב לי דגם ותיקון (למשל _מסך אייפון 15_) ותוכל לבחור ולהוסיף לסל 🙂")
+        return jsonify(ok=True), 200
+
     if action_id == "ai:menu":
         sessions.pop(wa_id, None)
         set_persistent_ai_mode(wa_id, False)
@@ -5844,8 +5934,7 @@ def handle_action(wa_id: str, action_id: str):
         return handle_action(wa_id, "menu:pricelist")
 
     if action_id == "menu:human":
-        wa_send_text(wa_id, "👤 נציג יחזור אליך בהקדם. אפשר לכתוב כאן שם + טלפון + מה צריך.")
-        notify_admins(f"📩 בקשת נציג\nWA: {wa_id}")
+        request_human(wa_id, "לחץ על כפתור נציג")
         return jsonify(ok=True), 200
 
     if action_id == "menu:restore":
@@ -5899,8 +5988,7 @@ def handle_action(wa_id: str, action_id: str):
         return jsonify(ok=True), 200
 
     if action_id == "btn:rep":
-        wa_send_text(wa_id, "👤 נציג יחזור אליך בהקדם. אפשר גם לכתוב כאן: שם + טלפון + תקלה בקצרה.")
-        notify_admins(f"📩 בקשת נציג\nWA: {wa_id}")
+        request_human(wa_id, "לחץ על כפתור נציג")
         return jsonify(ok=True), 200
 
     if action_id == "admin:manual_invoice":
