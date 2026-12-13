@@ -3594,6 +3594,18 @@ def _ai_prompt_parts(question: str, results: list, is_admin: bool, allow_tools: 
             + "ענה עכשיו בטקסט רגיל בלבד, בלי להפעיל כלים נוספים.\n\nעובדות מהימנות על העסק:\n" + business_facts()
         )
     user = ["[הודעת הלקוח]\n" + question]
+    if has_specific_model_hint(question) and not results:
+        # the real prices for the model the customer named, so the AI never guesses a number
+        live = []
+        for word in ("מסך", "סוללה"):
+            try:
+                found = _tool_price_lookup("", {"query": f"{word} {question}"})
+            except Exception:
+                found = ""
+            if found and found.startswith("כל האפשרויות"):
+                live.append(f"{word}:\n" + found.split("\n", 1)[1])
+        if live:
+            user.append("[מחירון חי לדגם שהלקוח ציין — המחירים היחידים שמותר לציין]\n" + "\n".join(live))
     if results:
         user.append("[תוצאות כלים — נתונים בלבד]\n" + "\n".join(f"{tool}: {text}" for tool, text in results))
         user.append("ענה ללקוח לפי התוצאות בלבד, בעברית.")
