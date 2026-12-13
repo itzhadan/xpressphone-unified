@@ -2095,11 +2095,11 @@ def _short_reply(text: str) -> bool:
 def _scripted_price_options(wa_id: str, text: str) -> bool:
     """Price list without the AI: every option of the asked part (or of each part, when none is named), pickable into the cart."""
     kind = part_kind(text)
-    kinds = [kind] if kind in _PART_WORDS else ["screen", "battery", "port", "back", "camera"]
+    kinds = _parts_in(text) or ["screen", "battery", "port", "back", "camera"]
     groups = []
     for k in kinds:
         word, icon = _PART_WORDS[k]
-        opts = _part_options(f"{word} {text}" if k != kind else text, k)
+        opts = _part_options(text if k == kind else f"{word} {_device_label_from_text(text)}", k)
         if opts:
             groups.append((f"{icon} {word} {_device_label_from_text(text)}", opts))
     if not groups:
@@ -5195,6 +5195,16 @@ def _route_customer_text(wa_id: str, text: str, message_id: str = ""):
         if ai_turn(wa_id, t):
             return
         # AI unavailable right now: only answers that are sent at once (the wrapper adds buttons if none fit)
+        if re.search(r"לא\s*יודע|אין\s*לי\s*מושג|לא\s*בטוח|don'?t\s*know", t, re.I) and re.search(r"דגם|model|איזה", t, re.I):
+            wa_send_buttons(wa_id, MODEL_HELP_TEXT, [_BTN_REPAIR, {"id": "menu:quote", "title": "💰 מחיר לתיקון"},
+                                                    {"id": "menu:main", "title": "📋 תפריט"}], footer=BRAND_FOOTER)
+            return
+        if (sessions.get(wa_id) or {}).get("options") and not has_specific_model_hint(t):
+            st0 = sessions.get(wa_id) or {}
+            sessions[wa_id] = {**st0, "step": "flow_pick_option"}
+            wa_send_buttons(wa_id, "כדי לבחור, כתוב לי את מספר האפשרות מהרשימה למעלה 👆 (למשל 1 לזול, או את המספר של המקורי).\n"
+                            "אפשר גם לשאול כל שאלה או להשאיר פנייה.", _ai_turn_buttons(wa_id), footer=BRAND_FOOTER)
+            return
         if quick_answer(wa_id, t) or handle_smart_flow(wa_id, t):
             return
         return
