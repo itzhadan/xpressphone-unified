@@ -59,62 +59,7 @@ _load_local_secrets()
 # ======================
 AI_PROXY_URL = os.getenv("AI_PROXY_URL", "https://ai.expresphone.com/api/ai").strip()
 
-# ===== PRICE LIST (from website) =====
-PRICE_LIST = """📋 מחירון מסכים (עיקרי):
 
-🍎 iPhone INCELL JK:
-4G-6S=₪339-354 | 7G/8G/SE=₪344 | X/XS/XR=₪344 | XS MAX=₪359
-11=₪359 | 11Pro=₪364 | 11ProMax=₪364
-12Mini=₪389 | 12/12Pro=₪369 | 12ProMax=₪399
-13Mini=₪409 | 13=₪379 | 13Pro=₪389 | 13ProMax=₪409
-14=₪389 | 14Plus=₪389 | 14Pro=₪399 | 14ProMax=₪429
-15=₪399 | 15Plus=₪399 | 15Pro=₪399 | 15ProMax=₪409
-16E=₪399 | 16=₪459 | 16Plus=₪439 | 16Pro=₪479 | 16ProMax=₪489
-17=₪539 | 17Pro=₪569 | 17ProMax=₪579
-
-🍎 iPhone OLED:
-13/13Pro=₪489-509 | 14/14Pro=₪509-579
-15/15Pro=₪509-579 | 16/16Pro=₪499-589 | 16ProMax=₪769
-17=₪659 | 17Pro=₪679 | 17ProMax=₪679
-
-🍎 iPhone Service Pack מקורי:
-15=₪1439 | 15Pro=₪1489 | 15ProMax=₪1589
-16=₪1589 | 16Pro=₪1689 | 16ProMax=₪1789
-
-📱 Samsung סדרה S:
-S20/S20+/S20Ultra=₪449-549 | S21/S21+/S21Ultra=₪449-569
-S22/S22+/S22Ultra=₪449-569 | S23/S23+/S23Ultra=₪449-569
-S24/S24+/S24Ultra=₪499-649 | S25/S25+/S25Ultra=₪549-699
-
-📱 Samsung סדרה A:
-A05/A05s=₪299 | A14/A14 5G=₪319 | A15/A15 5G=₪329
-A25 5G=₪349 | A35 5G=₪369 | A54=₪399 | A55=₪399
-
-📱 Samsung Fold/Flip:
-Z Fold 3-6=₪799-1199 | Z Flip 3-6=₪499-699
-
-🟠 Xiaomi/Redmi/Poco: החל מ-₪299 לפי דגם
-
-💧 טיפול / עיכוב קורוזיה:
-₪250 בכל מקרה, גם אם המכשיר תוקן וגם אם לא.
-אם לאחר הטיפול צריך להחליף חלק, יש 50% הנחה על החלק הנדרש.
-
-📲 העברת נתונים:
-₪299 ללא היסטוריית WhatsApp | ₪399 עם היסטוריית WhatsApp
-
-🚚 שליחות: ₪69.90
-
-🛍️ מכשירים חדשים:
-Samsung A07 4/64=₪709 | A07 4/128=₪769 | A17 4/128=₪909
-A26 6/128=₪1,219 | A37 6/128=₪1,539 | A57 8/256=₪1,929
-S25 FE=₪2,539 | S26 12/256=₪3,109 | S26 Ultra=₪4,349-5,849
-Redmi Note 15 Pro=₪1,344 | Poco X8 Pro=₪1,639
-Xiaomi 15T=₪1,959 | Xiaomi 17=₪3,759
-
-📱 יד שנייה:
-iPhone 14 Pro Max 256GB=₪1,800
-iPhone 15 128GB=₪1,500
-Samsung S21=₪950"""
 
 # ===== SYSTEM PROMPT =====
 SYSTEM_PROMPT = """אתה "אקספרס" — נציג של Expresphone, מעבדת סלולר.
@@ -251,10 +196,10 @@ CORROSION_TREATMENT_TEXT = (
     "1) לכבות ולא להדליק 2) לא להטעין 3) להוציא כיסוי וכרטיס SIM ולנגב את החוץ "
     "4) בלי מייבש שיער, חום או אורז 5) להגיע לבדיקה מהר — הקורוזיה מחמירה עם הזמן.\n\n"
     "💧 טיפול / עיכוב קורוזיה\n"
-    "עלות הטיפול: ₪250, גם אם המכשיר תוקן וגם אם לא תוקן.\n"
+    "עלות הטיפול: ₪249, גם אם המכשיר תוקן וגם אם לא תוקן.\n"
     "אם אחרי הטיפול צריך להחליף חלק, תקבל 50% הנחה על החלק שצריך להחליף."
 )
-CORROSION_TREATMENT_PRICE = 250
+CORROSION_TREATMENT_PRICE = 249   # = SRV-CORROSION in netlify/lib/services.mjs
 
 DATA_TRANSFER_BASIC_PRICE = 299
 DATA_TRANSFER_WHATSAPP_PRICE = 399
@@ -266,174 +211,7 @@ DATA_TRANSFER_TEXT = (
 )
 
 # מחירון תיקונים ומכשירים (נטען מהאתר)
-PRICE_KNOWLEDGE = """📋 מחירון תיקונים (מסכים):
 
-🔐 פתיחת נעילה / קוד / FRP / iCloud:
-  iPhone / Galaxy — החל מ-₪289 ועד ₪489 לפי סוג הנעילה והדגם
-
-💧 טיפול / עיכוב קורוזיה:
-  ₪250 בכל מקרה, גם אם המכשיר תוקן וגם אם לא.
-  אם צריך להחליף חלק אחרי הטיפול — 50% הנחה על החלק הנדרש.
-
-📲 העברת נתונים:
-  ללא היסטוריית WhatsApp — ₪299
-  עם היסטוריית WhatsApp — ₪399
-
-🍎 Apple — INCELL JK Premium:
-  iPhone 4G / 4S / 5G / 5C / 5S / 5SE INCELL Premium — ₪339
-  iPhone 6G / 6S INCELL Premium — ₪339
-  iPhone 6+ INCELL Premium — ₪349
-  iPhone 6S+ INCELL Premium — ₪354
-  iPhone 7G INCELL Premium — ₪344
-  iPhone 8G / SE2020 / SE2022 INCELL Premium — ₪344
-  iPhone 7+ / 8+ INCELL Premium — ₪354
-  iPhone X INCELL Premium — ₪344
-  iPhone XS INCELL Premium — ₪344
-  iPhone XR INCELL Premium — ₪344
-  iPhone XS MAX INCELL Premium — ₪359
-  iPhone 11 INCELL Premium ₪70 ₪339–359 iPhone 11 Pro INCELL Premium ₪75 ₪349–364 iPhone 11 Pro Max INCELL JK — ₪364
-  iPhone 12 Mini INCELL JK — ₪389
-  iPhone 12 / 12 Pro INCELL JK — ₪369
-  iPhone 12 Pro Max INCELL JK — ₪399
-  iPhone 13 Mini INCELL JK — ₪409
-  iPhone 13 INCELL JK — ₪379
-  iPhone 13 Pro INCELL JK — ₪389
-  iPhone 13 Pro Max INCELL JK — ₪409
-  iPhone 14 INCELL JK — ₪389
-  iPhone 14 Plus INCELL JK — ₪389
-  iPhone 14 Pro INCELL JK — ₪399
-  iPhone 14 Pro Max INCELL JK — ₪429
-  iPhone 15 INCELL JK — ₪399
-  iPhone 15 Plus INCELL JK — ₪399
-  iPhone 15 Pro INCELL JK — ₪399
-  iPhone 15 Pro Max INCELL JK — ₪409
-  iPhone 16E INCELL JK — ₪399
-  iPhone 16 INCELL JK — ₪459
-  iPhone 16 Plus INCELL JK — ₪439
-  iPhone 16 Pro INCELL JK — ₪479
-  iPhone 16 Pro Max INCELL JK — ₪489
-  iPhone 17 INCELL Premium — ₪539
-  iPhone 17 Pro INCELL Premium — ₪569
-  iPhone 17 Pro Max INCELL Premium — ₪579
-
-🍎 Apple — OLED:
-  iPhone 13 OLED Soft — ₪489
-  iPhone 13 Pro OLED Soft — ₪509
-  iPhone 14 OLED Soft — ₪509
-  iPhone 14 Pro OLED Soft / Hurd ₪290 ₪529–579 iPhone 15 OLED Soft ₪270 / Hurd ₪220 ₪509–559 iPhone 15 Pro OLED Soft ₪290 / Hurd ₪220 ₪509–579 iPhone 16 OLED Soft ₪270 / Hurd ₪210 ₪499–559 iPhone 16 Plus OLED Soft ₪420 / Hurd ₪320 ₪609–709 iPhone 16 Pro OLED Soft — ₪589
-  iPhone 16 Pro Max OLED Soft — ₪769
-  iPhone 17 OLED Soft — ₪659
-  iPhone 17 Pro OLED Soft — ₪679
-  iPhone 17 Pro Max OLED Soft — ₪679
-
-🍎 Apple — Service Pack מקורי:
-  iPhone 15 Service Pack מקורי — ₪1439
-  iPhone 15 Pro Service Pack מקורי — ₪1549
-  iPhone 16 Service Pack מקורי — ₪1649
-  iPhone 16 Pro Service Pack מקורי — ₪1539
-  iPhone 16 Pro Max Service Pack מקורי — ₪1649
-  iPhone 17 Service Pack מקורי — ₪1569
-  iPhone 17 Air Service Pack מקורי — ₪1849
-  iPhone 17 Pro Service Pack מקורי — ₪1539
-  iPhone 17 Pro Max Service Pack מקורי — ₪1749
-
-📱 Samsung:
-  Samsung A07 4/64GB Total Phone — ₪709
-  Samsung A07 4/128GB Total Phone — ₪729
-  Samsung A07 4/128GB יבואן רשמי — ₪769
-  Samsung A17 4/128GB יבואן רשמי — ₪909
-  Samsung A26 6/128GB יבואן רשמי — ₪1219
-  Samsung A37 6/128GB יבואן רשמי — ₪1539
-  Samsung A57 8/128GB יבואן רשמי — ₪1779
-  Samsung A57 8/256GB יבואן רשמי — ₪1929
-  Samsung S25 FE 8/256GB יבואן רשמי — ₪2539
-  Samsung S26 12/256GB יבואן רשמי — ₪3109
-  Samsung S26 12/512GB יבואן רשמי — ₪3739
-  Samsung S26 Plus 12/256GB יבואן רשמי — ₪3549
-  Samsung S26 Plus 12/512GB יבואן רשמי — ₪4159
-  Samsung S26 Ultra 12/256GB יבואן רשמי — ₪4349
-  Samsung S26 Ultra 12/512GB יבואן רשמי — ₪4799
-  Samsung S26 Ultra 16/1TB יבואן רשמי — ₪5849
-
-🟠 Xiaomi / Redmi / Poco:
-  Xiaomi 11 Lite 5G/NE מקורי עם מסגרת — ₪569
-  Xiaomi 11T / 11T Pro מקורי עם מסגרת — ₪619
-  Xiaomi 12T / 12T Pro עם מסגרת — ₪539
-  Xiaomi 13T / 13T Pro Service Pack — ₪639
-  Xiaomi 14T / 14T Pro עם מסגרת — ₪569
-  Xiaomi 15T / 15T Pro Service Pack ₪649–709 Redmi Note (נבחרים) Redmi Note 10 / 10S OLED עם מסגרת — ₪469
-  Redmi Note 11 / 11S מקורי עם מסגרת — ₪549
-  Redmi Note 12 Pro 5G מקורי עם מסגרת — ₪539
-  Redmi Note 13 Pro 5G מקורי עם מסגרת — ₪489
-  Redmi Note 14 Pro 5G מקורי עם מסגרת — ₪609
-  Redmi Note 15 Pro 5G מקורי עם מסגרת — ₪579
-  Poco F3 5G OLED עם מסגרת — ₪479
-  Poco F4 OLED עם מסגרת — ₪539
-  Poco F5 מקורי עם מסגרת — ₪479
-  Poco X5 Pro 5G מקורי עם מסגרת — ₪539
-  Poco X6 Pro 5G מקורי עם מסגרת — ₪569
-  Poco X7 Pro 5G מקורי עם מסגרת — ₪629
-  Redmi A7 Pro 4/128GB המילטון · אחריות 2 שנה — ₪771
-  Redmi 15 8/256GB המילטון · אחריות 2 שנה — ₪929
-  Redmi 15 5G 8/256GB המילטון · אחריות 2 שנה — ₪1029
-  Redmi 15C NFC 4/128GB המילטון · אחריות 2 שנה — ₪829
-  Redmi 15C NFC 8/256GB המילטון · אחריות 2 שנה — ₪939
-  Redmi 15C 5G NFC 4/128GB המילטון · אחריות 2 שנה — ₪904
-  Redmi 15C 5G NFC 8/256GB המילטון · אחריות 2 שנה — ₪984
-  Redmi Note 15 NFC 8/256GB המילטון · אחריות 2 שנה — ₪1139
-  Redmi Note 15 Pro NFC 8/256GB המילטון · אחריות 2 שנה — ₪1344
-  Redmi Note 15 Pro NFC 12/512GB המילטון · אחריות 2 שנה — ₪1565
-  Redmi Note 15 Pro 5G NFC 8/512GB המילטון · אחריות 2 שנה — ₪1634
-  Redmi Note 15 Pro+ 5G 12/512GB המילטון · אחריות 2 שנה — ₪2109
-  Poco C81 Pro 4/64GB המילטון · אחריות 2 שנה — ₪734
-  Poco M8 5G 8/256GB המילטון · אחריות 2 שנה — ₪1209
-  Poco M8 5G 8/512GB המילטון · אחריות 2 שנה — ₪1336
-  Poco X8 Pro 5G 8/256GB המילטון · אחריות 2 שנה — ₪1639
-  Poco X8 Pro 5G 12/512GB המילטון · אחריות 2 שנה — ₪1879
-  Poco X8 Pro Max 5G 12/256GB המילטון · אחריות 2 שנה — ₪2139
-  Poco X8 Pro Max 5G 12/512GB המילטון · אחריות 2 שנה — ₪2309
-  Xiaomi 15T 12/256GB המילטון · אחריות 2 שנה — ₪1959
-  Xiaomi 15T 12/512GB המילטון · אחריות 2 שנה — ₪2269
-  Xiaomi 15T Pro 12/512GB המילטון · אחריות 2 שנה — ₪2839
-  Xiaomi 17 12/512GB המילטון · אחריות 2 שנה — ₪3759
-  Xiaomi 17 Ultra 16/512GB המילטון · אחריות 2 שנה — ₪5059
-  Xiaomi 17 Ultra 16/1TB המילטון · אחריות 2 שנה — ₪5509
-  Xiaomi 17T 12/256GB המילטון · אחריות 2 שנה — ₪2239
-  Xiaomi 17T 12/512GB המילטון · אחריות 2 שנה — ₪2409
-  Xiaomi 17T Pro 12/512GB המילטון · אחריות 2 שנה — ₪2979
-  Xiaomi TV Stick EU המילטון · שנה אחריות — ₪534
-  Xiaomi TV BOX S 3nd Gen המילטון · שנה אחריות — ₪599
-
-🛍️ מכשירים חדשים למכירה:
-  Samsung A07 4/64GB — ₪709
-  Samsung A07 4/128GB — ₪769
-  Samsung A17 4/128GB — ₪909
-  Samsung A26 6/128GB — ₪1219
-  Samsung A37 6/128GB — ₪1539
-  Samsung A57 8/256GB — ₪1929
-  Samsung S25 FE 8/256GB — ₪2539
-  Samsung S26 12/256GB — ₪3109
-  Samsung S26 Ultra 12/256GB — ₪4349
-  Samsung S26 Ultra 16/1TB — ₪5849
-  Redmi Note 15 Pro 8/256GB — ₪1344
-  Poco X8 Pro 5G 8/256GB — ₪1639
-  Xiaomi 15T 12/256GB — ₪1959
-  Xiaomi 17 12/512GB — ₪3759
-  Samsung Tab A11 8.7 8/128GB WiFi — ₪889
-  Samsung Tab A11 LTE 8/128GB — ₪1009
-  Samsung Tab S10 Lite 8/128GB — ₪1479
-  Teclast P30T 10.1 4/128GB — ₪919
-  WEBEE טאבלט ילדים TAB 8 — ₪809
-  Amazfit BIP MAX — ₪894
-  AirPods 4 — ₪859
-  AirPods 4 ANC — ₪1079
-  Nokia 105 4G — ₪534
-  Nokia 2660 Flip — ₪639
-
-📱 יד שנייה:
-  iPhone 14 Pro Max 256GB (יד 2) — ₪1800
-  iPhone 15 128GB (יד 2) — ₪1500
-  Samsung S21 (יד 2) — ₪950"""
 
 # ======================
 # DAILY WELCOME MESSAGE
@@ -504,17 +282,44 @@ def build_price_context_for_ai(user_text: str) -> str:
         return "אין הקשר מחיר זמין כרגע."
 
 
+CALLBOT_TURN_URL = os.getenv("CALLBOT_TURN_URL", "https://callbot.expresphone.com/wa/turn").strip()
+AI_HTTP_HEADERS = {"Content-Type": "application/json", "User-Agent": "XpressphoneWhatsAppBot/2.0 (+https://www.expresphone.com)", "X-Client": "whatsapp"}
+
+
+def callbot_answer(wa_id: str, text: str, name: str = "") -> str:
+    """Backup brain: the smart answering server (same Xpressphone knowledge and live prices as the 03 number).
+    Needs CALLBOT_TURN_KEY (= WA_TEXT_KEY on Render). Returns '' when not set or not answering."""
+    key = os.getenv("CALLBOT_TURN_KEY", "").strip()
+    question = (text or "").strip()
+    if not key or not question:
+        return ""
+    try:
+        r = requests.post(
+            CALLBOT_TURN_URL,
+            headers=AI_HTTP_HEADERS,
+            json={"key": key, "from": "+" + norm_wa(wa_id), "text": question[:1000], "name": (name or "")[:120]},
+            timeout=(5, 45),
+        )
+        log(f"CALLBOT TURN STATUS {r.status_code}")
+        if r.status_code != 200:
+            return ""
+        return str((r.json() or {}).get("reply") or "").strip()
+    except Exception as e:
+        log(f"CALLBOT TURN ERROR {type(e).__name__}")
+        return ""
+
+
 def _ai_proxy(message: str, images=None, history=None, timeout=(8, 180)) -> str:
     """Single call to the Xpressphone AI proxy (same request shape as the mobile app)."""
     try:
-        payload = {"message": message, "model": get_bot_ai_model()}
+        payload = {"message": message, "model": get_bot_ai_model(), "client": "whatsapp"}
         if images:
             payload["images"] = images
         if history:
             payload["history"] = history
         r = requests.post(
             AI_PROXY_URL,
-            headers={"Content-Type": "application/json"},
+            headers=AI_HTTP_HEADERS,
             json=payload,
             timeout=timeout,
         )
@@ -1642,396 +1447,7 @@ def find_last_pending_order(wa_id: str) -> Optional[sqlite3.Row]:
 # SMART FLOW — זיהוי כוונה ומחירים
 # ======================
 
-# מחירון מסכים מובנה
-SCREEN_PRICES = {
-    # iPhone INCELL JK
-    "iphone 4": 339, "iphone 4g": 339, "iphone 4s": 339,
-    "iphone 5": 339, "iphone 5g": 339, "iphone 5c": 339, "iphone 5s": 339, "iphone 5se": 339,
-    "iphone 6": 339, "iphone 6g": 339, "iphone 6s": 339,
-    "iphone 6 plus": 349, "iphone 6+": 349,
-    "iphone 6s plus": 354, "iphone 6s+": 354,
-    "iphone 7": 344, "iphone 7g": 344,
-    "iphone 8": 344, "iphone 8g": 344,
-    "iphone se 2020": 344, "iphone se2020": 344, "iphone se 2022": 344, "iphone se2022": 344,
-    "iphone 7 plus": 354, "iphone 7+": 354,
-    "iphone 8 plus": 354, "iphone 8+": 354,
-    "iphone x": 344, "iphone xs": 344, "iphone xr": 344,
-    "iphone xs max": 359,
-    "iphone 11": 359, "iphone 11 pro": 364, "iphone 11 pro max": 364,
-    "iphone 12 mini": 389, "iphone 12": 369, "iphone 12 pro": 369, "iphone 12 pro max": 399,
-    "iphone 13 mini": 409, "iphone 13": 379, "iphone 13 pro": 389, "iphone 13 pro max": 409,
-    "iphone 14": 389, "iphone 14 plus": 389, "iphone 14 pro": 399, "iphone 14 pro max": 429,
-    "iphone 15": 399, "iphone 15 plus": 399, "iphone 15 pro": 399, "iphone 15 pro max": 409,
-    "iphone 16e": 399, "iphone 16": 459, "iphone 16 plus": 439,
-    "iphone 16 pro": 479, "iphone 16 pro max": 489,
-    "iphone 17": 539, "iphone 17 pro": 569, "iphone 17 pro max": 579,
-
-    # Samsung S series — מחירים מדויקים מהמחירון
-    # Hebrew aliases
-    "גלקסי s20": 869, "גלקסי s21": 849, "גלקסי s22": 739,
-    "גלקסי s23": 809, "גלקסי s24": 659, "גלקסי s25": 639, "גלקסי s26": 709,
-    "גלקסי s20 ultra": 1009, "גלקסי s21 ultra": 1069,
-    "גלקסי s22 ultra": 1039, "גלקסי s23 ultra": 1109,
-    "גלקסי s24 ultra": 939, "גלקסי s25 ultra": 939, "גלקסי s26 ultra": 1059,
-    "גלקסי s23+": 839, "גלקסי s24+": 779, "גלקסי s25+": 769,
-    "גלקסי a52": 609, "גלקסי a53": 609, "גלקסי a54": 609, "גלקסי a55": 629,
-    "גלקסי a34": 639, "גלקסי a35": 579, "גלקסי a51": 569,
-    "גלקסי note 20": 939, "גלקסי note 20 ultra": 989,
-    "אייפון 13": 379, "אייפון 14": 389, "אייפון 15": 399,
-    "אייפון 13 פרו": 389, "אייפון 14 פרו": 399, "אייפון 15 פרו": 399,
-    "אייפון 13 פרו מקס": 409, "אייפון 14 פרו מקס": 429, "אייפון 15 פרו מקס": 409,
-    "אייפון 16": 459, "אייפון 16 פרו": 479, "אייפון 16 פרו מקס": 489,
-    "samsung s20": 869, "galaxy s20": 869,
-    "samsung s20 fe": 659, "galaxy s20 fe": 659,
-    "samsung s20+": 879, "samsung s20 plus": 879,
-    "samsung s20 ultra": 1009,
-    "samsung s21": 849, "galaxy s21": 849,
-    "samsung s21 fe": 719, "galaxy s21 fe": 719,
-    "samsung s21+": 769, "samsung s21 plus": 769,
-    "samsung s21 ultra": 1069,
-    "samsung s22": 739, "galaxy s22": 739,
-    "samsung s22+": 739, "samsung s22 plus": 739,
-    "samsung s22 ultra": 1039,
-    "samsung s23": 809, "galaxy s23": 809,
-    "samsung s23 fe": 669, "galaxy s23 fe": 669,
-    "samsung s23+": 839, "samsung s23 plus": 839,
-    "samsung s23 ultra": 1109,
-    "samsung s24": 659, "galaxy s24": 659,
-    "samsung s24 fe": 539, "galaxy s24 fe": 539,
-    "samsung s24+": 779, "samsung s24 plus": 779,
-    "samsung s24 ultra": 939,
-    "samsung s25": 639, "galaxy s25": 639,
-    "samsung s25 fe": 609, "galaxy s25 fe": 609,
-    "samsung s25+": 769, "samsung s25 plus": 769,
-    "samsung s25 edge": 1129,
-    "samsung s25 ultra": 939,
-    "samsung s26": 709, "galaxy s26": 709,
-    "samsung s26+": 839, "samsung s26 plus": 839,
-    "samsung s26 ultra": 1059,
-
-    # Samsung Note
-    "samsung note 8": 889, "galaxy note 8": 889,
-    "samsung note 9": 979, "galaxy note 9": 979,
-    "samsung note 10": 969, "galaxy note 10": 969,
-    "samsung note 10+": 1159, "galaxy note 10+": 1159,
-    "samsung note 20": 939, "galaxy note 20": 939,
-    "samsung note 20 ultra": 989, "galaxy note 20 ultra": 989,
-
-    # Samsung A
-    "samsung a12": 439, "samsung a13": 489,
-    "samsung a15": 469, "samsung a15 5g": 469,
-    "samsung a22": 489, "samsung a32": 569,
-    "samsung a33": 569, "samsung a34": 639,
-    "samsung a35": 579, "samsung a36": 609,
-    "samsung a51": 569, "samsung a52": 609, "samsung a52s": 609,
-    "samsung a53": 609, "samsung a54": 609,
-    "samsung a55": 629, "samsung a56": 609,
-    "samsung a71": 659, "samsung a80": 639,
-
-    # Samsung Z Fold/Flip
-    "samsung z flip 3": 1249, "samsung flip 3": 1249,
-    "samsung z flip 4": 1489, "samsung flip 4": 1489,
-    "samsung z flip 5": 1309, "samsung flip 5": 1309,
-    "samsung z flip 6": 1279, "samsung flip 6": 1279,
-    "samsung z flip 7": 1439, "samsung flip 7": 1439,
-    "samsung z fold 3": 1569, "samsung fold 3": 1569,
-    "samsung z fold 4": 2149, "samsung fold 4": 2149,
-    "samsung z fold 5": 2129, "samsung fold 5": 2129,
-    "samsung z fold 6": 2279, "samsung fold 6": 2279,
-    "samsung z fold 7": 2489, "samsung fold 7": 2489,
-
-    # Xiaomi/Redmi/Poco
-    "xiaomi 11 lite": 569, "xiaomi 11t": 619, "xiaomi 11t pro": 619,
-    "xiaomi 12t": 539, "xiaomi 12t pro": 539,
-    "xiaomi 13t": 639, "xiaomi 13t pro": 639,
-    "xiaomi 14t": 569, "xiaomi 14t pro": 569,
-    "redmi note 10": 469, "redmi note 10s": 469,
-    "redmi note 11": 549, "redmi note 11s": 549,
-    "redmi note 12 pro": 539,
-    "redmi note 13 pro": 489,
-    "redmi note 14 pro": 609,
-    "redmi note 15 pro": 579,
-    "poco f3": 479, "poco f4": 539, "poco f5": 479,
-    "poco x5 pro": 539, "poco x6 pro": 569, "poco x7 pro": 629,
-
-    # Google Pixel
-    "google pixel 6": 669, "pixel 6": 669,
-    "google pixel 7": 809, "pixel 7": 809,
-    "google pixel 7 pro": 1029, "pixel 7 pro": 1029,
-    "google pixel 8": 989, "pixel 8": 989,
-    "google pixel 8 pro": 939, "pixel 8 pro": 939,
-    "google pixel 9": 779, "pixel 9": 779,
-    "google pixel 9 pro": 909, "pixel 9 pro": 909,
-    "google pixel 9 pro xl": 1109,
-    "google pixel 10 pro": 1179,
-
-    # OnePlus
-    "oneplus 9": 739, "oneplus 10 pro": 1089,
-    "oneplus 11": 1279, "oneplus 12": 769, "oneplus 13": 909,
-}
-
-
-
-OTHER_PRICES = {
-    "battery": ("🔋 סוללה", 299),
-    "charge": ("🔌 שקע טעינה", 349),
-    "glass": ("🛡️ מגן זכוכית", 49),
-    "delivery": ("🚚 שליחות", 69.90),
-}
-
-# מחירון מלא שנשלף מתוך prices.html (252 שורות)
-PRICE_CATALOG = [('apple', 'iphone 4g 4s 5g 5c 5s 5se', 'iPhone 4G / 4S / 5G / 5C / 5S / 5SE', 'INCELL Premium', '₪339'),
- ('apple', 'iphone 6g 6s', 'iPhone 6G / 6S', 'INCELL Premium', '₪339'),
- ('apple', 'iphone 6 plus', 'iPhone 6+', 'INCELL Premium', '₪349'),
- ('apple', 'iphone 6s plus', 'iPhone 6S+', 'INCELL Premium', '₪354'),
- ('apple', 'iphone 7g', 'iPhone 7G', 'INCELL Premium', '₪344'),
- ('apple', 'iphone 8g se 2020 se 2022', 'iPhone 8G / SE2020 / SE2022', 'INCELL Premium', '₪344'),
- ('apple', 'iphone 7 plus 8 plus', 'iPhone 7+ / 8+', 'INCELL Premium', '₪354'),
- ('apple', 'iphone x', 'iPhone X', 'INCELL Premium', '₪344'),
- ('apple', 'iphone xs', 'iPhone XS', 'INCELL Premium', '₪344'),
- ('apple', 'iphone xr', 'iPhone XR', 'INCELL Premium', '₪344'),
- ('apple', 'iphone xs max', 'iPhone XS MAX', 'INCELL Premium', '₪359'),
- ('apple', 'iphone 11 pro max', 'iPhone 11 Pro Max', 'INCELL JK', '₪364'),
- ('apple', 'iphone 12 mini', 'iPhone 12 Mini', 'INCELL JK', '₪389'),
- ('apple', 'iphone 12 12 pro', 'iPhone 12 / 12 Pro', 'INCELL JK', '₪369'),
- ('apple', 'iphone 12 pro max', 'iPhone 12 Pro Max', 'INCELL JK', '₪399'),
- ('apple', 'iphone 13 mini', 'iPhone 13 Mini', 'INCELL JK', '₪409'),
- ('apple', 'iphone 13', 'iPhone 13', 'INCELL JK', '₪379'),
- ('apple', 'iphone 13 pro', 'iPhone 13 Pro', 'INCELL JK', '₪389'),
- ('apple', 'iphone 13 pro max', 'iPhone 13 Pro Max', 'INCELL JK', '₪409'),
- ('apple', 'iphone 14', 'iPhone 14', 'INCELL JK', '₪389'),
- ('apple', 'iphone 14 plus', 'iPhone 14 Plus', 'INCELL JK', '₪389'),
- ('apple', 'iphone 14 pro', 'iPhone 14 Pro', 'INCELL JK', '₪399'),
- ('apple', 'iphone 14 pro max', 'iPhone 14 Pro Max', 'INCELL JK', '₪429'),
- ('apple', 'iphone 15', 'iPhone 15', 'INCELL JK', '₪399'),
- ('apple', 'iphone 15 plus', 'iPhone 15 Plus', 'INCELL JK', '₪399'),
- ('apple', 'iphone 15 pro', 'iPhone 15 Pro', 'INCELL JK', '₪399'),
- ('apple', 'iphone 15 pro max', 'iPhone 15 Pro Max', 'INCELL JK', '₪409'),
- ('apple', 'iphone 16e', 'iPhone 16E', 'INCELL JK', '₪399'),
- ('apple', 'iphone 16', 'iPhone 16', 'INCELL JK', '₪459'),
- ('apple', 'iphone 16 plus', 'iPhone 16 Plus', 'INCELL JK', '₪439'),
- ('apple', 'iphone 16 pro', 'iPhone 16 Pro', 'INCELL JK', '₪479'),
- ('apple', 'iphone 16 pro max', 'iPhone 16 Pro Max', 'INCELL JK', '₪489'),
- ('apple', 'iphone 17', 'iPhone 17', 'INCELL Premium', '₪539'),
- ('apple', 'iphone 17 pro', 'iPhone 17 Pro', 'INCELL Premium', '₪569'),
- ('apple', 'iphone 17 pro max', 'iPhone 17 Pro Max', 'INCELL Premium', '₪579'),
- ('apple', 'iphone 13 oled', 'iPhone 13', 'OLED Soft', '₪489'),
- ('apple', 'iphone 13 pro oled', 'iPhone 13 Pro', 'OLED Soft', '₪509'),
- ('apple', 'iphone 14 oled', 'iPhone 14', 'OLED Soft', '₪509'),
- ('apple', 'iphone 16 pro oled', 'iPhone 16 Pro', 'OLED Soft', '₪589'),
- ('apple', 'iphone 16 pro max oled', 'iPhone 16 Pro Max', 'OLED Soft', '₪769'),
- ('apple', 'iphone 17 oled', 'iPhone 17', 'OLED Soft', '₪659'),
- ('apple', 'iphone 17 pro oled', 'iPhone 17 Pro', 'OLED Soft', '₪679'),
- ('apple', 'iphone 17 pro max oled', 'iPhone 17 Pro Max', 'OLED Soft', '₪679'),
- ('apple', 'iphone 15 service pack', 'iPhone 15', 'Service Pack מקורי', '₪1439'),
- ('apple', 'iphone 15 pro service pack', 'iPhone 15 Pro', 'Service Pack מקורי', '₪1549'),
- ('apple', 'iphone 16 service pack', 'iPhone 16', 'Service Pack מקורי', '₪1649'),
- ('apple', 'iphone 16 pro service pack', 'iPhone 16 Pro', 'Service Pack מקורי', '₪1539'),
- ('apple', 'iphone 16 pro max service pack', 'iPhone 16 Pro Max', 'Service Pack מקורי', '₪1649'),
- ('apple', 'iphone 17 service pack', 'iPhone 17', 'Service Pack מקורי', '₪1569'),
- ('apple', 'iphone 17 air service pack', 'iPhone 17 Air', 'Service Pack מקורי', '₪1849'),
- ('apple', 'iphone 17 pro service pack', 'iPhone 17 Pro', 'Service Pack מקורי', '₪1539'),
- ('apple', 'iphone 17 pro max service pack', 'iPhone 17 Pro Max', 'Service Pack מקורי', '₪1749'),
- ('samsung', 'samsung s2 s3 s4 mini', 'S2 / S3 / S3 Mini / S4 Mini', 'סין', '₪379'),
- ('samsung', 'samsung s4 9500 9505', 'S4 9500/9505', 'מחודש', '₪429'),
- ('samsung', 'samsung s5 g900', 'S5 G900', 'מחודש', '₪439'),
- ('samsung', 'samsung s6 g920', 'S6 G920', '', '₪529'),
- ('samsung', 'samsung s7 g930', 'S7 G930', '', '₪509'),
- ('samsung', 'samsung s7 edge g935', 'S7 Edge G935', '', '₪679'),
- ('samsung', 'samsung s8 g950', 'S8 G950', '', '₪649'),
- ('samsung', 'samsung s8 plus g955', 'S8+ G955', '', '₪729'),
- ('samsung', 'samsung s9 g960', 'S9 G960', '', '₪729'),
- ('samsung', 'samsung s9 plus g965', 'S9+ G965', '', '₪689'),
- ('samsung', 'samsung s10e g970', 'S10e G970', '', '₪679'),
- ('samsung', 'samsung s10 g973', 'S10 G973', '', '₪829'),
- ('samsung', 'samsung s10 plus g975', 'S10+ G975', '', '₪839'),
- ('samsung', 'samsung s20 g980', 'S20 G980', '', '₪869'),
- ('samsung', 'samsung s20 fe g780', 'S20 FE G780/G781', '', '₪659'),
- ('samsung', 'samsung s20 plus g985', 'S20+ G985', '', '₪879'),
- ('samsung', 'samsung s20 ultra g988', 'S20 Ultra G988', '', '₪1009'),
- ('samsung', 'samsung s21 g991', 'S21 G991', '', '₪849'),
- ('samsung', 'samsung s21 fe g990', 'S21 FE G990', '', '₪719'),
- ('samsung', 'samsung s21 plus g996', 'S21+ G996', '', '₪769'),
- ('samsung', 'samsung s21 ultra g998', 'S21 Ultra G998', '', '₪1069'),
- ('samsung', 'samsung s22 s901', 'S22 S901', '', '₪739'),
- ('samsung', 'samsung s22 ultra s908', 'S22 Ultra S908', '', '₪1039'),
- ('samsung', 'samsung s23 s911', 'S23 S911', '', '₪809'),
- ('samsung', 'samsung s23 fe s711', 'S23 FE S711', 'עם מסגרת', '₪669'),
- ('samsung', 'samsung s23 plus s916', 'S23 Plus S916', '', '₪839'),
- ('samsung', 'samsung s23 ultra s918', 'S23 Ultra S918', 'קומפלט מקורי', '₪1109'),
- ('samsung', 'samsung s24 s921', 'S24 S921', 'ללא מסגרת', '₪659'),
- ('samsung', 'samsung s24 fe s721', 'S24 FE S721', 'ללא מסגרת', '₪539'),
- ('samsung', 'samsung s24 plus s926', 'S24 Plus S926', 'ללא מסגרת', '₪779'),
- ('samsung', 'samsung s24 ultra s928', 'S24 Ultra S928', 'ללא מסגרת', '₪939'),
- ('samsung', 'samsung s25 s931', 'S25 S931', 'ללא מסגרת', '₪639'),
- ('samsung', 'samsung s25 fe s731', 'S25 FE S731', 'ללא מסגרת', '₪609'),
- ('samsung', 'samsung s25 plus s936', 'S25 Plus S936', 'ללא מסגרת', '₪769'),
- ('samsung', 'samsung s25 edge s937', 'S25 Edge S937', 'ללא מסגרת', '₪1129'),
- ('samsung', 'samsung s25 ultra s938', 'S25 Ultra S938', 'ללא מסגרת', '₪939'),
- ('samsung', 'samsung s26 s942', 'S26 S942', 'ללא מסגרת', '₪709'),
- ('samsung', 'samsung s26 plus s947', 'S26 Plus S947', 'ללא מסגרת', '₪839'),
- ('samsung', 'samsung s26 ultra s948', 'S26 Ultra S948', 'ללא מסגרת', '₪1059'),
- ('samsung', 'samsung z flip 3 f711', 'Z Flip 3 F711', 'מסך פנימי', '₪1249'),
- ('samsung', 'samsung z flip 4 f721', 'Z Flip 4 F721', 'מסך פנימי', '₪1489'),
- ('samsung', 'samsung z flip 5 f731', 'Z Flip 5 F731', 'מסך פנימי', '₪1309'),
- ('samsung', 'samsung z flip 6 f741', 'Z Flip 6 F741', 'מסך פנימי', '₪1279'),
- ('samsung', 'samsung z flip 7 f766', 'Z Flip 7 F766', 'מסך פנימי', '₪1439'),
- ('samsung', 'samsung z fold 3 f926', 'Z Fold 3 F926', 'פנימי', '₪1569'),
- ('samsung', 'samsung z fold 4 f936', 'Z Fold 4 F936', 'פנימי שחור', '₪2149'),
- ('samsung', 'samsung z fold 5 f946', 'Z Fold 5 F946', 'פנימי', '₪2129'),
- ('samsung', 'samsung z fold 6 f956', 'Z Fold 6 F956', 'פנימי', '₪2279'),
- ('samsung', 'samsung z fold 7 f966', 'Z Fold 7 F966', 'פנימי', '₪2489'),
- ('samsung', 'samsung note 8 n950', 'Note 8 N950', '', '₪889'),
- ('samsung', 'samsung note 9 n960', 'Note 9 N960', '', '₪979'),
- ('samsung', 'samsung note 10 n970', 'Note 10 N970', '', '₪969'),
- ('samsung', 'samsung note 10 plus n975', 'Note 10+ N975', '', '₪1159'),
- ('samsung', 'samsung note 20 n980', 'Note 20 N980', '', '₪939'),
- ('samsung', 'samsung note 20 ultra n985', 'Note 20 Ultra N985/6', '', '₪989'),
- ('samsung', 'samsung a12 a125', 'A12 A125', 'מקורי', '₪439'),
- ('samsung', 'samsung a13 a135', 'A13 A135/A137', 'מקורי', '₪489'),
- ('samsung', 'samsung a15 a155', 'A15 A155/A156', 'מקורי עם מסגרת', '₪469'),
- ('samsung', 'samsung a22 a225', 'A22 4G A225', 'מקורי', '₪489'),
- ('samsung', 'samsung a32 a325', 'A32 4G A325', 'מקורי', '₪569'),
- ('samsung', 'samsung a33 a336', 'A33 5G A336', 'מקורי', '₪569'),
- ('samsung', 'samsung a34 5g a346', 'A34 5G A346', 'מקורי עם מסגרת', '₪639'),
- ('samsung', 'samsung a35 5g a356', 'A35 5G A356', 'מקורי עם מסגרת', '₪579'),
- ('samsung', 'samsung a36 5g a336', 'A36 5G', 'מקורי', '₪609'),
- ('samsung', 'samsung a51 a515', 'A51 A515', 'מקורי', '₪569'),
- ('samsung', 'samsung a52 a52s', 'A52 / A52S', 'מקורי', '₪609'),
- ('samsung', 'samsung a53 a536', 'A53 5G A536', 'מקורי', '₪609'),
- ('samsung', 'samsung a54 a546', 'A54 5G A546', 'מקורי', '₪609'),
- ('samsung', 'samsung a55 a556', 'A55 5G A556', 'מקורי עם מסגרת', '₪629'),
- ('samsung', 'samsung a56 a566', 'A56 5G A566', 'מקורי', '₪609'),
- ('samsung', 'samsung a71 a715', 'A71 A715', 'מקורי', '₪659'),
- ('samsung', 'samsung a80 a805', 'A80 A805', 'מקורי', '₪639'),
- ('xiaomi', 'xiaomi 11 lite 5g', 'Xiaomi 11 Lite 5G/NE', 'מקורי עם מסגרת', '₪569'),
- ('xiaomi', 'xiaomi 11t 11t pro', 'Xiaomi 11T / 11T Pro', 'מקורי עם מסגרת', '₪619'),
- ('xiaomi', 'xiaomi 12t 12t pro', 'Xiaomi 12T / 12T Pro', 'עם מסגרת', '₪539'),
- ('xiaomi', 'xiaomi 13t 13t pro', 'Xiaomi 13T / 13T Pro', 'Service Pack', '₪639'),
- ('xiaomi', 'xiaomi 14t 14t pro', 'Xiaomi 14T / 14T Pro', 'עם מסגרת', '₪569'),
- ('xiaomi', 'redmi note 10 10s', 'Redmi Note 10 / 10S', 'OLED עם מסגרת', '₪469'),
- ('xiaomi', 'redmi note 11 11s', 'Redmi Note 11 / 11S', 'מקורי עם מסגרת', '₪549'),
- ('xiaomi', 'redmi note 12 pro', 'Redmi Note 12 Pro 5G', 'מקורי עם מסגרת', '₪539'),
- ('xiaomi', 'redmi note 13 pro', 'Redmi Note 13 Pro 5G', 'מקורי עם מסגרת', '₪489'),
- ('xiaomi', 'redmi note 14 pro', 'Redmi Note 14 Pro 5G', 'מקורי עם מסגרת', '₪609'),
- ('xiaomi', 'redmi note 15 pro', 'Redmi Note 15 Pro 5G', 'מקורי עם מסגרת', '₪579'),
- ('xiaomi', 'poco f3 5g', 'Poco F3 5G', 'OLED עם מסגרת', '₪479'),
- ('xiaomi', 'poco f4', 'Poco F4', 'OLED עם מסגרת', '₪539'),
- ('xiaomi', 'poco f5', 'Poco F5', 'מקורי עם מסגרת', '₪479'),
- ('xiaomi', 'poco x5 pro 5g', 'Poco X5 Pro 5G', 'מקורי עם מסגרת', '₪539'),
- ('xiaomi', 'poco x6 pro 5g', 'Poco X6 Pro 5G', 'מקורי עם מסגרת', '₪569'),
- ('xiaomi', 'poco x7 pro 5g', 'Poco X7 Pro 5G', 'מקורי עם מסגרת', '₪629'),
- ('google', 'google pixel 6', 'Google Pixel 6', 'מקורי', '₪669'),
- ('google', 'google pixel 7', 'Google Pixel 7', 'Service Pack', '₪809'),
- ('google', 'google pixel 7 pro', 'Google Pixel 7 Pro', 'מקורי', '₪1029'),
- ('google', 'google pixel 8', 'Google Pixel 8', 'Service Pack', '₪989'),
- ('google', 'google pixel 8 pro', 'Google Pixel 8 Pro', 'מקורי', '₪939'),
- ('google', 'google pixel 9', 'Google Pixel 9', 'מקורי', '₪779'),
- ('google', 'google pixel 9 pro', 'Google Pixel 9 Pro', 'Service Pack', '₪909'),
- ('google', 'google pixel 9 pro xl', 'Google Pixel 9 Pro XL', 'מקורי', '₪1109'),
- ('google', 'google pixel 10 pro', 'Google Pixel 10 Pro', 'Service Pack', '₪1179'),
- ('oneplus', 'oneplus 9', 'OnePlus 9', 'מקורי ללא מסגרת', '₪739'),
- ('oneplus', 'oneplus 10 pro', 'OnePlus 10 Pro', 'מקורי עם מסגרת', '₪1089'),
- ('oneplus', 'oneplus 11', 'OnePlus 11', 'מקורי עם מסגרת', '₪1279'),
- ('oneplus', 'oneplus 12', 'OnePlus 12', 'מקורי ללא מסגרת', '₪769'),
- ('oneplus', 'oneplus 13', 'OnePlus 13', 'מקורי ללא מסגרת', '₪909'),
- ('oneplus', 'oneplus nord ce 2', 'Nord CE 2 / Reno 7', 'מקורי עם מסגרת', '₪679'),
- ('huawei', 'huawei p20 pro', 'P20 Pro', 'מחודש עם מסגרת', '₪839'),
- ('huawei', 'huawei p30', 'P30', 'עם מסגרת', '₪679'),
- ('huawei', 'huawei p30 pro', 'P30 Pro', 'עם מסגרת', '₪909'),
- ('huawei', 'huawei mate 20 pro', 'Mate 20 Pro', 'מקורי עם מסגרת', '₪889'),
- ('huawei', 'huawei honor 8x', 'Honor 8X', '', '₪509'),
- ('lg', 'lg g7 m710', 'G7 M710', '', '₪639'),
- ('lg', 'lg g8x g850', 'G8X G850', '', '₪689'),
- ('lg', 'lg v30 h930', 'V30 / V30+ H930', 'עם מסגרת', '₪719'),
- ('lg', 'lg velvet', 'Velvet', 'עם מסגרת', '₪779'),
- ('nokia', 'nokia 7 plus', 'Nokia 7 Plus', '', '₪389'),
- ('nokia', 'nokia 8', 'Nokia 8', '', '₪449'),
- ('nokia', 'nokia g11', 'Nokia G11', '', '₪439'),
- ('sony', 'sony xz premium', 'XZ Premium', '', '₪569'),
- ('sony', 'sony z5 premium', 'Z5 Premium', '', '₪479'),
- ('realme', 'realme 9 pro plus', 'Realme 9 Pro Plus', 'מקורי עם מסגרת', '₪669'),
- ('realme', 'realme 10', 'Realme 10', 'מקורי עם מסגרת', '₪669'),
- ('realme', 'realme gt 5g', 'Realme GT 5G', 'מקורי עם מסגרת', '₪629'),
- ('realme', 'realme gt 2', 'Realme GT 2', 'מקורי עם מסגרת', '₪579'),
- ('oppo', 'oppo reno 5 4g', 'Reno 5 4G', 'מקורי עם מסגרת', '₪629'),
- ('oppo', 'oppo a78', 'A78', 'מקורי עם מסגרת', '₪589'),
- ('oppo', 'oppo a94', 'A94', 'מקורי עם מסגרת', '₪669'),
- ('asus', 'asus rog phone 5', 'ROG Phone 5', 'ללא מסגרת', '₪639'),
- ('asus', 'asus rog phone 6', 'ROG Phone 6', 'כולל מסגרת', '₪739'),
- ('asus', 'asus rog phone 7', 'ROG Phone 7', 'ללא מסגרת', '₪639'),
- ('lenovo', 'lenovo tab m10', 'Tab M10 TB-X505', 'LCD', '₪539'),
- ('lenovo', 'lenovo tab p11', 'Tab P11 TB-J606', 'קומפלט', '₪569'),
- ('lenovo', 'lenovo tab m11', 'Tab M11 TB-330', 'קומפלט', '₪579'),
- ('new', 'samsung a07 4 64gb', 'Samsung A07 4/64GB', 'Total Phone', '₪709'),
- ('new', 'samsung a07 4 128gb', 'Samsung A07 4/128GB', 'Total Phone', '₪729'),
- ('new', 'samsung a07 128 רשמי', 'Samsung A07 4/128GB', 'יבואן רשמי', '₪769'),
- ('new', 'samsung a17 128 רשמי', 'Samsung A17 4/128GB', 'יבואן רשמי', '₪909'),
- ('new', 'samsung a26 128 רשמי', 'Samsung A26 6/128GB', 'יבואן רשמי', '₪1219'),
- ('new', 'samsung a37 128 רשמי', 'Samsung A37 6/128GB', 'יבואן רשמי', '₪1539'),
- ('new', 'samsung a57 8 128 רשמי', 'Samsung A57 8/128GB', 'יבואן רשמי', '₪1779'),
- ('new', 'samsung a57 8 256 רשמי', 'Samsung A57 8/256GB', 'יבואן רשמי', '₪1929'),
- ('new', 'samsung s25 fe 8 256', 'Samsung S25 FE 8/256GB', 'יבואן רשמי', '₪2539'),
- ('new', 'samsung s26 12 256', 'Samsung S26 12/256GB', 'יבואן רשמי', '₪3109'),
- ('new', 'samsung s26 12 512', 'Samsung S26 12/512GB', 'יבואן רשמי', '₪3739'),
- ('new', 'samsung s26 plus 12 256', 'Samsung S26 Plus 12/256GB', 'יבואן רשמי', '₪3549'),
- ('new', 'samsung s26 plus 12 512', 'Samsung S26 Plus 12/512GB', 'יבואן רשמי', '₪4159'),
- ('new', 'samsung s26 ultra 12 256', 'Samsung S26 Ultra 12/256GB', 'יבואן רשמי', '₪4349'),
- ('new', 'samsung s26 ultra 12 512', 'Samsung S26 Ultra 12/512GB', 'יבואן רשמי', '₪4799'),
- ('new', 'samsung s26 ultra 16 1tb', 'Samsung S26 Ultra 16/1TB', 'יבואן רשמי', '₪5849'),
- ('new', 'samsung tab a11 8 128 wifi', 'Tab A11 8.7" X133 8/128GB', 'Total Phone WiFi', '₪889'),
- ('new', 'samsung tab a11 lte 4 64', 'Tab A11 LTE 8.7" X135 4/64GB', 'Total Phone', '₪909'),
- ('new', 'samsung tab a11 lte 8 128', 'Tab A11 LTE 8.7" X135 8/128GB', 'Total Phone', '₪1009'),
- ('new', 'samsung tab s10 lite 8 128', 'Tab S10 Lite X400 8/128GB', 'Total Phone', '₪1479'),
- ('new', 'samsung tab a11 plus wifi 6 128', 'Tab A11 Plus WiFi 6/128GB', 'Total Phone', '₪1139'),
- ('new', 'samsung tab a11 plus lte 8 256', 'Tab A11 Plus LTE 8/256GB', 'Total Phone', '₪1409'),
- ('new', 'redmi a7 pro 4 128', 'Redmi A7 Pro 4/128GB', 'המילטון · אחריות 2 שנה', '₪771'),
- ('new', 'redmi 15 8 256', 'Redmi 15 8/256GB', 'המילטון · אחריות 2 שנה', '₪929'),
- ('new', 'redmi 15 5g 8 256', 'Redmi 15 5G 8/256GB', 'המילטון · אחריות 2 שנה', '₪1029'),
- ('new', 'redmi 15c nfc 4 128', 'Redmi 15C NFC 4/128GB', 'המילטון · אחריות 2 שנה', '₪829'),
- ('new', 'redmi 15c nfc 8 256', 'Redmi 15C NFC 8/256GB', 'המילטון · אחריות 2 שנה', '₪939'),
- ('new', 'redmi 15c 5g nfc 4 128', 'Redmi 15C 5G NFC 4/128GB', 'המילטון · אחריות 2 שנה', '₪904'),
- ('new', 'redmi 15c 5g nfc 8 256', 'Redmi 15C 5G NFC 8/256GB', 'המילטון · אחריות 2 שנה', '₪984'),
- ('new', 'redmi note 15 nfc 8 256', 'Redmi Note 15 NFC 8/256GB', 'המילטון · אחריות 2 שנה', '₪1139'),
- ('new', 'redmi note 15 pro nfc 8 256', 'Redmi Note 15 Pro NFC 8/256GB', 'המילטון · אחריות 2 שנה', '₪1344'),
- ('new', 'redmi note 15 pro nfc 12 512', 'Redmi Note 15 Pro NFC 12/512GB', 'המילטון · אחריות 2 שנה', '₪1565'),
- ('new', 'redmi note 15 pro 5g 8 512', 'Redmi Note 15 Pro 5G NFC 8/512GB', 'המילטון · אחריות 2 שנה', '₪1634'),
- ('new', 'redmi note 15 pro plus 5g 12 512', 'Redmi Note 15 Pro+ 5G 12/512GB', 'המילטון · אחריות 2 שנה', '₪2109'),
- ('new', 'poco c81 pro 4 64', 'Poco C81 Pro 4/64GB', 'המילטון · אחריות 2 שנה', '₪734'),
- ('new', 'poco m8 5g 8 256', 'Poco M8 5G 8/256GB', 'המילטון · אחריות 2 שנה', '₪1209'),
- ('new', 'poco m8 5g 8 512', 'Poco M8 5G 8/512GB', 'המילטון · אחריות 2 שנה', '₪1336'),
- ('new', 'poco x8 pro 5g 8 256', 'Poco X8 Pro 5G 8/256GB', 'המילטון · אחריות 2 שנה', '₪1639'),
- ('new', 'poco x8 pro 5g 12 512', 'Poco X8 Pro 5G 12/512GB', 'המילטון · אחריות 2 שנה', '₪1879'),
- ('new', 'poco x8 pro max 5g 12 256', 'Poco X8 Pro Max 5G 12/256GB', 'המילטון · אחריות 2 שנה', '₪2139'),
- ('new', 'poco x8 pro max 5g 12 512', 'Poco X8 Pro Max 5G 12/512GB', 'המילטון · אחריות 2 שנה', '₪2309'),
- ('new', 'xiaomi 15t 12 256', 'Xiaomi 15T 12/256GB', 'המילטון · אחריות 2 שנה', '₪1959'),
- ('new', 'xiaomi 15t 12 512', 'Xiaomi 15T 12/512GB', 'המילטון · אחריות 2 שנה', '₪2269'),
- ('new', 'xiaomi 15t pro 12 512', 'Xiaomi 15T Pro 12/512GB', 'המילטון · אחריות 2 שנה', '₪2839'),
- ('new', 'xiaomi 17 12 512', 'Xiaomi 17 12/512GB', 'המילטון · אחריות 2 שנה', '₪3759'),
- ('new', 'xiaomi 17 ultra 16 512', 'Xiaomi 17 Ultra 16/512GB', 'המילטון · אחריות 2 שנה', '₪5059'),
- ('new', 'xiaomi 17 ultra 16 1tb', 'Xiaomi 17 Ultra 16/1TB', 'המילטון · אחריות 2 שנה', '₪5509'),
- ('new', 'xiaomi 17t 12 256', 'Xiaomi 17T 12/256GB', 'המילטון · אחריות 2 שנה', '₪2239'),
- ('new', 'xiaomi 17t 12 512', 'Xiaomi 17T 12/512GB', 'המילטון · אחריות 2 שנה', '₪2409'),
- ('new', 'xiaomi 17t pro 12 512', 'Xiaomi 17T Pro 12/512GB', 'המילטון · אחריות 2 שנה', '₪2979'),
- ('new', 'nokia 105 4g', 'Nokia 105 4G', 'יבואן רשמי ח.י', '₪534'),
- ('new', 'nokia 110 4g', 'Nokia 110 4G', 'יבואן רשמי ח.י', '₪554'),
- ('new', 'nokia 215 4g 2024', 'Nokia 215 4G 2024', 'יבואן רשמי ח.י', '₪609'),
- ('new', 'nokia 225 4g 2024', 'Nokia 225 4G 2024', 'יבואן רשמי ח.י', '₪629'),
- ('new', 'nokia 235 4g 2024', 'Nokia 235 4G 2024', 'יבואן רשמי ח.י', '₪659'),
- ('new', 'nokia 2660 flip', 'Nokia 2660 Flip', 'יבואן רשמי ח.י', '₪639'),
- ('new', 'nokia 8210', 'Nokia 8210', 'יבואן רשמי ח.י', '₪659'),
- ('new', 'easyphone np-01', 'EasyPhone NP-01', 'Total Phone · שנה אחריות', '₪629'),
- ('new', 'easyphone np-50', 'EasyPhone NP-50', 'Total Phone · שנה אחריות', '₪554'),
- ('new', 'easytab senior', 'EasyTAB Senior', 'Total Phone · שנה אחריות', '₪779'),
- ('new', 'easytab a9 4g 6 128 11', 'EasyTAB A9 4G 6/128GB 11"', 'Total Phone · שנה אחריות', '₪879'),
- ('new', 'amazfit bip max שעון חכם', 'Amazfit BIP MAX שעון חכם', 'מסך 52.3" · סוללה 21 יום · יבואן רשמי ח.י', '₪894'),
- ('new', 'teclast p30t 10.1 4 128 מקלדת', 'Teclast P30T 10.1" 4/128GB', 'כולל כיסוי מקלדת · יבואן רשמי ח.י', '₪919'),
- ('new', 'webee טאבלט ילדים tab 8 4 64', 'WEBEE טאבלט ילדים TAB 8 4/64GB', 'כולל כיסוי · יבואן רשמי ח.י', '₪809'),
- ('new', 'airpods 3 pro dcs', 'AirPods 3 Pro DCS', 'שנה אחריות', '₪1309'),
- ('new', 'airpods 4 רשמי', 'AirPods 4', 'יבואן רשמי', '₪859'),
- ('new', 'airpods 4 anc רשמי', 'AirPods 4 ANC', 'יבואן רשמי', '₪1079'),
- ('new', 'xiaomi tv stick eu', 'Xiaomi TV Stick EU', 'המילטון · שנה אחריות', '₪534'),
- ('new', 'xiaomi tv box s 3nd gen', 'Xiaomi TV BOX S 3nd Gen', 'המילטון · שנה אחריות', '₪599')]
+# Prices: only the live Xpressphone list (Total Phone SKU × 3) from /api/xp-list. No built-in tables.
 
 _price_catalog_cache = None
 _price_catalog_loaded_at = 0.0
@@ -2094,6 +1510,20 @@ def load_price_catalog_from_source():
         except Exception as e:
             log(f"PRICE_HTML_URL load error: {e}")
     return []
+
+
+def live_price_summary() -> str:
+    """'From' prices per group, computed from the live list (so they change with Total Phone)."""
+    groups = [("🍎 מסך iPhone", "apple", "screen"), ("🔋 סוללה iPhone", "apple", "battery"),
+              ("📱 מסך Samsung", "samsung", "screen"), ("🔋 סוללה Samsung", "samsung", "battery")]
+    lines = []
+    rows = get_price_catalog()
+    for label, brand, kind in groups:
+        prices = [_price_to_float(r[4]) for r in rows if r[0] == brand and part_kind(r[2]) == kind]
+        prices = [p for p in prices if p > 0]
+        if prices:
+            lines.append(f"{label}: החל מ-₪{min(prices):,.0f}")
+    return ("\n".join(lines) + "\n") if lines else "המחירון המלא באתר 👇\n"
 
 
 def get_price_catalog():
@@ -2220,16 +1650,40 @@ def _price_to_float(price_text: str) -> float:
     return float(nums[-1]) if nums else 0.0
 
 
-def search_price_catalog(text: str, limit: int = 5, screen_only: bool = False):
-    """מחזיר התאמות מחירון לפי הדגם שהלקוח כתב."""
+_PART_KINDS = (
+    ("screen", r"מסך|תצוגה|זכוכית\s+קדמית|screen|display|lcd|oled|incell"),
+    ("battery", r"סוללה|סוללת|battery"),
+    ("port", r"שקע|טעינה|charging|port"),
+    ("back", r"(?<![א-ת])ה?גב(?![א-ת])|back\s*glass|housing"),
+    ("camera", r"מצלמה|camera"),
+)
+
+
+def part_kind(text: str) -> str:
+    """Which part the customer (or a catalog row) talks about: screen / battery / port / back / camera / ''."""
+    for kind, pattern in _PART_KINDS:
+        if re.search(pattern, text or "", re.I):
+            return kind
+    return ""
+
+
+def search_price_catalog(text: str, limit: int = 5, screen_only: bool = False, kind: str = ""):
+    """מחזיר התאמות מחירון לפי הדגם שהלקוח כתב. מסך מחזיר רק מסכים, סוללה רק סוללות."""
     q = normalize_customer_text(text)
     if not q:
         return []
+    wanted_kind = kind or ("screen" if screen_only else part_kind(text))
+    try:
+        from device_assistant import models as _models, row_models as _row_models
+        wanted_models = _models(text)   # e.g. {('apple', '13pro')}: never quote a different model
+    except Exception:
+        wanted_models, _row_models = set(), None
 
     stop = {
         "כמה", "עולה", "מחיר", "צריך", "רוצה", "יש", "לכם", "מסך", "תיקון",
         "לתקן", "חדש", "יד", "שניה", "שנייה", "של", "לי", "החלפה", "תשלום",
         "price", "screen", "repair", "display", "phone",
+        "סוללה", "battery", "שקע", "טעינה", "בכמה", "כמה", "להחליף",
     }
     q_tokens = [x for x in q.split() if x not in stop and len(x) > 1]
     if not q_tokens:
@@ -2240,6 +1694,10 @@ def search_price_catalog(text: str, limit: int = 5, screen_only: bool = False):
     for entry in get_price_catalog():
         brand, data_model, name, quality, price = entry
         if screen_only and brand == "new":
+            continue
+        if wanted_kind and part_kind(name) != wanted_kind:
+            continue
+        if wanted_models and brand in ("apple", "samsung") and _row_models and not wanted_models & _row_models(name, brand):
             continue
         hay = _catalog_entry_text(entry)
         hay_tokens = set(hay.split())
@@ -2276,7 +1734,8 @@ def search_price_catalog(text: str, limit: int = 5, screen_only: bool = False):
                 score += 8
             scored.append((score, len(data_model), entry))
 
-    scored.sort(key=lambda x: (x[0], -x[1]), reverse=True)
+    kind_rank = {"screen": 2, "battery": 1}
+    scored.sort(key=lambda x: (x[0], kind_rank.get(part_kind(x[2][2]), 0), -x[1]), reverse=True)
     return [entry for _, __, entry in scored[:limit]]
 
 
@@ -2321,11 +1780,24 @@ def find_screen_price(text: str):
         brand, data_model, name, quality, price = matches[0]
         return f"{name} {quality}".strip(), int(_price_to_float(price))
 
-    t = normalize_customer_text(text)
-    for model, price in sorted(SCREEN_PRICES.items(), key=lambda x: len(normalize_customer_text(x[0])), reverse=True):
-        if normalize_customer_text(model) in t:
-            return model, price
     return None, None
+
+
+_TYPO_FIXES = [
+    (r"מסח", "מסך"), (r"מסכ(?![א-ת])", "מסך"), (r"מאסך", "מסך"),
+    (r"איפון|אייפן|איפן|אייפוו?ן|איפהון", "אייפון"),
+    (r"סולה|סוללא|סולללה|סלולה", "סוללה"),
+    (r"סמסונק|סאמסונג|סמסנג|סמונג", "סמסונג"), (r"גלאקסי|גלקסיי|גלכסי", "גלקסי"),
+    (r"שקה", "שקע"), (r"נישבר|נשבאר", "נשבר"), (r"מטען\s+לא\s+טוען", "לא נטען"),
+]
+
+
+def fix_common_typos(text: str) -> str:
+    """Only whole words (Hebrew prefix letters ו/ה/ב/ל/מ/ש/כ allowed), so names and normal words stay as they are."""
+    out = text or ""
+    for wrong, right in _TYPO_FIXES:
+        out = re.sub(r"(?<![א-ת])([והבלמשכ]{0,2})(?:" + wrong + r")(?![א-ת])", lambda m: m.group(1) + right, out)
+    return out
 
 
 def detect_intent(text: str) -> str:
@@ -2348,7 +1820,7 @@ def detect_intent(text: str) -> str:
     new_device_words = ["מכשיר חדש", "לקנות", "קנייה", "samsung חדש", "iphone חדש"]
     dead_words = ["לא נדלק", "לא עולה", "לא מגיב", "מת", "כבוי", "לא נפתח", "לא עובד", "קפא"]
 
-    if re.search(r"שעות\s*ה?(פעילות|פתיחה|עבודה|קבלה)|פתוחים|פתוחה|פתוח(?![א-ת])|מתי\s*(אתם\s*)?(פותחים|סוגרים|עובדים)|עד\s*מתי", hay):
+    if re.search(r"שעות\s*ה?(פעילות|פתיחה|עבודה|קבלה)|פתוחים|פתוחה|פתוח(?![א-ת])|מתי\s*(אתם\s*)?(פותחים|סוגרים|עובדים)|עד\s*מתי|(עובדים|פותחים|עובד)\s*(ב|גם\s+ב)?(שבת|שישי|חג|ערב|לילה|היום|מחר|עכשיו)", hay):
         return "hours"
     if _word_hit(hay, coupon_words): return "coupon"
     if _word_hit(hay, water_words): return "water"
@@ -2365,6 +1837,67 @@ def detect_intent(text: str) -> str:
     if _word_hit(hay, new_device_words): return "new_device"
     if _word_hit(hay, price_words): return "price"
     return "unknown"
+
+
+def quote_part(wa_id: str, text: str, kind: str) -> bool:
+    """Screen / battery price from the live list (Total Phone SKU × 3). Asks for the model when it is missing."""
+    t = (text or "").strip()
+    word = {"screen": "מסך", "battery": "סוללה"}[kind]
+    icon = {"screen": "📱", "battery": "🔋"}[kind]
+    if not has_specific_model_hint(t):
+        if sessions.get(wa_id, {}).get("step") == f"flow_{kind}_model":
+            # not a model: drop the question and answer the message as a fresh one (scripts / AI)
+            sessions.pop(wa_id, None)
+            _dispatch_free_text(wa_id, t)
+            return True
+        sessions[wa_id] = {"step": f"flow_{kind}_model"}
+        wa_send_text(wa_id, f"{icon} בשמחה! איזה מכשיר? (למשל iPhone 13 Pro או Samsung A54)")
+        return True
+    matches = search_price_catalog(t, limit=12, kind=kind)
+    if not matches:
+        sessions.pop(wa_id, None)
+        wa_send_buttons(
+            wa_id,
+            f"לא מצאתי במחירון {word} לדגם הזה 🙏 נציג יבדוק ויחזור אליך עם מחיר מדויק.",
+            [_BTN_REPAIR, _BTN_HUMAN],
+            footer=BRAND_FOOTER,
+        )
+        notify_admins(f"💰 שאלת מחיר בלי התאמה במחירון\nWA: {norm_wa(wa_id)}\nהודעה: {t[:200]}")
+        return True
+    best = matches[0]
+    amount = int(_price_to_float(best[4]))
+    label = f"{best[2]} {best[3]}".strip()
+    same = sorted([m for m in matches if m[2] == best[2]], key=lambda m: _price_to_float(m[4]))
+    best = same[0] if same else best   # cheapest quality first; the others are shown as options
+    amount = int(_price_to_float(best[4]))
+    label = f"{best[2]} {best[3]}".strip()
+    others = [m for m in same[1:]][:3]
+    upgrade = next((m for m in others if re.search(r"oled", m[3], re.I)), others[0] if others else None)
+    sessions[wa_id] = {"step": "flow_confirm", "service": label, "price": amount,
+                       "upgrade": [f"{upgrade[2]} {upgrade[3]}".strip(), int(_price_to_float(upgrade[4]))] if upgrade else None}
+    more = "".join(f"\nעוד אפשרות: {m[3].split(' · ')[0]} — {m[4]}" for m in others)
+    buttons = [{"id": "flow:yes", "title": "✅ כן, לסגור"}]
+    if upgrade:
+        buttons.append({"id": "flow:oled", "title": "⭐ איכות גבוהה יותר"})
+    buttons.append({"id": "flow:no", "title": "❌ לא תודה"})
+    wa_send_buttons(wa_id, f"✅ מצאתי!\n{icon} {label}\n💰 מחיר: ₪{amount:,}{more}\n\nרוצה לסגור?", buttons)
+    return True
+
+
+def quote_several_parts(wa_id: str, text: str) -> bool:
+    """'מסך וגם סוללה לאייפון 13' -> one message with both prices from the live list."""
+    lines = []
+    for kind, word in (("screen", "מסך"), ("battery", "סוללה")):
+        if not re.search(dict(_PART_KINDS)[kind], text, re.I):
+            return False
+        found = search_price_catalog(text, limit=3, kind=kind)
+        if found:
+            lines.append(f"• {found[0][2]} ({found[0][3].split(' · ')[0]}) — {found[0][4]}")
+    if len(lines) < 2:
+        return False
+    sessions.pop(wa_id, None)
+    wa_send_buttons(wa_id, "💰 מהמחירון שלנו:\n" + "\n".join(lines) + "\n\nרוצה שנפתח לך פנייה?", [_BTN_REPAIR, _BTN_HUMAN], footer=BRAND_FOOTER)
+    return True
 
 
 def handle_smart_flow(wa_id: str, text: str) -> bool:
@@ -2388,32 +1921,7 @@ def handle_smart_flow(wa_id: str, text: str) -> bool:
 
     # --- שלב: ממתין לדגם לתיקון מסך ---
     if step == "flow_screen_model":
-        model, price = find_screen_price(t)
-        if model:
-            sessions[wa_id] = {
-                "step": "flow_confirm",
-                "service": f"מסך — {model}",
-                "price": price,
-            }
-            wa_send_buttons(wa_id,
-                f"✅ מצאתי!\n"
-                f"📱 {model}\n"
-                f"💰 מחיר: ₪{price}\n\n"
-                f"רוצה לסגור?",
-                [
-                    {"id": "flow:yes", "title": "✅ כן, לסגור"},
-                    {"id": "flow:oled", "title": "🔵 OLED (יותר יקר)"},
-                    {"id": "flow:no", "title": "❌ לא תודה"},
-                ]
-            )
-            return True
-        else:
-            # לא מצא דגם — שאל שוב
-            wa_send_text(wa_id,
-                f"לא הצלחתי לזהות את הדגם 😅\n"
-                f"כתוב לי בדיוק, לדוגמה: iPhone 13 Pro, Samsung S22"
-            )
-            return True
+        return quote_part(wa_id, t, "screen")
 
     # --- שלב: ממתין לדגם לסוללה ---
     if step == "flow_dead_model":
@@ -2428,40 +1936,15 @@ def handle_smart_flow(wa_id: str, text: str) -> bool:
         return True
 
     if step == "flow_battery_model":
-        sessions[wa_id] = {
-            "step": "flow_confirm",
-            "service": f"החלפת סוללה — {t}",
-            "price": 299,
-            "device": t,
-        }
-        wa_send_buttons(wa_id,
-            f"🔋 סוללה ל-{t}\n"
-            f"💰 מחיר: ₪299 כולל עבודה\n\n"
-            f"רוצה לסגור?",
-            [
-                {"id": "flow:yes", "title": "✅ כן, לסגור"},
-                {"id": "flow:no", "title": "❌ לא תודה"},
-            ]
-        )
-        return True
+        return quote_part(wa_id, t, "battery")
 
     # --- שלב: ממתין לדגם לשקע ---
     if step == "flow_charge_model":
-        sessions[wa_id] = {
-            "step": "flow_confirm",
-            "service": f"תיקון שקע טעינה — {t}",
-            "price": 349,
-            "device": t,
-        }
+        sessions.pop(wa_id, None)
         wa_send_buttons(wa_id,
-            f"🔌 שקע טעינה ל-{t}\n"
-            f"💰 מחיר: ₪349 כולל עבודה\n\n"
-            f"רוצה לסגור?",
-            [
-                {"id": "flow:yes", "title": "✅ כן, לסגור"},
-                {"id": "flow:no", "title": "❌ לא תודה"},
-            ]
-        )
+            "🔌 החלפת שקע טעינה: ₪250–₪450, לפי הדגם (כמו במחירון באתר).\n"
+            "נציג יאשר מחיר מדויק אחרי בדיקה קצרה. לפתוח פנייה?",
+            [_BTN_REPAIR, _BTN_HUMAN], footer=BRAND_FOOTER)
         return True
 
     # --- שלב: אישור עסקה ---
@@ -2637,29 +2120,7 @@ def handle_smart_flow(wa_id: str, text: str) -> bool:
             return True
 
         if intent == "screen":
-            # בדוק אם כבר יש דגם בהודעה
-            model, price = find_screen_price(t)
-            if model:
-                sessions[wa_id] = {
-                    "step": "flow_confirm",
-                    "service": f"מסך — {model}",
-                    "price": price,
-                }
-                wa_send_buttons(wa_id,
-                    f"✅ מצאתי!\n"
-                    f"📱 {model}\n"
-                    f"💰 מחיר: ₪{price}\n\n"
-                    f"רוצה לסגור?",
-                    [
-                        {"id": "flow:yes", "title": "✅ כן, לסגור"},
-                        {"id": "flow:oled", "title": "🔵 OLED (יותר יקר)"},
-                        {"id": "flow:no", "title": "❌ לא תודה"},
-                    ]
-                )
-            else:
-                sessions[wa_id] = {"step": "flow_screen_model"}
-                wa_send_text(wa_id, "אוי, לא נעים 😬 איזה מכשיר? (לדוגמה: iPhone 13 Pro, Samsung S22)")
-            return True
+            return quote_part(wa_id, t, "screen")
 
         if intent == "price":
             matches = search_price_catalog(t, limit=4) if has_specific_model_hint(t) else []
@@ -2685,11 +2146,12 @@ def handle_smart_flow(wa_id: str, text: str) -> bool:
             return True
 
         if intent == "battery":
-            sessions[wa_id] = {"step": "flow_battery_model"}
-            wa_send_text(wa_id, "🔋 סוללה — איזה מכשיר?")
-            return True
+            return quote_part(wa_id, t, "battery")
 
         if intent == "charge":
+            if has_specific_model_hint(t):
+                sessions[wa_id] = {"step": "flow_charge_model"}
+                return handle_smart_flow(wa_id, t)
             sessions[wa_id] = {"step": "flow_charge_model"}
             wa_send_text(wa_id, "🔌 שקע טעינה — איזה מכשיר?")
             return True
@@ -2977,18 +2439,15 @@ def handle_flow_action(wa_id: str, action_id: str) -> bool:
         if not st.get("service") or int(st.get("price") or 0) <= 0:
             _flow_lost_cart(wa_id)
             return True
-        device = re.sub(r"\s*\b(INCELL JK|INCELL|OLED)\b", "", st.get("service", "").replace("מסך — ", "")).strip()
-        # OLED prices roughly INCELL + 110
-        incell_price = st.get("price", 399)
-        oled_price = incell_price + 110
-        sessions[wa_id] = {**st,
-            "step": "flow_confirm",
-            "service": f"מסך OLED — {device}",
-            "price": oled_price
-        }
+        upgrade = st.get("upgrade")
+        if not upgrade:
+            wa_send_buttons(wa_id, "לדגם הזה יש במחירון רק את האפשרות שהצגתי 🙂 לסגור אותה?",
+                            [{"id": "flow:yes", "title": "✅ כן"}, {"id": "flow:no", "title": "❌ לא"}])
+            return True
+        sessions[wa_id] = {**st, "step": "flow_confirm", "service": upgrade[0], "price": int(upgrade[1]), "upgrade": None}
         wa_send_buttons(wa_id,
-            f"🔵 OLED ל-{device}\n"
-            f"💰 מחיר: ₪{oled_price}\n\n"
+            f"⭐ {upgrade[0]}\n"
+            f"💰 מחיר: ₪{int(upgrade[1]):,}\n\n"
             f"להוסיף לסל?",
             [
                 {"id": "flow:yes", "title": "✅ כן"},
@@ -3705,7 +3164,8 @@ def business_facts() -> str:
         f"טלפון ווטסאפ: {BUSINESS_PHONE}. יש אתר וקישור ניווט; שולחים אותם רק אם הלקוח מבקש (בכפתור navigate).",
         f"{BUSINESS_NOTE_1}. {BUSINESS_NOTE_2}.",
         f"שליחות עד בית הלקוח: ₪{ITEMS['delivery'][1]:.2f}. אפשר גם להגיע בעצמך (איסוף עצמי).",
-        "החלפת סוללה: ₪299. תיקון שקע טעינה: ₪349.",
+        "מחירי מסכים, סוללות וחלקים: רק מהמחירון החי (מק\"ט Total Phone × 3) דרך הכלי price_lookup. אין מחירים קבועים. "
+        "החלפת שקע טעינה: ₪250–₪450, החלפת חיישן: ₪289–₪489, מסרק/רמקול: ₪389 (כמו באתר).",
         f"טיפול/עיכוב קורוזיה (נזקי מים): ₪{CORROSION_TREATMENT_PRICE} בכל מקרה, גם אם המכשיר לא תוקן; "
         "אם צריך להחליף חלק אחרי הטיפול, 50% הנחה על החלק. מומלץ לא להטעין ולא להדליק עד בדיקה.",
         f"העברת נתונים: ₪{DATA_TRANSFER_BASIC_PRICE} ללא היסטוריית WhatsApp, ₪{DATA_TRANSFER_WHATSAPP_PRICE} עם היסטוריית WhatsApp.",
@@ -3720,8 +3180,7 @@ def business_facts() -> str:
     knowledge = _business_knowledge()
     if knowledge:
         lines.append(knowledge)
-    catalog = PRICE_LIST.strip()
-    return "\n".join("- " + x if not x.startswith("-") else x for x in lines) + "\n\nמחירון כללי (טווחים; מחיר מדויק לדגם רק דרך הכלי price_lookup):\n" + catalog
+    return "\n".join("- " + x if not x.startswith("-") else x for x in lines)
 
 
 # ----- tools -----
@@ -4064,6 +3523,9 @@ def ai_answer(wa_id: str, text: str, images=None):
             results.append((name, result))
             if offer and offer not in offers:
                 offers.append(offer)
+    if not (reply or "").strip() and not images:
+        # Xpressphone AI did not answer (blocked / down / slow): the smart answering server answers instead.
+        reply = callbot_answer(wa_id, question, customer_name)
     if reply and _AI_REFUSAL_RE.search(reply):
         # The AI service answered "no reliable source". Never show that to a customer: hand over to a person.
         log("AI REFUSAL REPLACED WITH HANDOFF")
@@ -4185,6 +3647,16 @@ def ask_ai_consent(wa_id: str, image: bool = False):
             {"id": "aiconsent:no", "title": "לא, תודה"},
         ],
     )
+
+
+AI_NOTICE_TEXT = ("💡 כדי לענות לך הכי טוב אני נעזר ב-AI. לא לשלוח כאן סיסמאות או פרטי אשראי. "
+                  "לא רוצה? כתוב \"בטל הסכמה\".")
+
+
+def ai_notice_once(wa_id: str):
+    """First AI answer for this customer: a short notice (no question that stops the conversation)."""
+    ai_consent_set(wa_id, True)
+    wa_send_text(wa_id, AI_NOTICE_TEXT)
 
 
 def handle_ai_consent_action(wa_id: str, action_id: str):
@@ -4569,9 +4041,7 @@ def send_ai_or_help(wa_id: str, text: str):
         _send_help_buttons(wa_id)
         return
     if state == "unknown":
-        ai_consent_store_pending(wa_id, (text or "").strip())
-        ask_ai_consent(wa_id)
-        return
+        ai_notice_once(wa_id)
     request_id = begin_ai_request(wa_id, "")
     threading.Thread(
         target=_run_frontdoor_answer,
@@ -4724,9 +4194,7 @@ def handle_image_message(wa_id: str, media: dict, message_id: str = ""):
         wa_send_text(wa_id, "בחרת לא לשלוח תוכן ל-AI, אז אני לא מנתח תמונות. אפשר לכתוב לי מה קרה או להשאיר פנייה 🙂")
         return
     if state == "unknown":
-        ai_consent_store_pending(wa_id, "IMG:" + str(media["id"]) + "|" + caption[:300])
-        ask_ai_consent(wa_id, image=True)
-        return
+        ai_notice_once(wa_id)
     wa_send_text(wa_id, "קיבלתי את התמונה 📷 בודק…")
     send_ai_mode_answer(wa_id, caption, message_id, media_id=str(media["id"]), force=True)
 
@@ -4930,7 +4398,7 @@ def concierge_gate(wa_id: str, text: str, message_id: str = "") -> bool:
 
 
 # ----- contextual next step after an AI answer (buttons only when relevant) -----
-_PRICE_WORDS = re.compile(r"מחיר|כמה עולה|כמה זה|עלות|price|cost", re.I)
+_PRICE_WORDS = re.compile(r"מחיר|כמה עולה|כמה זה|בכמה|עלות|price|cost|how\s+much", re.I)
 _FAULT_WORDS = re.compile(
     r"נשבר|שבור|סדוק|מסך|סוללה|לא נדלק|לא עובד|לא מטעין|שקע|טעינה|מים|נרטב|קורוזיה|תקלה|מצלמה|רמקול|מיקרופון|נתקע|איטי|(?<![א-ת])מת(?![א-ת])|כבוי|קפא|לא עולה|לא נפתח|ננעל|נעול"
 )
@@ -4999,7 +4467,7 @@ _FAULT_PLAYBOOK = [
      "1) iPhone: הגדרות ← סוללה ← מצב הסוללה. מתחת ל-80% מומלץ להחליף\n"
      "2) הורד בהירות, הגבל רענון אפליקציות ברקע ועדכן מערכת\n"
      "3) אם המכשיר מתחמם בלי סיבה, נראה נפוח או מכבה את עצמו — להפסיק להטעין ולהגיע לבדיקה\n\n"
-     "החלפת סוללה אצלנו: ₪299.",
+     "כתוב לי את הדגם (למשל iPhone 13 או Samsung A54) ואתן מחיר החלפת סוללה מהמחירון.",
      [_BTN_REPAIR, _BTN_PRICE, _BTN_HUMAN]),
     ("charging",
      r"לא\s+(נטען|נטענת|מטעין|טוען)|שקע\s+טעינה|הטעינה\s+(לא|תקועה)",
@@ -5061,6 +4529,8 @@ def answer_fault(wa_id: str, text: str) -> bool:
         return False
     _key, answer, buttons = found
     wa_send_buttons(wa_id, answer + "\n\nרוצה שאפתח לך פנייה כדי שנחזור אליך? 📝", buttons[:3], footer=BRAND_FOOTER)
+    if _key in ("cracked", "battery") and not has_specific_model_hint(text):
+        sessions[wa_id] = {"step": "flow_screen_model" if _key == "cracked" else "flow_battery_model"}
     ai_memory_add(wa_id, "user", (text or "")[:1000])
     ai_memory_add(wa_id, "assistant", answer[:1500])
     maybe_hint(wa_id)
@@ -5205,8 +4675,21 @@ _VOICE_ASK_RE = re.compile(r"תמלול|לתמלל|מתמלל|תמלל|תעתי�
 _PDF_ASK_RE = re.compile(r"(?<![a-z])pdf(?![a-z])|פי\s?די\s?אף|לערוך\s+(מסמך|קובץ)|עריכת\s+(מסמך|קובץ)", re.I)
 _LOCATION_RE = re.compile(r"איפה\s+(אתם|נמצאים|נמצאת|נמצא|המעבדה|העסק|החנות|הכתובת|זה)|כתובת|איך\s+מגיעים|ניווט|מיקום|waze|וויז", re.I)
 _SITE_RE = re.compile(r"(?<![א-ת])(?:מה|ה|ב|ל|וב|של)?אתר(?![א-ת])|website|קישור\s+לאתר", re.I)
-_PHONE_RE = re.compile(r"מספר\s+טלפון|טלפון\s+של|להתקשר|ליצור\s+קשר|צור\s+קשר|מספר\s+שלכם")
+_PHONE_RE = re.compile(r"מספר\s+(ה)?טלפון\s+(שלכם|שלך|של\s+(המעבדה|העסק|החנות))|מה\s+(ה)?מספר\s+(שלכם|שלך)|(?<![א-ת])(איך|אפשר)\s+להתקשר|ליצור\s+קשר|צור\s+קשר|מספר\s+שלכם")
+_HUMAN_RE = re.compile(r"נציג|בן\s*אדם|אנושי|אדם\s+אמיתי|לדבר\s+עם\s+(מישהו|מישהי|איציק|הבעלים|טכנאי)|שמישהו\s+(יחזור|יתקשר|יענה)|תחזרו\s+אליי|תתקשרו\s+אליי")
+_WARRANTY_RE = re.compile(r"אחריות|warranty", re.I)
+_REPAIR_TIME_RE = re.compile(r"כמה\s+זמן|תוך\s+כמה|מתי\s+(זה\s+)?(יהיה\s+)?מוכן|לוקח\s+(הרבה\s+)?זמן", re.I)
+_THANKS_RE = re.compile(r"^\s*(תודה(\s+רבה)?|תודה\s+לך|תנקס|thanks?|thank\s+you|סבבה\s+תודה|מעולה\s+תודה)[!. 🙏❤️👍]*\s*$", re.I)
 _DELIVERY_RE = re.compile(r"שליחות|משלוח|שליח(?![א-ת])|מביאים|עד\s+הבית")
+
+
+def request_human(wa_id: str, text: str = ""):
+    """The customer asked for a person: tell them warmly and alert the owner (at most once per 30 minutes)."""
+    wa_send_text(wa_id, f"בשמחה 🙏 העברתי את הבקשה לנציג, והוא יחזור אליך בהקדם.\nאם דחוף, אפשר להתקשר: 📞 {BUSINESS_PHONE}")
+    try:
+        _tool_handoff(wa_id, {"summary": f"הלקוח ביקש נציג: {(text or '')[:150]}"})
+    except Exception as e:
+        log(f"HUMAN HANDOFF ERROR: {type(e).__name__}")
 
 
 def quick_answer(wa_id: str, text: str) -> bool:
@@ -5214,6 +4697,18 @@ def quick_answer(wa_id: str, text: str) -> bool:
     t = (text or "").strip()
     if not t or len(t) > 160:
         return False
+    if _HUMAN_RE.search(t):
+        request_human(wa_id, t)
+        return True
+    if _THANKS_RE.search(t):
+        wa_send_text(wa_id, "בכיף גדול! 😊 אם צריך עוד משהו, אני כאן.")
+        return True
+    if _WARRANTY_RE.search(t) and _knowledge_line("אחריות"):
+        wa_send_buttons(wa_id, f"🛡️ {_knowledge_line('אחריות')}", [_BTN_REPAIR, _BTN_PRICE, _BTN_HUMAN], footer=BRAND_FOOTER)
+        return True
+    if _REPAIR_TIME_RE.search(t) and not re.search(r"המכשיר\s+שלי|מסרתי|התיקון\s+שלי", t) and _knowledge_line("זמן תיקון"):
+        wa_send_buttons(wa_id, f"⏱️ {_knowledge_line('זמן תיקון')}", [_BTN_REPAIR, _BTN_PRICE, _BTN_HUMAN], footer=BRAND_FOOTER)
+        return True
     if _HELP_RE.search(t):
         send_capabilities(wa_id)
         return True
@@ -5257,10 +4752,18 @@ def smart_front(wa_id: str, text: str) -> bool:
     if detect_intent(t) == "coupon":
         send_coupon_code(wa_id)
         return True
-    if detect_intent(t) in ("battery", "charge") and _PRICE_WORDS.search(t) and handle_smart_flow(wa_id, t):
+    intent = detect_intent(t)
+    if intent == "water":
+        offer_fixed_price_service(wa_id, "טיפול / עיכוב קורוזיה", CORROSION_TREATMENT_PRICE, CORROSION_TREATMENT_TEXT)
+        _lead_alert(wa_id, t)
         return True
-    model = find_screen_price(t)[0]
-    if model and re.search(r"מסך|screen|display|תצוגה", t, re.I) and handle_smart_flow(wa_id, t):
+    if has_specific_model_hint(t) and quote_several_parts(wa_id, t):
+        return True
+    kind = part_kind(t)
+    asks_price = bool(_PRICE_WORDS.search(t))
+    if kind in ("screen", "battery") and (asks_price or has_specific_model_hint(t)) and quote_part(wa_id, t, kind):
+        return True
+    if intent == "charge" and asks_price and handle_smart_flow(wa_id, t):
         return True
     _lead_alert(wa_id, t)
     return answer_fault(wa_id, t)
@@ -5677,7 +5180,7 @@ def webhook_receive():
             voice_workflow().receive(wa_id, audio, message_id, is_file=not audio.get('voice'))
             return jsonify(ok=True), 200
 
-        text = (msg.get("text") or {}).get("body", "").strip()
+        text = fix_common_typos((msg.get("text") or {}).get("body", "").strip())
         if not text:
             return jsonify(ok=True), 200
 
@@ -6017,10 +5520,7 @@ def handle_action(wa_id: str, action_id: str):
         wa_send_text(
             wa_id,
             f"📋 מחירון {BUSINESS_NAME}\n\n"
-            "🍎 מסכי iPhone — INCELL JK: החל מ-₪339\n"
-            "🍎 מסכי iPhone — OLED: החל מ-₪489\n"
-            "🍎 Service Pack מקורי: החל מ-₪1,400\n"
-            "📱 Samsung — לפי דגם\n"
+            f"{live_price_summary()}"
             "🚚 שליחות: ₪69.90\n\n"
             f"מחירון מלא באתר: {SITE_URL}prices.html"
         )
@@ -6059,10 +5559,7 @@ def handle_action(wa_id: str, action_id: str):
         wa_send_text(
             wa_id,
             f"📋 מחירון {BUSINESS_NAME}\n\n"
-            "🍎 מסכי iPhone — INCELL JK: החל מ-₪339\n"
-            "🍎 מסכי iPhone — OLED: החל מ-₪489\n"
-            "🍎 Service Pack מקורי: החל מ-₪1,400\n"
-            "📱 Samsung — לפי דגם\n"
+            f"{live_price_summary()}"
             "🚚 שליחות: ₪69.90\n\n"
             "לקבלת מחיר מדויק — כתוב לי את דגם המכשיר 👇\n"
             f"מחירון מלא באתר: {SITE_URL}prices.html"
