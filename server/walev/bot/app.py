@@ -3585,9 +3585,12 @@ def _llm_backend() -> str:
     """The 055 bot's own AI, inside this bot: Claude if ANTHROPIC_API_KEY is set, else Groq if GROQ_API_KEY is set."""
     if os.environ.get("BOT_LLM", "").strip().lower() == "proxy":
         return ""
-    if os.environ.get("ANTHROPIC_API_KEY", "").strip():
+    def real(name):
+        value = os.environ.get(name, "").strip()
+        return value if value and value.upper() != "PASTE_HERE" else ""
+    if real("ANTHROPIC_API_KEY"):
         return "claude"
-    if os.environ.get("GROQ_API_KEY", "").strip():
+    if real("GROQ_API_KEY"):
         return "groq"
     return ""
 
