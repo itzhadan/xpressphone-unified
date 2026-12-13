@@ -2195,7 +2195,7 @@ def handle_smart_flow(wa_id: str, text: str) -> bool:
             return handle_flow_action(wa_id, "flow:add_more_no")
         # answer it as a new message (AI first); the cart stays in the session the whole time
         sessions[wa_id] = {"step": "flow_cart_ai", "items": items}
-        _route_customer_text(wa_id, t)
+        route_customer_text(wa_id, t)
         now = sessions.get(wa_id) or {}
         if now.get("step") == "flow_cart_ai":
             sessions[wa_id] = {**now, "step": "flow_cart_idle"}
@@ -2208,7 +2208,7 @@ def handle_smart_flow(wa_id: str, text: str) -> bool:
     if step == "flow_dead_model":
         notify_admins(f"⚡ מכשיר לא נדלק\nWA: {wa_id}\nמכשיר: {t}")
         sessions[wa_id] = {"step": "flow_cart_ai", "items": list(st.get("items") or [])}
-        _route_customer_text(wa_id, f"המכשיר שלי לא נדלק. הדגם: {t}")
+        route_customer_text(wa_id, f"המכשיר שלי לא נדלק. הדגם: {t}")
         if (sessions.get(wa_id) or {}).get("step") == "flow_cart_ai":
             sessions[wa_id] = {**sessions[wa_id], "step": "flow_cart_idle"}
         return True
@@ -4738,7 +4738,18 @@ def _lead_alert(wa_id: str, text: str):
 def route_customer_text(wa_id: str, text: str, message_id: str = ""):
     """Answers free text and keeps the customer's cart: a question in the middle never empties it."""
     items = list((sessions.get(wa_id) or {}).get("items") or [])
+    mark = time.time()
     _route_customer_text(wa_id, text, message_id)
+    if _last_outbound.get(norm_wa(wa_id), 0) < mark:
+        # nothing answered (AI down and no script matched): never leave the customer without a reply
+        log("ROUTE NO ANSWER -> fallback")
+        wa_send_buttons(
+            wa_id,
+            "קיבלתי 🙏 כדי שאעזור הכי מהר: כתוב לי דגם ומה צריך (למשל _מסך אייפון 14_), "
+            "או בחר מהכפתורים. אפשר גם להשאיר פנייה ונחזור אליך.",
+            _ai_turn_buttons(wa_id),
+            footer=BRAND_FOOTER,
+        )
     if items:
         now = sessions.get(wa_id) or {}
         if not now.get("items"):
