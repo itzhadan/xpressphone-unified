@@ -1651,6 +1651,7 @@ def _price_to_float(price_text: str) -> float:
 
 
 _PART_KINDS = (
+    ("flex", r"פלט|מחבר|flex|מגן\s*מסך|זכוכית\s*מגן|כבל"),
     ("screen", r"מסך|תצוגה|זכוכית\s+קדמית|screen|display|lcd|oled|incell"),
     ("back", r"(?<![א-ת])ה?גב(?![א-ת])|מכסה|מסגרת|back\s*glass|housing|frame|cover"),
     ("battery", r"סוללה|סוללת|battery"),
@@ -1697,8 +1698,8 @@ def search_price_catalog(text: str, limit: int = 5, screen_only: bool = False, k
             continue
         if wanted_kind and part_kind(name) != wanted_kind:
             continue
-        if wanted_models and brand in ("apple", "samsung") and _row_models and not wanted_models & _row_models(name, brand):
-            continue
+        if wanted_models and _row_models and not wanted_models & _row_models(name, brand):
+            continue   # the customer named an exact model: never quote another brand or model
         hay = _catalog_entry_text(entry)
         hay_tokens = set(hay.split())
         score = 0
