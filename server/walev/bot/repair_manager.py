@@ -110,6 +110,9 @@ class RepairManager:
 
     @staticmethod
     def customer_intent(text):
+        # a price / part question ("ומה עם סוללה לאותו מכשיר?") is not a repair-status question
+        if re.search(r'סוללה|מסך|שקע|מצלמה|זכוכית|גב|מחיר|כמה|עולה|עלות|סל', text or ''):
+            return False
         return bool(re.search(r'(סטטוס|מצב|מוכן|מוכנה|מתי|מה עם).{0,35}(תיקון|מכשיר|טלפון)|'
             r'(תיקון|מכשיר|טלפון).{0,35}(סטטוס|מצב|מוכן|מוכנה)|^סטטוס תיקון$', text))
 
@@ -124,7 +127,12 @@ class RepairManager:
             con.close()
         self.bot['cancel_ai_requests'](wa)
         if not rows:
-            self.say(wa, 'לא נמצאו תיקונים המשויכים למספר הווטסאפ שממנו פנית. אם פנית ממספר אחר, צור קשר עם המעבדה לאימות. לא ניתן לחפש לפי מספר של אדם אחר.')
+            self.bot['wa_send_buttons'](wa, 'לא מצאתי תיקון פתוח על המספר הזה 🔎 אם המכשיר נמסר ממספר אחר, כתוב לי את שם הלקוח והדגם ונבדוק. '
+                'אפשר גם להשאיר פנייה, או לשאול כל שאלה אחרת.', [
+                {'id': 'menu:repair', 'title': '📝 להשאיר פנייה'},
+                {'id': 'menu:quote', 'title': '💰 מחיר לתיקון'},
+                {'id': 'menu:main', 'title': '📋 תפריט'},
+            ])
             return
         lines = ['מצב התיקונים המשויכים למספר שלך:']
         for row in rows:
