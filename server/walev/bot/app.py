@@ -5452,7 +5452,8 @@ def answer_fault(wa_id: str, text: str) -> bool:
         sessions[wa_id] = {"step": "flow_screen_model" if _key == "cracked" else "flow_battery_model"}
     ai_memory_add(wa_id, "user", (text or "")[:1000])
     ai_memory_add(wa_id, "assistant", answer[:1500])
-    maybe_hint(wa_id)
+    if _key not in ("water", "dead", "charging", "heat"):   # no feature tips in the middle of a problem
+        maybe_hint(wa_id)
     return True
 
 
