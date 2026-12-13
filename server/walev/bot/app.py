@@ -4844,6 +4844,7 @@ _AI_TURN_RULES = (
     "בתקלה (לא נטען / לא נדלק / מים) — קודם צעדים מעשיים, ורק אחר כך שאל דגם אם צריך מחיר.\n"
     "אחריות: 3 חודשים על כל תיקון כולל החלק שהוחלף. רק טיפול קורוזיה בלי אחריות.\n"
     "בלי טבלאות ובלי כותרות markdown — שורות קצרות בלבד (וואטסאפ).\n"
+    "שאלת המשך קצרה ('כמה זה עולה?', 'ואיך?') מתייחסת לנושא האחרון בשיחה (למשל שליחות = ₪69.90), לא לדגם.\n"
     "אין צורך לקבוע תור: פתוחים 24/7, פשוט להגיע (או שליחות). אל תציע 'לקבוע מועד'.\n"
     "אל תמציא מדיניות (החזר כספי, הנחות, זמני הגעה). אחריות ומדיניות רק מהעובדות למטה. "
     "כשאתה שואל את הלקוח שאלת כן/לא (למשל 'להוסיף לסל?') והוא עונה 'כן' — בצע את הפעולה בכלי המתאים.\n"
@@ -5056,6 +5057,8 @@ def _run_ai_tool(wa_id: str, name: str, args: dict, question: str) -> str:
         request_human(wa_id, str(args.get("summary") or question)[:200])
         return "SENT"
     if name == "show_menu":
+        if not re.search(r"תפריט|menu|אפשרויות|מה\s+(אתם|אפשר|יש)", question or "", re.I):
+            return "NOT_ASKED: הלקוח לא ביקש תפריט. ענה לו על השאלה עצמה."
         show_main_menu(wa_id)
         return "SENT"
     return "UNKNOWN_TOOL"
@@ -5191,14 +5194,26 @@ def _route_customer_text(wa_id: str, text: str, message_id: str = ""):
     if _VAT_RE.search(t) and len(t) <= 80:
         answer_vat(wa_id, t)   # exact numbers by code, never by the AI
         return
+    # fixed facts with their own cards: answered by code, the same every time
+    if len(t) <= 50 and not _parts_in(t):
+        if _HUMAN_RE.search(t):
+            request_human(wa_id, t)
+            return
+        if re.search(r"לא\s*יודע|אין\s*לי\s*מושג|לא\s*בטוח|don'?t\s*know", t, re.I) and re.search(r"דגם|model|איזה", t, re.I):
+            wa_send_buttons(wa_id, MODEL_HELP_TEXT, [_BTN_REPAIR, {"id": "menu:quote", "title": "💰 מחיר לתיקון"},
+                                                    {"id": "menu:main", "title": "📋 תפריט"}], footer=BRAND_FOOTER)
+            ai_memory_add(wa_id, "user", t)
+            ai_memory_add(wa_id, "assistant", MODEL_HELP_TEXT)
+            return
+        if _LOCATION_RE.search(t):
+            send_location(wa_id)
+            ai_memory_add(wa_id, "user", t)
+            ai_memory_add(wa_id, "assistant", "[שלחתי כתובת: חיים ויצמן 1, מודיעין + ניווט]")
+            return
     if ai_consent_state(wa_id) != "no":
         if ai_turn(wa_id, t):
             return
         # AI unavailable right now: only answers that are sent at once (the wrapper adds buttons if none fit)
-        if re.search(r"לא\s*יודע|אין\s*לי\s*מושג|לא\s*בטוח|don'?t\s*know", t, re.I) and re.search(r"דגם|model|איזה", t, re.I):
-            wa_send_buttons(wa_id, MODEL_HELP_TEXT, [_BTN_REPAIR, {"id": "menu:quote", "title": "💰 מחיר לתיקון"},
-                                                    {"id": "menu:main", "title": "📋 תפריט"}], footer=BRAND_FOOTER)
-            return
         if (sessions.get(wa_id) or {}).get("options") and not has_specific_model_hint(t):
             st0 = sessions.get(wa_id) or {}
             sessions[wa_id] = {**st0, "step": "flow_pick_option"}
