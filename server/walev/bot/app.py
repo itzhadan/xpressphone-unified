@@ -1788,13 +1788,117 @@ _TYPO_FIXES = [
     (r"איפון|אייפן|איפן|אייפוו?ן|איפהון", "אייפון"),
     (r"סולה|סוללא|סולללה|סלולה", "סוללה"),
     (r"סמסונק|סאמסונג|סמסנג|סמונג", "סמסונג"), (r"גלאקסי|גלקסיי|גלכסי", "גלקסי"),
-    (r"שקה", "שקע"), (r"נישבר|נשבאר", "נשבר"), (r"מטען\s+לא\s+טוען", "לא נטען"),
+    (r"שקה", "שקע"), (r"נישבר|נשבאר", "נשבר"),
+    (r"אפיון|איפונ|אייפונ|אייפוון|איפוון|אייפאון|איפאון|אפון|אייפו", "אייפון"),
+    (r"פלו|פרוו|פרוא|פורו|פרהו|פרוא", "פרו"), (r"מאקס|מקסס|מקאס|מאכס|מקז", "מקס"),
+    (r"פלאס|פלס|פלוז|פלאוס|פלוסס", "פלוס"), (r"אולטרא|אולטה|אולטרע|אלטרה|אולתרה", "אולטרה"), (r"מינו|מיניי", "מיני"),
+    (r"סמסונ|סאמסונ|סמסוג", "סמסונג"), (r"גלקסיי|גלאקסי|גלקסה|גלכסי", "גלקסי"), (r"שיאמי|שיאומיי|שאומי", "שיאומי"),
+    (r"סוללע|סולע", "סוללה"), (r"מסכ|מסאך|מאסך|מסק", "מסך"), (r"מטען\s+לא\s+טוען", "לא נטען"),
+]
+
+
+# Hebrew words customers write. Used to tell "Hebrew typed on the English keyboard" (nxl = מסך) from real English.
+_HE_COMMON = set("""
+מסך מסכים סוללה סוללות שקע טעינה מטען נשבר שבור סדוק נסדק נפל נפלה מים נרטב רטוב קורוזיה תיקון לתקן תקלה מכשיר טלפון פלאפון
+אייפון איפון סמסונג גלקסי שיאומי כמה עולה מחיר מחירים עלות זה זו יש אין לי לך לכם אתם אני אתה את הוא היא רוצה צריך צריכה
+שלום היי הי בוקר טוב ערב תודה רבה סבבה אחלה בסדר כן לא אולי מתי איפה איך למה מה מי כתובת שעות פתוחים פתוח סגור סגורים עובדים
+היום מחר עכשיו שבת שישי נציג אדם בן לדבר אחריות זמן כמה דקות מוכן מוכנה איסוף שליח שליחות משלוח הביתה מגיע להגיע אפשר
+נדלק נדלקת עובד עובדת מגיב נתקע תקוע קפא מצלמה רמקול מיקרופון שומע שומעים גב זכוכית מגן כיסוי העברת נתונים גיבוי וואטסאפ
+נעול ננעל סיסמה קוד פרו מקס פלוס אולטרה מיני חדש ישן של עם בלי גם רק עוד הכל שלי שלך המסך הסוללה הטלפון המכשיר
+""".split())
+_EN_KEEP = set("""iphone samsung galaxy xiaomi redmi pixel oneplus ipad pro max plus ultra mini fe se screen battery price cost
+how much repair hi hello ok okay thanks thank you yes no please the for and is a my phone oled incell lcd whatsapp""".split())
+_EN_COMMON = set("""are you how what where when do does have has can i it to of in on at your open today much need fix
+broken is was me we they this that there here hello hey hi good morning thanks thank please ok yes no not with from""".split())
+_HE_PREFIX = "ובהלכמש"
+_TRANSLIT = {
+    "masach": "מסך", "masah": "מסך", "masakh": "מסך", "masah": "מסך", "solela": "סוללה", "sollela": "סוללה", "batarya": "סוללה",
+    "kama": "כמה", "ole": "עולה", "oleh": "עולה", "ola": "עולה", "nishbar": "נשבר", "shavur": "שבור", "shalom": "שלום",
+    "toda": "תודה", "todah": "תודה", "raba": "רבה", "mechir": "מחיר", "mehir": "מחיר", "sheot": "שעות", "eifo": "איפה",
+    "efo": "איפה", "eyfo": "איפה", "natzig": "נציג", "nazig": "נציג", "achrayut": "אחריות", "ahrayut": "אחריות",
+    "shabat": "שבת", "shabbat": "שבת", "ptuchim": "פתוחים", "ptuhim": "פתוחים", "potchim": "פותחים", "mayim": "מים",
+    "nafal": "נפל", "nafla": "נפלה", "nidlak": "נדלק", "lo": "לא", "ken": "כן", "telefon": "טלפון", "pelefon": "פלאפון",
+    "sheka": "שקע", "shka": "שקע", "teina": "טעינה", "tiun": "טעינה", "tikun": "תיקון", "letaken": "לתקן",
+    "le": "ל", "la": "ל", "li": "לי", "yesh": "יש", "lachem": "לכם", "lahem": "לכם", "ze": "זה", "matai": "מתי",
+    "haiom": "היום", "hayom": "היום", "machar": "מחר", "mahar": "מחר", "achshav": "עכשיו", "ahshav": "עכשיו",
+    "rotze": "רוצה", "rotza": "רוצה", "tzarich": "צריך", "nirtav": "נרטב", "ratuv": "רטוב",
+    "mazlema": "מצלמה", "matslema": "מצלמה", "ramkol": "רמקול", "ktovet": "כתובת", "atem": "אתם", "aten": "אתן", "ata": "אתה", "ani": "אני", "efshar": "אפשר", "yom": "יום", "shishi": "שישי", "avoda": "עבודה", "ovdim": "עובדים", "mi": "מי", "ma": "מה", "ech": "איך", "eich": "איך", "nifal": "נפל", "hamasach": "המסך", "hatelefon": "הטלפון", "shaliach": "שליח", "mishloach": "משלוח",
+}
+
+
+def _he_known(word: str) -> bool:
+    w = word.strip(".,?!:;'\"")
+    for cut in range(0, 3):
+        if cut and (len(w) <= cut + 1 or w[cut - 1] not in _HE_PREFIX):
+            break
+        if w[cut:] in _HE_COMMON:
+            return True
+    return False
+
+
+def fix_wrong_keyboard(text: str) -> str:
+    """Hebrew typed with the English keyboard (nxl kthpui 13 -> מסך לאיפון 13) or in Latin letters
+    (masach le iphone kama ole -> מסך ל iphone כמה עולה). Real English words and model names stay as they are."""
+    t = text or ""
+    if not t or re.search(r"[א-ת]{3}", t) and not re.search(r"[a-z]{3}", t, re.I):
+        return t
+    tokens = re.split(r"(\s+)", t)
+    latin = [i for i, tok in enumerate(tokens) if re.fullmatch(r"[A-Za-z,.;'\[\]/`]+[?!]?", tok or "")]
+    if not latin:
+        return t
+    converted, hits = {}, 0
+    for i in latin:
+        tok = tokens[i]
+        low = tok.lower().rstrip("?!")
+        if low in _EN_KEEP:
+            continue
+        if low.rstrip(",.") in _EN_KEEP:
+            continue
+        prefix = next((p for p in ("ve", "ha", "be", "ba", "le", "la", "u") if low.startswith(p) and low[len(p):] in _TRANSLIT), "")
+        if low in _TRANSLIT or prefix:
+            heb_prefix = {"ve": "ו", "u": "ו", "ha": "ה", "be": "ב", "ba": "ב", "le": "ל", "la": "ל"}.get(prefix, "")
+            converted[i] = heb_prefix + _TRANSLIT[low[len(prefix):]] + tok[len(low):]
+            hits += 1
+            continue
+        swapped = keyboard_hebrew_from_english(tok.rstrip("?!")) + tok[len(tok.rstrip("?!")):]
+        if _he_known(swapped):
+            converted[i] = swapped
+            hits += 1
+    english = sum(1 for i in latin if tokens[i].lower().strip(",.?!") in _EN_COMMON)
+    if not hits or english > hits:
+        return t
+    # most words were Hebrew: convert the other unknown Latin words too (names, rarer words), not model names
+    if hits * 2 >= len([i for i in latin if tokens[i].lower().rstrip("?!") not in _EN_KEEP]):
+        for i in latin:
+            low = tokens[i].lower().rstrip("?!")
+            if i not in converted and low not in _EN_KEEP and not re.search(r"\d", low) and len(low) > 1:
+                converted[i] = keyboard_hebrew_from_english(tokens[i].rstrip("?!")) + tokens[i][len(tokens[i].rstrip("?!")):]
+    for i, val in converted.items():
+        tokens[i] = val
+    out = "".join(tokens)
+    if out != t:
+        log(f"KEYBOARD/TRANSLIT FIX applied ({hits} words)")
+    return out
+
+
+_EN_TYPO_FIXES = [
+    (r"i\s?phone|ipone|iphon|iphne|aiphone|ifone|iphoen|ipohne|iphome|ihpone", "iphone"),
+    (r"samsong|samsumg|sumsung|samsang|samsing|samung|sansung", "samsung"), (r"galexy|galaxi|glaxy|galxy|gallaxy", "galaxy"),
+    (r"promax|pro\s?maks|pormax", "pro max"), (r"plas|pluse|pluss|plu", "plus"), (r"ultr|ultara|ulta|utlra", "ultra"),
+    (r"pro+|por|prro", "pro"), (r"scren|screan|screeen|sreen", "screen"), (r"batery|batary|battary|bettery|batterry", "battery"),
 ]
 
 
 def fix_common_typos(text: str) -> str:
-    """Only whole words (Hebrew prefix letters ו/ה/ב/ל/מ/ש/כ allowed), so names and normal words stay as they are."""
+    """Only whole words (Hebrew prefix letters ו/ה/ב/ל/מ/ש/כ allowed), so names and normal words stay as they are.
+    Also splits a model stuck to its number: איפון14 -> אייפון 14, iphone14promax -> iphone 14 pro max."""
     out = text or ""
+    out = re.sub(r"([א-ת])(\d)", r"\1 \2", out)
+    out = re.sub(r"(\d)([א-ת])", r"\1 \2", out)
+    out = re.sub(r"(?i)(iphone|ipone|iphon|galaxy|samsung|pixel|redmi)(\d)", r"\1 \2", out)
+    out = re.sub(r"(?i)(?<=\d)(pro\s?max|promax|pro|plus|max|mini|ultra|fe|e)(?![a-z])", r" \1", out)
+    for wrong, right in _EN_TYPO_FIXES:
+        out = re.sub(r"(?i)(?<![a-z])(?:" + wrong + r")(?![a-z])", right, out)
     for wrong, right in _TYPO_FIXES:
         out = re.sub(r"(?<![א-ת])([והבלמשכ]{0,2})(?:" + wrong + r")(?![א-ת])", lambda m: m.group(1) + right, out)
     return out
@@ -5180,7 +5284,7 @@ def webhook_receive():
             voice_workflow().receive(wa_id, audio, message_id, is_file=not audio.get('voice'))
             return jsonify(ok=True), 200
 
-        text = fix_common_typos((msg.get("text") or {}).get("body", "").strip())
+        text = fix_common_typos(fix_wrong_keyboard((msg.get("text") or {}).get("body", "").strip()))
         if not text:
             return jsonify(ok=True), 200
 
