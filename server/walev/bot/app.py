@@ -1879,7 +1879,28 @@ def fix_common_typos(text: str) -> str:
         out = re.sub(r"(?i)(?<![a-z])(?:" + wrong + r")(?![a-z])", right, out)
     for wrong, right in _TYPO_FIXES:
         out = re.sub(r"(?<![א-ת])([והבלמשכ]{0,2})(?:" + wrong + r")(?![א-ת])", lambda m: m.group(1) + right, out)
-    return out
+    return add_implied_iphone(out)
+
+
+_BRAND_WORDS_RE = re.compile(
+    r"(?i)iphone|אייפון|אייפד|ipad|samsung|סמסונג|galaxy|גלקסי|xiaomi|שיאומי|redmi|רדמי|poco|פוקו|pixel|פיקסל|"
+    r"oneplus|וואן\s*פלוס|nokia|נוקיה|huawei|וואווי|oppo|realme|motorola|מוטורולה|lg|sony|סוני|honor|הונור|watch|airpods"
+)
+_BARE_IPHONE_RE = re.compile(
+    r"(?i)(?<![\w.])(1[1-7]|[78]|x[rs]?|se)(?=\s*(?:pro\s*max|pro|max|plus|mini|פרו\s*מקס|פרו|מקס|פלוס|מיני|e)?(?![\w.]))"
+)
+_PART_OR_PRICE_RE = re.compile(r"(?i)מסך|תצוגה|סוללה|סוללת|שקע|טעינה|מצלמה|גב|זכוכית|רמקול|מחיר|עולה|כמה|לתקן|תיקון|screen|battery|price|repair")
+
+
+def add_implied_iphone(text: str) -> str:
+    """'סוללה 14 פרו מקס' -> 'סוללה אייפון 14 פרו מקס': a bare 11-17 / X / XR / SE model with a part or a price word
+    and no brand is an iPhone (that is how customers write it)."""
+    t = text or ""
+    if _BRAND_WORDS_RE.search(t) or not _PART_OR_PRICE_RE.search(t):
+        return t
+    if re.search(r"\d{3,}|₪|ש\"ח|שקל", t):
+        return t   # a price or an amount, not a model
+    return _BARE_IPHONE_RE.sub(lambda m: "אייפון " + m.group(1), t, count=1)
 
 
 def detect_intent(text: str) -> str:
@@ -2039,6 +2060,9 @@ def pick_quote_option(wa_id: str, n: int) -> bool:
     return True
 
 
+_asked_model_at = {}
+
+
 def quote_part(wa_id: str, text: str, kind: str) -> bool:
     """Screen / battery price from the live list (Total Phone SKU × 3): all options, the 3 main ones first.
     Asks for the model when it is missing."""
@@ -2052,9 +2076,18 @@ def quote_part(wa_id: str, text: str, kind: str) -> bool:
             sessions.pop(wa_id, None)
             _dispatch_free_text(wa_id, t)
             return True
+        key = norm_wa(wa_id)
+        if time.time() - _asked_model_at.get(key, 0) < 600:
+            # we already asked for the model: never ask the same question twice, let the AI answer
+            _asked_model_at.pop(key, None)
+            sessions[wa_id] = {"step": "flow_cart_idle", "items": list(st.get("items") or [])}
+            send_ai_or_help(wa_id, t)
+            return True
+        _asked_model_at[key] = time.time()
         sessions[wa_id] = {"step": f"flow_{kind}_model", "items": list(st.get("items") or [])}
-        wa_send_text(wa_id, f"{icon} בשמחה! איזה מכשיר? (למשל iPhone 13 Pro או Samsung A54)")
+        wa_send_text(wa_id, f"{icon} בשמחה! לאיזה מכשיר? כתוב לי את הדגם (למשל אייפון 14 פרו מקס, או סמסונג A54)")
         return True
+    _asked_model_at.pop(norm_wa(wa_id), None)
     opts = _part_options(t, kind)
     if not opts:
         sessions.pop(wa_id, None)
@@ -3792,7 +3825,7 @@ def ai_answer(wa_id: str, text: str, images=None):
             ai_memory_add(wa_id, "user", remembered)
             ai_memory_add(wa_id, "assistant", tp_reply[:1500])
             return tp_reply, []
-    if not images and re.search(r"מחיר|עולה|עלות|החלפ|price|cost", question, re.I):
+    if not images and has_specific_model_hint(question) and re.search(r"מחיר|עולה|עלות|החלפ|price|cost", question, re.I):
         # Deterministic quotes only for real price questions. Other repair talk ("מתי התיקון מוכן?") goes to the AI.
         from device_assistant import price_reply
         quote = price_reply(question, load_price_catalog_from_source)
@@ -4793,8 +4826,8 @@ def next_step(question: str, reply: str, offers: list):
         return "רוצה להמשיך? 👇", list(offers[:3])
     if (reply or "").startswith("מחירון החלפת מסך") or _PRICE_WORDS.search(question or ""):
         return (
-            "רוצה להתקדם? 🚀 אפשר להשאיר פנייה, או לשלם מחירון ב-Robin / Grow / PayPal 💳",
-            [_BTN_PAY, _BTN_REPAIR, _BTN_HUMAN],
+            "רוצה להתקדם? 🚀 כתוב לי דגם ותיקון ותקבל את כל האפשרויות, או השאר פנייה ונחזור אליך 📝",
+            [{"id": "menu:quote", "title": "💰 מחיר לתיקון"}, _BTN_REPAIR, {"id": "menu:main", "title": "📋 תפריט"}],
         )
     if re.search(r"נפל למים|נרטב|קורוזי|רטיבות|מים", question or ""):
         return "רוצה להתקדם? 💧 אפשר לסגור טיפול, או להשאיר פנייה", [
