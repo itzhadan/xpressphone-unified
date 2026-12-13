@@ -37,6 +37,7 @@ document.addEventListener('click', (e) => {
   haptic.tap();
   if (v === 'wa') openExternal(WA('שלום, אשמח לעזרה 🙂'));
   else if (v === 'call') openExternal('tel:' + CONFIG.phone);
+  else if (v === 'wacall') openExternal(`https://wa.me/call/${CONFIG.whatsappCall}`);
   else if (v === 'tg') openExternal(TG());
   else if (v === 'waze') openExternal(WAZE());
   else if (v === 'wabot') openExternal(BOT('שלום'));
@@ -86,10 +87,10 @@ export function homeScreen() {
       <button class="btn white big" data-go="book">${icon('wrench')} הזמנת תיקון</button>
     </div>
     <div class="quick">
-      <button class="qa wa" data-go="wa"><span class="bub">${icon('chat')}</span>וואטסאפ</button>
-      <button class="qa call" data-go="call"><span class="bub">${icon('phone')}</span>חיוג</button>
+      <button class="qa call" data-go="call"><span class="bub">${icon('phone')}</span>שיחה</button>
+      <button class="qa wa" data-go="wacall"><span class="bub">${icon('chat')}</span>שיחת וואטסאפ</button>
+      <button class="qa nav" data-go="wabot"><span class="bub">${icon('bot')}</span>הודעה לבוט</button>
       <button class="qa tg" data-go="tg"><span class="bub">${icon('send')}</span>טלגרם</button>
-      <button class="qa nav" data-go="wabot"><span class="bub">${icon('bot')}</span>בוט חכם</button>
     </div>
     <div class="section">
       <button class="search search-fake" id="h-search">${icon('search')}<span>כמה עולה לתקן? חפשו דגם…</span></button>
@@ -453,8 +454,8 @@ export function moreScreen() {
     </div></div>
     <div class="group-title">יצירת קשר</div>
     <div class="section" style="margin-top:0"><div class="group">
-      ${row('wa', 'chat', 'bg-wa', 'וואטסאפ', CONFIG.phoneDisplay)}
       ${row('call', 'phone', 'bg-green', 'חיוג', CONFIG.phoneDisplay)}
+      ${row('wacall', 'chat', 'bg-wa', 'שיחת וואטסאפ', CONFIG.whatsappCallDisplay)}
       ${row('tg', 'send', 'bg-tg', 'טלגרם', '@' + CONFIG.telegramBot)}
       ${row('waze', 'pin', 'bg-blue', 'ניווט ב-Waze', esc(CONFIG.address))}
       ${row('wabot', 'bot', 'bg-wa', 'בוט חכם בוואטסאפ', 'אבחון, מחיר ותור · 24/7')}

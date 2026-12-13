@@ -13,6 +13,9 @@ export const CONFIG = {
   // הבוט החכם בוואטסאפ (מספר נפרד) — אבחון, מחיר, תור וקופונים
   whatsappBot: '972555722878',
   whatsappBotDisplay: '055-572-2878',
+  // שיחת וואטסאפ — עונה ה-callbot (מספר 03)
+  whatsappCall: '97239784646',
+  whatsappCallDisplay: '03-978-4646',
 
   // כתובת המעבדה (ניווט ב-Waze)
   address: 'חיים ויצמן 1, מודיעין',
