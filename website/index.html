@@ -166,7 +166,7 @@
 body{font-family:'Assistant',system-ui,Arial,sans-serif;background:var(--k);color:var(--w);-webkit-font-smoothing:antialiased}
 .hdr{background:rgba(0,0,0,.6)!important;border-bottom-color:rgba(255,255,255,.06)!important}
 .lx{max-width:1180px;margin:0 auto;padding:0 24px}
-.lx-sec{padding:120px 0;position:relative;overflow:hidden}
+.lx-sec{padding:64px 0;position:relative;overflow:hidden}
 html,body{overflow-x:hidden;max-width:100%}
 .lx-h{font-weight:200;letter-spacing:-1.5px;line-height:1.04}
 .lx-h .dim{color:#7d8696}
@@ -199,7 +199,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lx-center .lx-stores{justify-content:center}
 
 /* HERO F — dark lab photo */
-.hF{position:relative;min-height:calc(100vh - 64px);display:flex;align-items:flex-end;overflow:hidden;padding:0 0 90px}
+.hF{position:relative;min-height:min(72vh,720px);display:flex;align-items:flex-end;overflow:hidden;padding:110px 0 48px}
 .hF-bg{position:absolute;inset:0}
 .hF-bg img{width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:grayscale(.5) brightness(.3) contrast(1.1) blur(1px)}
 .hF-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.2) 35%,#000 96%),radial-gradient(60% 50% at 70% 60%,rgba(var(--glow),.16),transparent 70%)}
@@ -278,7 +278,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .lx-more{display:inline-block;margin-top:30px;color:var(--w);font-weight:600;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:3px}
 
 /* CONTACT */
-.lx-end{padding:150px 0 130px;overflow:hidden}
+.lx-end{padding:80px 0 70px;overflow:hidden}
 .lx-end::before{content:'';position:absolute;left:50%;bottom:-300px;width:1100px;height:600px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(var(--glow),.2),transparent 75%);filter:blur(20px)}
 .lx-end h2{font-size:clamp(40px,6vw,80px)}
 .footer{background:#000!important;border-top:1px solid rgba(255,255,255,.06)!important}
@@ -289,7 +289,7 @@ html,body{overflow-x:hidden;max-width:100%}
 #xp-ai-widget{right:auto!important;left:22px!important}
 
 @media(max-width:900px){
- .lx-sec{padding:84px 0}
+ .lx-sec{padding:44px 0}
  .lx-app-grid{grid-template-columns:1fr;gap:20px}
  .lx-app-vis{height:440px;order:-1}.lx-app-vis .lx-phone{width:200px;border-radius:32px}.lx-app-vis .lx-phone img{border-radius:25px}
  .lx-app-vis .lx-phone.a{left:12%}.lx-app-vis .lx-phone.b{left:44%}
@@ -299,7 +299,7 @@ html,body{overflow-x:hidden;max-width:100%}
  .hG-dev{height:420px}.hG-dev .phone{width:220px;border-radius:36px}
 }
 @media(max-width:700px){
- .hF{min-height:88vh;padding-bottom:56px}
+ .hF{min-height:auto;padding-top:120px;padding-bottom:36px}
  .lx-btns .lx-b{flex:1 1 100%}
  .lx-stores .store-btn{flex:1;min-width:0}
  #xp-ai-launcher{left:12px!important;bottom:84px!important;width:52px!important;padding:0!important;justify-content:center}
