@@ -2001,7 +2001,7 @@ def _option_line(i: int, o: list) -> str:
     return f"{i}. {tier}{o[2]} — ₪{o[1]:,} · {stock}"
 
 
-def _send_part_options(wa_id: str, groups: list) -> None:
+def _send_part_options(wa_id: str, groups: list, question: str = "") -> None:
     """groups: [(title, options)]. Shows every option with price and stock, then a list to pick one into the cart."""
     st = sessions.get(wa_id, {}) or {}
     cart = list(st.get("items") or [])
@@ -2031,6 +2031,12 @@ def _send_part_options(wa_id: str, groups: list) -> None:
     if not any(o[3] for o in flat):
         rows.insert(0, {"id": "human", "title": "👤 לבדוק זמינות", "description": "נציג יבדוק מתי יגיע למלאי"})
     wa_send_list(wa_id, "המחירון שלנו", body, "בחירת אפשרות", rows, "אפשרויות")
+    try:   # so a follow-up question ("כמה זה בלי מע\"מ?", "יש אחריות על זה?") is answered in context
+        if question:
+            ai_memory_add(wa_id, "user", question)
+        ai_memory_add(wa_id, "assistant", body[:1500])
+    except Exception as e:
+        log(f"QUOTE MEMORY ERROR {type(e).__name__}")
 
 
 def _after_add_buttons(wa_id: str, intro: str = "מעולה, הוספתי לסל ✅") -> None:
@@ -2102,7 +2108,7 @@ def quote_part(wa_id: str, text: str, kind: str) -> bool:
         notify_admins(f"💰 שאלת מחיר בלי התאמה במחירון\nWA: {norm_wa(wa_id)}\nהודעה: {t[:200]}")
         return True
     model = _device_label_from_text(t)
-    _send_part_options(wa_id, [(f"{icon} {word} {model}", opts)])
+    _send_part_options(wa_id, [(f"{icon} {word} {model}", opts)], t)
     return True
 
 
@@ -2117,7 +2123,7 @@ def quote_several_parts(wa_id: str, text: str) -> bool:
             groups.append((f"{icon} {word} {_device_label_from_text(text)}", opts))
     if len(groups) < 2:
         return False
-    _send_part_options(wa_id, groups)
+    _send_part_options(wa_id, groups, text)
     return True
 
 
@@ -3809,7 +3815,8 @@ def ai_answer(wa_id: str, text: str, images=None):
         # Total Phone SKUs and prices: only for allowed numbers (TP_PRICE_PHONES), like Leviydan on the site.
         try:
             import tp_prices
-            tp_reply = tp_prices.reply_for(wa_id, question, ADMIN_PHONES, log)
+            tp_reply = (tp_prices.reply_for(wa_id, question, ADMIN_PHONES, log)
+                        if has_specific_model_hint(question) else None)   # never for follow-ups like "270 בלי מע\"מ"
         except Exception as e:
             log(f"TP PRICES HOOK ERROR {type(e).__name__}")
             tp_reply = None
@@ -5106,6 +5113,30 @@ def request_human(wa_id: str, text: str = ""):
         log(f"HUMAN HANDOFF ERROR: {type(e).__name__}")
 
 
+VAT_RATE = float(os.environ.get("BOT_VAT_RATE", "0.18") or 0.18)
+_VAT_RE = re.compile(r"(?i)מע\"?[״']?מ|מעמ|מס\s+ערך|vat|כולל\s+מס|לפני\s+מס|בלי\s+מס")
+
+
+def answer_vat(wa_id: str, text: str):
+    """'כמה זה 270 בלי מע"מ?' -> exact numbers. All our prices include VAT."""
+    nums = [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]{1,6}", text or "") if 20 <= int(n.replace(",", "")) <= 100000]
+    rate = int(round(VAT_RATE * 100))
+    if not nums:
+        items = list((sessions.get(wa_id) or {}).get("items") or [])
+        nums = [sum(int(i.get("price") or 0) for i in items)] if items else []
+    if nums:
+        lines = []
+        for n in nums[:3]:
+            before = n / (1 + VAT_RATE)
+            lines.append(f"₪{n:,} כולל מע\"מ = ₪{before:,.2f} לפני מע\"מ + ₪{n - before:,.2f} מע\"מ ({rate}%)")
+        msg = "🧾 כל המחירים אצלנו כבר כוללים מע\"מ.\n" + "\n".join(lines) + "\n\nצריך חשבונית מס? נוציא לך אחרי התיקון 🙂"
+    else:
+        msg = f"🧾 כל המחירים אצלנו כבר כוללים מע\"מ ({rate}%), ובסוף התיקון מקבלים חשבונית מס 🙂"
+    wa_send_buttons(wa_id, msg, [{"id": "menu:quote", "title": "💰 מחיר לתיקון"}, {"id": "menu:cart", "title": "🛒 הסל שלי"}, _BTN_REPAIR], footer=BRAND_FOOTER)
+    ai_memory_add(wa_id, "user", text)
+    ai_memory_add(wa_id, "assistant", msg)
+
+
 def quick_answer(wa_id: str, text: str) -> bool:
     """Facts the bot knows exactly are answered by code, with buttons. The AI is never asked about these."""
     t = (text or "").strip()
@@ -5113,6 +5144,9 @@ def quick_answer(wa_id: str, text: str) -> bool:
         return False
     if _HUMAN_RE.search(t):
         request_human(wa_id, t)
+        return True
+    if _VAT_RE.search(t):
+        answer_vat(wa_id, t)
         return True
     if _THANKS_RE.search(t):
         wa_send_text(wa_id, "בכיף גדול! 😊 אם צריך עוד משהו, אני כאן.")
