@@ -1652,9 +1652,9 @@ def _price_to_float(price_text: str) -> float:
 
 _PART_KINDS = (
     ("screen", r"מסך|תצוגה|זכוכית\s+קדמית|screen|display|lcd|oled|incell"),
+    ("back", r"(?<![א-ת])ה?גב(?![א-ת])|מכסה|מסגרת|back\s*glass|housing|frame|cover"),
     ("battery", r"סוללה|סוללת|battery"),
     ("port", r"שקע|טעינה|charging|port"),
-    ("back", r"(?<![א-ת])ה?גב(?![א-ת])|back\s*glass|housing"),
     ("camera", r"מצלמה|camera"),
 )
 
@@ -1943,22 +1943,142 @@ def detect_intent(text: str) -> str:
     return "unknown"
 
 
+def _row_in_stock(row) -> bool:
+    return "אזל מהמלאי" not in (row[3] or "")
+
+
+def _row_type(row) -> str:
+    first = (row[3] or "").split(" · ")[0].strip()
+    return "" if first.startswith("מק\"ט") or first == "אזל מהמלאי" else first
+
+
+def _part_options(text: str, kind: str) -> list:
+    """Every live-list row for this exact model and part, as [label, price, type, in_stock, tier]:
+    first the 3 main options (cheapest / OLED / original), then all the other ones."""
+    matches = search_price_catalog(text, limit=40, kind=kind)
+    if not matches:
+        return []
+    try:
+        from device_assistant import models as _models
+        exact = bool(_models(text))
+    except Exception:
+        exact = False
+    if not exact:   # other brands: only the rows with the best row's name (no other models)
+        matches = [m for m in matches if m[2] == matches[0][2]]
+    rows = sorted(matches, key=lambda m: _price_to_float(m[4]))
+    stock = [m for m in rows if _row_in_stock(m)]
+    main = []
+    if stock:
+        main.append((stock[0], "💚 חסכוני"))
+        oled = next((m for m in stock if m not in [x for x, _ in main] and re.search(r"oled", m[3], re.I)), None)
+        top = next((m for m in reversed(stock) if re.search(r"service\s*pack|מקורי|original|org", m[3], re.I)), None)
+        top = top if top and top not in [x for x, _ in main] else None
+        if oled and oled is not top:
+            main.append((oled, "⭐ איכות גבוהה"))
+        if top:
+            main.append((top, "👑 מקורי"))
+        for m in stock:
+            if len(main) >= 3:
+                break
+            if m not in [x for x, _ in main]:
+                main.append((m, "✅"))
+        main.sort(key=lambda p: _price_to_float(p[0][4]))
+    chosen = [x for x, _ in main]
+    rest = [m for m in stock if m not in chosen] + [m for m in rows if not _row_in_stock(m)]
+    names = [m[2] for m in rows]
+    base = max(set(names), key=names.count)
+    out = []
+    for m, tier in main + [(m, "") for m in rest]:
+        extra = m[2][len(base):].strip() if m[2].startswith(base) else ("" if m[2] == base else m[2])
+        short = " ".join(x for x in (extra, f"({_row_type(m)})" if extra and _row_type(m) else _row_type(m)) if x) or "רגילה"
+        label = f"{m[2]} ({_row_type(m)})" if _row_type(m) else m[2]
+        out.append([label, int(_price_to_float(m[4])), short, _row_in_stock(m), tier])
+    return out
+
+
+def _option_line(i: int, o: list) -> str:
+    stock = "✅ במלאי" if o[3] else "❌ אזל מהמלאי"
+    tier = f"{o[4]} " if o[4] and o[4] != "✅" else ""
+    return f"{i}. {tier}{o[2]} — ₪{o[1]:,} · {stock}"
+
+
+def _send_part_options(wa_id: str, groups: list) -> None:
+    """groups: [(title, options)]. Shows every option with price and stock, then a list to pick one into the cart."""
+    st = sessions.get(wa_id, {}) or {}
+    cart = list(st.get("items") or [])
+    flat, lines = [], []
+    for title, opts in groups:
+        main = [o for o in opts if o[4]]
+        extra = [o for o in opts if not o[4]]
+        lines.append(f"*{title}*")
+        for o in main:
+            flat.append(o)
+            lines.append(_option_line(len(flat), o))
+        if extra:
+            lines.append("עוד אפשרויות:")
+            for o in extra:
+                flat.append(o)
+                lines.append(_option_line(len(flat), o))
+        lines.append("")
+    sessions[wa_id] = {"step": "flow_pick_option", "items": cart, "options": [o[:4] for o in flat]}
+    body = "💰 כל האפשרויות מהמחירון שלנו:\n\n" + "\n".join(lines).strip() + \
+           "\n\nלבחירה לחץ על *בחירת אפשרות* (או כתוב את המספר). אפשר להוסיף כמה פריטים לסל 🛒"
+    rows = []
+    for i, o in enumerate(flat, 1):
+        if o[3] and len(rows) < 8:
+            rows.append({"id": f"quote:{i}", "title": f"{i}. ₪{o[1]:,} {o[2]}",
+                         "description": o[0]})
+    rows.append({"id": "flow:ask", "title": "❓ לשאול משהו אחר", "description": "שאלה על התיקון, זמינות, משלוח"})
+    if not any(o[3] for o in flat):
+        rows.insert(0, {"id": "human", "title": "👤 לבדוק זמינות", "description": "נציג יבדוק מתי יגיע למלאי"})
+    wa_send_list(wa_id, "המחירון שלנו", body, "בחירת אפשרות", rows, "אפשרויות")
+
+
+def _after_add_buttons(wa_id: str, intro: str = "מעולה, הוספתי לסל ✅") -> None:
+    wa_send_buttons(
+        wa_id,
+        f"{intro}\n\n{_flow_cart_text(sessions[wa_id])}\n\nרוצה להוסיף עוד משהו לסל, או לשאול משהו?",
+        [
+            {"id": "flow:add_more_yes", "title": "➕ עוד משהו לסל"},
+            {"id": "flow:ask", "title": "❓ לשאול משהו"},
+            {"id": "flow:add_more_no", "title": "✅ להמשך הזמנה"},
+        ]
+    )
+
+
+def pick_quote_option(wa_id: str, n: int) -> bool:
+    st = sessions.get(wa_id, {}) or {}
+    opts = st.get("options") or []
+    if not (1 <= n <= len(opts)):
+        return False
+    label, price, _type, in_stock = opts[n - 1][:4]
+    items = _flow_cart_items(st)
+    if not any(i.get("service") == label and int(i.get("price") or 0) == int(price) for i in items):
+        items.append({"service": label, "price": int(price)})
+    sessions[wa_id] = {"step": "flow_add_more", "items": items}
+    note = "" if in_stock else "\n(הפריט הזה כרגע אזל מהמלאי, נציג יעדכן אותך מתי יגיע)"
+    _after_add_buttons(wa_id, "מעולה, הוספתי לסל ✅" + note)
+    return True
+
+
 def quote_part(wa_id: str, text: str, kind: str) -> bool:
-    """Screen / battery price from the live list (Total Phone SKU × 3). Asks for the model when it is missing."""
+    """Screen / battery price from the live list (Total Phone SKU × 3): all options, the 3 main ones first.
+    Asks for the model when it is missing."""
     t = (text or "").strip()
     word = {"screen": "מסך", "battery": "סוללה"}[kind]
     icon = {"screen": "📱", "battery": "🔋"}[kind]
+    st = sessions.get(wa_id, {}) or {}
     if not has_specific_model_hint(t):
-        if sessions.get(wa_id, {}).get("step") == f"flow_{kind}_model":
+        if st.get("step") == f"flow_{kind}_model":
             # not a model: drop the question and answer the message as a fresh one (scripts / AI)
             sessions.pop(wa_id, None)
             _dispatch_free_text(wa_id, t)
             return True
-        sessions[wa_id] = {"step": f"flow_{kind}_model"}
+        sessions[wa_id] = {"step": f"flow_{kind}_model", "items": list(st.get("items") or [])}
         wa_send_text(wa_id, f"{icon} בשמחה! איזה מכשיר? (למשל iPhone 13 Pro או Samsung A54)")
         return True
-    matches = search_price_catalog(t, limit=12, kind=kind)
-    if not matches:
+    opts = _part_options(t, kind)
+    if not opts:
         sessions.pop(wa_id, None)
         wa_send_buttons(
             wa_id,
@@ -1968,39 +2088,23 @@ def quote_part(wa_id: str, text: str, kind: str) -> bool:
         )
         notify_admins(f"💰 שאלת מחיר בלי התאמה במחירון\nWA: {norm_wa(wa_id)}\nהודעה: {t[:200]}")
         return True
-    best = matches[0]
-    amount = int(_price_to_float(best[4]))
-    label = f"{best[2]} {best[3]}".strip()
-    same = sorted([m for m in matches if m[2] == best[2]], key=lambda m: _price_to_float(m[4]))
-    best = same[0] if same else best   # cheapest quality first; the others are shown as options
-    amount = int(_price_to_float(best[4]))
-    label = f"{best[2]} {best[3]}".strip()
-    others = [m for m in same[1:]][:3]
-    upgrade = next((m for m in others if re.search(r"oled", m[3], re.I)), others[0] if others else None)
-    sessions[wa_id] = {"step": "flow_confirm", "service": label, "price": amount,
-                       "upgrade": [f"{upgrade[2]} {upgrade[3]}".strip(), int(_price_to_float(upgrade[4]))] if upgrade else None}
-    more = "".join(f"\nעוד אפשרות: {m[3].split(' · ')[0]} — {m[4]}" for m in others)
-    buttons = [{"id": "flow:yes", "title": "✅ כן, לסגור"}]
-    if upgrade:
-        buttons.append({"id": "flow:oled", "title": "⭐ איכות גבוהה יותר"})
-    buttons.append({"id": "flow:no", "title": "❌ לא תודה"})
-    wa_send_buttons(wa_id, f"✅ מצאתי!\n{icon} {label}\n💰 מחיר: ₪{amount:,}{more}\n\nרוצה לסגור?", buttons)
+    model = _device_label_from_text(t)
+    _send_part_options(wa_id, [(f"{icon} {word} {model}", opts)])
     return True
 
 
 def quote_several_parts(wa_id: str, text: str) -> bool:
-    """'מסך וגם סוללה לאייפון 13' -> one message with both prices from the live list."""
-    lines = []
-    for kind, word in (("screen", "מסך"), ("battery", "סוללה")):
+    """'מסך וגם סוללה לאייפון 13' -> every option of both parts in one message."""
+    groups = []
+    for kind, word, icon in (("screen", "מסך", "📱"), ("battery", "סוללה", "🔋")):
         if not re.search(dict(_PART_KINDS)[kind], text, re.I):
             return False
-        found = search_price_catalog(text, limit=3, kind=kind)
-        if found:
-            lines.append(f"• {found[0][2]} ({found[0][3].split(' · ')[0]}) — {found[0][4]}")
-    if len(lines) < 2:
+        opts = _part_options(text, kind)
+        if opts:
+            groups.append((f"{icon} {word} {_device_label_from_text(text)}", opts))
+    if len(groups) < 2:
         return False
-    sessions.pop(wa_id, None)
-    wa_send_buttons(wa_id, "💰 מהמחירון שלנו:\n" + "\n".join(lines) + "\n\nרוצה שנפתח לך פנייה?", [_BTN_REPAIR, _BTN_HUMAN], footer=BRAND_FOOTER)
+    _send_part_options(wa_id, groups)
     return True
 
 
@@ -2022,6 +2126,37 @@ def handle_smart_flow(wa_id: str, text: str) -> bool:
             elif w in t_low:
                 return True
         return False
+
+    # --- שלב: הצגנו את כל האפשרויות, הלקוח בוחר ---
+    if step == "flow_pick_option":
+        m = re.fullmatch(r"\s*(\d{1,2})\s*\.?\s*", t)
+        if m and pick_quote_option(wa_id, int(m.group(1))):
+            return True
+        # something else: keep the cart, answer it as a new message
+        sessions[wa_id] = {"step": "flow_cart_idle", "items": list(st.get("items") or [])}
+        st, step = sessions[wa_id], "flow_cart_idle"
+
+    # --- a screen / battery with a model while building a cart: show all the options ---
+    if step in ("flow_more_item", "flow_add_more", "flow_cart_idle") and has_specific_model_hint(t):
+        k = part_kind(t)
+        if k in ("screen", "battery"):
+            if quote_several_parts(wa_id, t):
+                return True
+            return quote_part(wa_id, t, k)
+
+    # --- the customer asked something else while having a cart: answer it, keep the cart ---
+    if step == "flow_cart_idle":
+        items = list(st.get("items") or [])
+        if items and has_flow_words(["לתשלום", "תשלום", "להמשיך", "להזמין", "זהו", "סיימתי", "pay"]):
+            return handle_flow_action(wa_id, "flow:add_more_no")
+        sessions.pop(wa_id, None)
+        _route_customer_text(wa_id, t)
+        now = sessions.get(wa_id) or {}
+        if items and not now.get("items"):
+            sessions[wa_id] = {**now, "items": items} if now else {"step": "flow_cart_idle", "items": items}
+            if not now:
+                wa_send_text(wa_id, f"🛒 בסל שלך {len(items)} פריטים (₪{sum(int(i.get('price') or 0) for i in items):,}). כדי להמשיך הזמנה כתוב *לתשלום*.")
+        return True
 
     # --- שלב: ממתין לדגם לתיקון מסך ---
     if step == "flow_screen_model":
@@ -2398,15 +2533,7 @@ def _flow_add_current_item(wa_id: str, st: dict):
     if service and price and not any(i.get("service") == service and int(i.get("price") or 0) == price for i in items):
         items.append({"service": service, "price": price})
     sessions[wa_id] = {**st, "step": "flow_add_more", "items": items}
-    wa_send_buttons(
-        wa_id,
-        f"מעולה, הוספתי לסל ✅\n\n{_flow_cart_text(sessions[wa_id])}\n\nרוצה להוסיף עוד משהו?",
-        [
-            {"id": "flow:add_more_yes", "title": "➕ כן, עוד פריט"},
-            {"id": "flow:add_more_no", "title": "✅ לא, לתשלום"},
-            {"id": "flow:no", "title": "❌ בטל"},
-        ]
-    )
+    _after_add_buttons(wa_id)
 
 def _flow_item_from_text(text: str):
     intent = detect_intent(text)
@@ -2528,15 +2655,13 @@ def handle_flow_action(wa_id: str, action_id: str) -> bool:
             items.append({"service": service, "price": price})
         clean = {k: v for k, v in st.items() if k not in ("pending_service", "pending_price")}
         sessions[wa_id] = {**clean, "step": "flow_add_more", "items": items}
-        wa_send_buttons(
-            wa_id,
-            f"הוספתי לסל ✅\n\n{_flow_cart_text(sessions[wa_id])}\n\nרוצה להוסיף עוד משהו?",
-            [
-                {"id": "flow:add_more_yes", "title": "➕ כן, עוד פריט"},
-                {"id": "flow:add_more_no", "title": "✅ לא, לתשלום"},
-                {"id": "flow:no", "title": "❌ בטל"},
-            ]
-        )
+        _after_add_buttons(wa_id)
+        return True
+
+    if action_id == "flow:ask":
+        sessions[wa_id] = {"step": "flow_cart_idle", "items": list(st.get("items") or [])}
+        cart = "\n(הסל שלך נשמר 🛒)" if st.get("items") else ""
+        wa_send_text(wa_id, "בשמחה 🙂 מה תרצה לשאול? כתוב לי כאן." + cart)
         return True
 
     if action_id == "flow:oled":
@@ -4418,6 +4543,16 @@ def _lead_alert(wa_id: str, text: str):
 
 
 def route_customer_text(wa_id: str, text: str, message_id: str = ""):
+    """Answers free text and keeps the customer's cart: a question in the middle never empties it."""
+    items = list((sessions.get(wa_id) or {}).get("items") or [])
+    _route_customer_text(wa_id, text, message_id)
+    if items:
+        now = sessions.get(wa_id) or {}
+        if not now.get("items"):
+            sessions[wa_id] = {**now, "items": items} if now else {"step": "flow_cart_idle", "items": items}
+
+
+def _route_customer_text(wa_id: str, text: str, message_id: str = ""):
     """Free text of a customer with no active form/cart.
 
     Order: exact answers first (location/site/price/hours/fault scripts, all with buttons), then the AI.
@@ -5805,6 +5940,17 @@ def handle_action(wa_id: str, action_id: str):
             wa_send_text(wa_id, "❌ לא הצלחתי ליצור תשלום. בדוק שה-ROBIN_PUBLIC_LOAD_BASE תקין ונסה שוב.")
 
         sessions.pop(wa_id, None)
+        return jsonify(ok=True), 200
+
+    # price option picked from the list
+    if action_id.startswith("quote:"):
+        try:
+            n = int(action_id.split(":", 1)[1])
+        except ValueError:
+            n = 0
+        if pick_quote_option(wa_id, n):
+            return jsonify(ok=True), 200
+        wa_send_text(wa_id, "האפשרות הזאת כבר לא זמינה 🙈 כתוב לי שוב דגם ותיקון, למשל *מסך iPhone 15*")
         return jsonify(ok=True), 200
 
     # flow buttons
