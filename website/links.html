@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="icon-192.png">
+<title>Xpressphone · כל הכתובות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap">
+<style>
+/* Locked page: after the right code, /api/xp-links sends the list of every expresphone.com address. */
+:root{
+  --bg:#05070d; --surface:#0c111c; --surface-2:#111827; --line:#1e2a3c;
+  --fg:#e8eef8; --muted:#93a1b8;
+  --cyan:#22d3ee; --violet:#a78bfa; --ok:#34d399;
+  --grad:linear-gradient(90deg,var(--cyan),var(--violet));
+  --display:"Rubik","Heebo",system-ui,sans-serif;
+  --body:"Heebo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.6;direction:rtl}
+main{max-width:640px;margin:0 auto;padding:40px 16px 56px}
+h1{font-family:var(--display);font-size:1.7rem;margin:0 0 6px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0 0 24px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);text-decoration:none}
+li a:hover{border-color:var(--cyan)}
+li .u{color:var(--muted);font-size:.85rem;direction:ltr}
+.back{display:inline-block;margin-top:28px;color:var(--cyan)}
+#lock .lk-err{min-height:1.4em;color:#f87171;font-size:.95rem;direction:rtl}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#lock{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px 16px;background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--violet) 18%,transparent),transparent 60%),var(--bg);direction:ltr}
+#lock .lk-ico{width:28px;height:28px;color:var(--fg);opacity:.85}
+#lock .lk-t{font-family:var(--body);font-size:1.15rem;color:var(--fg);direction:rtl}
+#lock .dots{display:flex;gap:18px}
+#lock .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--fg);transition:background .12s}
+#lock .dots i.on{background:var(--fg)}
+#lock .dots.shake{animation:lkshake .4s}
+@keyframes lkshake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#lock .pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 24px}
+#lock .pk{width:76px;height:76px;border-radius:50%;border:0;background:color-mix(in srgb,var(--fg) 14%,transparent);color:var(--fg);font-family:var(--body);font-size:2rem;font-weight:400;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+#lock .pk small{font-size:.58rem;letter-spacing:2px;font-weight:600;margin-top:2px;min-height:.7rem}
+#lock .pk:active{background:color-mix(in srgb,var(--fg) 38%,transparent)}
+#lock .pk.ghost{background:transparent;font-size:1rem}
+#lock .lk-back{color:var(--fg);text-decoration:none;font-size:1rem;direction:rtl}
+@media (prefers-reduced-motion:reduce){#lock .dots.shake{animation:none}}
+</style>
+</head>
+<body>
+<div id="lock" role="dialog" aria-label="קוד גישה">
+  <svg class="lk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  <div class="lk-t">הקישו קוד גישה</div>
+  <div class="dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
+  <div class="lk-err" id="lkErr" aria-live="polite"></div>
+  <div class="pad"><button type="button" class="pk" data-d="1">1<small></small></button><button type="button" class="pk" data-d="2">2<small>ABC</small></button><button type="button" class="pk" data-d="3">3<small>DEF</small></button><button type="button" class="pk" data-d="4">4<small>GHI</small></button><button type="button" class="pk" data-d="5">5<small>JKL</small></button><button type="button" class="pk" data-d="6">6<small>MNO</small></button><button type="button" class="pk" data-d="7">7<small>PQRS</small></button><button type="button" class="pk" data-d="8">8<small>TUV</small></button><button type="button" class="pk" data-d="9">9<small>WXYZ</small></button><a class="pk ghost" href="index.html">ביטול</a><button type="button" class="pk" data-d="0">0<small></small></button><button type="button" class="pk ghost" id="lkDel" aria-label="מחיקה">מחיקה</button></div>
+</div>
+<main id="main" hidden>
+  <h1><span class="grad">Xpressphone</span> · כל הכתובות</h1>
+  <p class="sub">כל האתרים והשירותים תחת expresphone.com</p>
+  <ul id="list"></ul>
+  <a class="back" href="index.html">חזרה לאתר</a>
+</main>
+<script>
+(function(){
+  const KEY='xp_links',lock=document.getElementById('lock'),dots=document.getElementById('lkDots'),err=document.getElementById('lkErr');
+  let pin='',busy=false;
+  function show(links){
+    const ul=document.getElementById('list');ul.textContent='';
+    links.forEach(l=>{const li=document.createElement('li'),a=document.createElement('a'),n=document.createElement('span'),u=document.createElement('span');
+      a.href=l.url;a.target='_blank';a.rel='noopener';n.textContent=l.name;u.className='u';u.textContent=l.url.replace(/^https:\/\//,'');
+      a.append(n,u);li.append(a);ul.append(li);});
+    lock.remove();document.documentElement.style.overflow='';document.getElementById('main').hidden=false;
+  }
+  try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');if(Array.isArray(s)){show(s);return;}}catch(e){}
+  document.documentElement.style.overflow='hidden';
+  const draw=()=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<pin.length));
+  function fail(msg){
+    err.textContent=msg||'';dots.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(200)}catch(e){}
+    setTimeout(()=>{dots.classList.remove('shake');pin='';draw();busy=false;},450);
+  }
+  async function check(){
+    busy=true;err.textContent='';
+    try{
+      const r=await fetch('/api/xp-links',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:pin})});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok&&Array.isArray(d.links)){try{sessionStorage.setItem(KEY,JSON.stringify(d.links));}catch(e){}setTimeout(()=>show(d.links),120);return;}
+      if(r.status===429)return fail('יותר מדי ניסיונות. נסו שוב בעוד 15 דקות.');
+      fail('קוד שגוי');
+    }catch(e){fail('אין חיבור. נסו שוב.');}
+  }
+  function add(d){if(busy||pin.length>=4)return;pin+=d;draw();if(pin.length===4)setTimeout(check,120);}
+  function del(){if(busy)return;pin=pin.slice(0,-1);draw();}
+  lock.querySelectorAll('.pk[data-d]').forEach(b=>b.addEventListener('click',()=>add(b.dataset.d)));
+  document.getElementById('lkDel').addEventListener('click',del);
+  document.addEventListener('keydown',e=>{if(!document.getElementById('lock'))return;if(/^[0-9]$/.test(e.key))add(e.key);else if(e.key==='Backspace')del();});
+})();
+</script>
+</body>
+</html>
