@@ -43,11 +43,10 @@
     .card li::before{content:'✓';color:var(--accent);font-weight:800;font-size:12px;flex-shrink:0}
     .form-wrap{margin-top:48px;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:40px}
     .form-wrap h2{font-size:22px;font-weight:800;margin-bottom:20px;letter-spacing:-.5px}
-    .form-wrap input,.form-wrap textarea{width:100%;margin-bottom:12px;padding:13px 16px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s}
-    .form-wrap input:focus,.form-wrap textarea:focus{border-color:var(--accent)}
-    .form-wrap textarea{min-height:100px;resize:vertical}
-    .form-wrap button{padding:13px 24px;border-radius:12px;background:var(--tg);border:none;color:#fff;font-weight:700;font-size:14px;cursor:pointer;transition:filter .18s,transform .15s}
-    .form-wrap button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+    .form-wrap p{margin:0 0 20px;color:var(--text)}
+    .school-call{display:inline-block;padding:13px 24px;border-radius:12px;background:var(--tg);color:#fff;font-weight:700;text-decoration:none}
+    .school-call:hover{filter:brightness(1.1)}
+    .school-call:focus-visible{outline:2px solid #fff;outline-offset:4px}
     .footer{padding:32px 24px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
     .footer a{color:var(--accent)}
     @media(max-width:680px){.nav a:not(.active){display:none}.hero{min-height:auto;padding:56px 20px 40px}.sec{padding:56px 20px}.form-wrap{padding:24px 20px}}
@@ -148,11 +147,8 @@
 
     <div class="form-wrap">
       <h2>הרשמה והתעניינות</h2>
-      <input type="text" placeholder="שם מלא" required>
-      <input type="tel" placeholder="טלפון" required>
-      <input type="email" placeholder="אימייל (לא חובה)">
-      <textarea placeholder="ספר בקצרה על הרקע שלך"></textarea>
-      <button type="button">שלח פרטים</button>
+      <p>לפרטים על הקורס ולהרשמה, התקשרו למעבדה.</p>
+      <a class="school-call" href="tel:+972547474646">התקשרו למעבדה · <bdi>054-747-4646</bdi></a>
     </div>
   </div>
 </section>

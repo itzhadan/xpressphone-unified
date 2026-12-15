@@ -34,23 +34,29 @@ jobs:
           XP_KEY_ALIAS: xpressphone
         run: |
           chmod +x gradlew
-          if [ -n "$XP_KEYSTORE_B64" ]; then
-            echo "$XP_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/xp.jks"
-            export XP_KEYSTORE_PATH="$RUNNER_TEMP/xp.jks"
-            ./gradlew assembleRelease bundleRelease
-            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Xpressphone.apk"
-          else
-            echo "::warning::XP_KEYSTORE_B64 secret missing - building debug APK"
-            ./gradlew assembleDebug bundleRelease
-            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Xpressphone.apk"
-          fi
-          mkdir -p ../build/apk && cp "$RUNNER_TEMP/Xpressphone.apk" ../build/apk/
+          : "${XP_KEYSTORE_B64:?Missing production Android keystore}"
+          : "${XP_KEYSTORE_PASSWORD:?Missing production Android keystore password}"
+          umask 077
+          export XP_KEYSTORE_PATH="$RUNNER_TEMP/xp.jks"
+          trap 'rm -f "$XP_KEYSTORE_PATH"' EXIT
+          printf '%s' "$XP_KEYSTORE_B64" | base64 -d > "$XP_KEYSTORE_PATH"
+          ./gradlew assembleRelease bundleRelease
+          mkdir -p ../build/apk
+          cp app/build/outputs/apk/release/app-release.apk ../build/apk/Xpressphone.apk
+      - name: Verify release APK before uploading
+        env:
+          XP_ANDROID_CERT_SHA256: ${{ vars.XP_ANDROID_CERT_SHA256 }}
+        run: bash ../.github/scripts/verify-release-apk.sh build/apk/Xpressphone.apk
       - uses: actions/upload-artifact@v4
         with:
           name: xpressphone-android
-          path: |
-            app/build/apk/Xpressphone.apk
-            app/android/app/build/outputs/bundle/release/*.aab
+          path: app/build/apk/Xpressphone.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xpressphone-android-bundle
+          path: app/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
 
   ios:
     runs-on: macos-15
@@ -84,6 +90,7 @@ jobs:
 
   # שומר את הקבצים המוכנים בענף "builds" (כדי שאפשר יהיה להוריד אותם גם עם git)
   publish:
+    if: github.ref == 'refs/heads/main'
     needs: [android, ios]
     runs-on: ubuntu-latest
     permissions:
@@ -109,6 +116,10 @@ jobs:
 
   # מעדכן את קובץ ההורדה באתר (website/downloads/Xpressphone.apk) — Netlify מעלה את האתר לבד
   website-apk:
+    if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: website-production-apk
+      cancel-in-progress: false
     needs: [android]
     runs-on: ubuntu-latest
     permissions:
@@ -118,13 +129,25 @@ jobs:
         with: { ref: main }
       - uses: actions/download-artifact@v4
         with: { name: xpressphone-android, path: out }
-      - name: Commit APK to website
+      - name: Commit verified APK to website
+        env:
+          XP_ANDROID_CERT_SHA256: ${{ vars.XP_ANDROID_CERT_SHA256 }}
         run: |
+          apk=out/Xpressphone.apk
+          version=$(bash .github/scripts/verify-release-apk.sh "$apk")
+          target=website/downloads/Xpressphone.apk
+          if [[ -f "$target" ]]; then
+            current=$(bash .github/scripts/verify-release-apk.sh "$target" 0)
+            if (( version <= current )); then
+              echo "::notice::Skipping APK with non-increasing versionCode ($version <= $current)"
+              exit 0
+            fi
+          fi
           mkdir -p website/downloads
-          cp "$(find out -name Xpressphone.apk | head -1)" website/downloads/Xpressphone.apk
+          cp "$apk" "$target"
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add website/downloads/Xpressphone.apk
           git diff --cached --quiet && exit 0
           git commit -m "Website: update Android APK (build #${GITHUB_RUN_NUMBER})"
-          git pull --rebase -q origin main && git push origin HEAD:main
+          git push origin HEAD:main
