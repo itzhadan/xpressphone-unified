@@ -106,7 +106,30 @@ a{text-decoration:none;color:inherit}
 <link rel="stylesheet" href="/theme.css?v=5">
 <script src="/theme.js?v=2"></script>
 <style>
-  .svc button svg, .btn-add svg { width:19px; height:19px; display:block; margin:auto; }
+  html body :is(.svc button,.card .btn-add) {
+    min-width:44px; min-height:44px; padding:0 8px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border:2px solid #111; border-radius:10px;
+    background:#111!important; border-color:#111!important; color:#fff!important;
+    transition:background-color .15s, box-shadow .15s;
+  }
+  html body :is(.svc button,.card .btn-add) svg {
+    width:26px; height:26px; display:block; flex:none;
+  }
+  @media (hover:hover) {
+    html body :is(.svc button,.card .btn-add):hover {
+      background:#fff!important; color:#111!important;
+      box-shadow:0 0 0 3px #65dafa;
+    }
+  }
+  html body :is(.svc button,.card .btn-add):active {
+    background:#a9ecff!important; color:#111!important;
+    box-shadow:0 0 0 3px #65dafa;
+  }
+  html body :is(.svc button,.card .btn-add):focus-visible {
+    outline:2px solid #007292; outline-offset:3px;
+    box-shadow:0 0 0 3px #a9ecff;
+  }
   html[data-xp-theme=light] {
     --bg:#f6f6f6; --bg2:#f6f6f6; --surf2:#f2f2f2;
     --border:#dedede; --border2:#c9c9c9;
@@ -129,10 +152,6 @@ a{text-decoration:none;color:inherit}
   html[data-xp-theme=light] .card-img { background:#f2f2f2; }
   html[data-xp-theme=light] .card-img.pic { background:#fff; }
   html[data-xp-theme=light] .tab.on { background:#454545; border-color:#454545; color:#fff; }
-  html[data-xp-theme=light] :is(.svc button,.card .btn-add) {
-    background:#323232!important; border-color:#323232!important; color:#fff!important;
-  }
-  html[data-xp-theme=light] :is(.svc button,.card .btn-add):hover { background:#4b4b4b!important; }
 </style>
 </head>
 <body>
@@ -183,7 +202,7 @@ a{text-decoration:none;color:inherit}
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const catName = c => group === 'parts' ? String(c || '').replace(/^חלקי /, 'תיקוני ').replace(/^פירוקים$/, 'מסכים מקוריים (פירוק)') : c;
   const money = n => '₪' + Number(n || 0).toLocaleString('he-IL', {maximumFractionDigits: 2});
-  const cartIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
+  const cartIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
   const PAGE = 60;
   let all = [], admin = false, group = new URLSearchParams(location.search).get('g') || 'parts', shown = PAGE;
 
