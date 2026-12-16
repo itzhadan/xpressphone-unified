@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap">
 <style>
-/* Layout: dark brand shell, one column; order widget is the centerpiece, prices table below. Single dark theme by choice (matches the Xpressphone logo). */
+/* The order widget is the centerpiece, with the price table below. */
 :root{
   --bg:#05070d; --surface:#0c111c; --surface-2:#111827; --line:#1e2a3c;
   --fg:#e8eef8; --muted:#93a1b8;
@@ -181,6 +181,32 @@ html{scroll-behavior:smooth}
 </svg>
 
 <style>
+html[data-xp-theme=light] {
+  --fg:#111827;
+  --muted:#384454;
+  --surface-2:#edf2f8;
+  --line:#8496ac;
+  --ok:#166534;
+  --heading-grad:linear-gradient(90deg,#005c78,#633ab0);
+}
+html[data-xp-theme=light] :is(.grad,.fee-banner b) {
+  background-image:var(--heading-grad);
+}
+html[data-xp-theme=light] :is(.svc .go,.cta,.tab[aria-current="true"],.seg button[aria-pressed="true"]) {
+  background:#111827;
+  color:#fff;
+}
+html[data-xp-theme=light] :is(.svc:hover,.svc:focus-visible) .go,
+html[data-xp-theme=light] .cta:is(:hover,:focus-visible) {
+  background:#c7f1fd;
+  color:#111827;
+}
+html[data-xp-theme=light] header { background:#fff; }
+html[data-xp-theme=light] .side input::placeholder { color:#526074; opacity:1; }
+.bar .nav { margin-inline-start:auto; }
+@media (max-width:640px) {
+  .bar .xp-theme-toggle { margin-inline-start:auto; }
+}
 .hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:8px}
 @media (max-width:980px){.hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.hub{grid-template-columns:1fr}}
@@ -252,7 +278,7 @@ html{scroll-behavior:smooth}
 </script>
 
 <header>
-  <div class="wrap bar">
+  <div class="wrap bar hdr-in">
     <a class="brand" href="#top" aria-label="Xpressphone">
       <svg><use href="#xlogo"/></svg>
       <b class="grad">Xpressphone</b>
