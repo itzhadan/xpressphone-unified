@@ -69,3 +69,17 @@ html[data-xp-theme=light] .lx-card { color:#fff; }
 @media (max-width:480px) {
   .xp-theme-toggle { width:38px; height:38px; flex-basis:38px; }
 }
+
+html[data-xp-theme=light] {
+  --dim:#39475a; --line:var(--border); --soft:#edf3fa;
+  --glass:#fff; --glass-solid:#fff; --surface-2:var(--surf2);
+  --cyan:#006788; --purple:#633db0;
+}
+html[data-xp-theme=light] body :is(header,#bnav) {
+  background-color:#fff;
+  border-color:var(--border);
+}
+html[data-xp-theme=light] body :is(#hdr,#bnav) { background:#fff; }
+html[data-xp-theme=light] .top .btn { font-weight:700; }
+html[data-xp-theme=light] .pad button { font-weight:600; }
+html[data-xp-theme=light] .svc .url { color:#15526f; overflow-wrap:anywhere; }

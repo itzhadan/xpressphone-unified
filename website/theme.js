@@ -8,7 +8,7 @@
   } catch {}
 
   document.addEventListener('DOMContentLoaded', () => {
-    const header = document.querySelector('.hdr-in') || document.querySelector('header.hdr, header.top');
+    const header = document.querySelector('.hdr-in, header.top .head, header#hdr > div:last-child') || document.querySelector('header');
     if (!header) return;
     const button = document.createElement('button');
     button.type = 'button';
