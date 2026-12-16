@@ -181,7 +181,7 @@ a{text-decoration:none;color:inherit}
   <p>מחירי תיקון לפי דגם: מסכים, סוללות, שקעי טעינה, מצלמות ועוד. המחירים מתעדכנים אוטומטית.</p>
   <div class="tabs" id="tabs"></div>
 </section>
-<div class="admin-bar" id="admin-bar" hidden>👑 מחובר כמנהל: אתה רואה גם את מחיר Total Phone ואת המלאי שלך · <a href="stock.html">ניהול מלאי ומדבקות</a></div>
+<div class="admin-bar" id="admin-bar" hidden>👑 מצב מנהל · <a href="stock.html">ניהול מלאי ומדבקות</a></div>
 <div class="tools">
   <input id="q" type="search" placeholder="חיפוש לפי דגם או תיקון (למשל: מסך A52)" autocomplete="off">
   <select id="cat"><option value="">כל הקטגוריות</option></select>
@@ -250,7 +250,7 @@ a{text-decoration:none;color:inherit}
   function card(i){
     const rp = XPList.group(i.cat, i.name) === 'parts';
     const pic = i.img ? `<div class="card-img pic"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(XPList.img(i.img))}" alt="" onerror="this.parentNode.className='card-img';this.parentNode.textContent='${XPList.icon(i.cat)}'"></div>` : `<div class="card-img">${XPList.icon(i.cat)}</div>`;
-    const adm = admin ? `<div class="adm">Total Phone: ${money(i.tpPrice)} · ${i.tpStock ? 'במלאי אצלם' : 'אזל אצלם'}<br>המלאי שלי: ${i.mine || 0}</div>` : '';
+    const adm = admin ? `<div class="adm">המלאי שלי: ${i.mine || 0}</div>` : '';
     return `<div class="card">${pic}<div class="card-body">
       <div class="warranty">${esc(catName(i.cat))}</div>
       <div class="card-name">${esc(XPList.group(i.cat, i.name) === 'parts' ? XPList.repairName(i.name) : i.name)}</div>
