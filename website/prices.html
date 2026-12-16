@@ -105,6 +105,27 @@ a{text-decoration:none;color:inherit}
 <link rel="stylesheet" href="lux.css?v=5">
 <link rel="stylesheet" href="/theme.css?v=5">
 <script src="/theme.js?v=2"></script>
+<style>
+  .svc button svg, .btn-add svg { width:19px; height:19px; display:block; margin:auto; }
+  html[data-xp-theme=light] {
+    --bg:#f6f6f6; --bg2:#f6f6f6; --surf2:#f2f2f2;
+    --border:#dedede; --border2:#c9c9c9;
+  }
+  html[data-xp-theme=light] .sec { padding-top:16px; }
+  html[data-xp-theme=light] .svc-box {
+    max-width:none; margin-top:0; background:#eeeeef;
+    border:1px solid var(--border);
+  }
+  html[data-xp-theme=light] :is(.svc-box h2,.svc .p,.card-price) { color:#161616; }
+  html[data-xp-theme=light] .warranty { color:#15546a; }
+  html[data-xp-theme=light] .card-img { background:#f2f2f2; }
+  html[data-xp-theme=light] .card-img.pic { background:#fff; }
+  html[data-xp-theme=light] .tab.on { background:#454545; border-color:#454545; color:#fff; }
+  html[data-xp-theme=light] :is(.svc button,.card .btn-add) {
+    background:#323232!important; border-color:#323232!important; color:#fff!important;
+  }
+  html[data-xp-theme=light] :is(.svc button,.card .btn-add):hover { background:#4b4b4b!important; }
+</style>
 </head>
 <body>
 <header class="hdr">
@@ -154,6 +175,7 @@ a{text-decoration:none;color:inherit}
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const catName = c => group === 'parts' ? String(c || '').replace(/^חלקי /, 'תיקוני ').replace(/^פירוקים$/, 'מסכים מקוריים (פירוק)') : c;
   const money = n => '₪' + Number(n || 0).toLocaleString('he-IL', {maximumFractionDigits: 2});
+  const cartIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
   const PAGE = 60;
   let all = [], admin = false, group = new URLSearchParams(location.search).get('g') || 'parts', shown = PAGE;
 
@@ -178,7 +200,7 @@ a{text-decoration:none;color:inherit}
   const svcImg = n => 'img/svc/' + (/WhatsApp/.test(n) && /כולל/.test(n) ? 'data-wa' : /העברת נתונים/.test(n) ? 'data' : /חיישן/.test(n) ? 'sensor' : /שקע/.test(n) ? 'charging' : /רמקול|מסרק/.test(n) ? 'speaker' : 'water') + '.svg';
   function svc(){
     const on = group === 'parts' && !$('q').value.trim();
-    $('svc').innerHTML = on ? `<div class="svc-box"><h2>🛠 תיקונים נפוצים</h2><div class="svc-list">${SVC.map(([e,n,p,f,note]) => `<div class="svc"><img class="e" src="${svcImg(n)}" alt="" width="64" height="64"><b>${esc(n.replace(/^העברת נתונים כולל היסטוריית WhatsApp$/, 'העברת נתונים + WhatsApp').replace(/ \(ללא היסטוריית WhatsApp\)$/, '').replace(/^החלפת /, ''))}</b><small>${esc(note)}</small><span class="p">${f}${money(p)}</span><button title="הוסף לסל" onclick='addItem(${JSON.stringify('svc-' + n)},${JSON.stringify(n)},${p},${JSON.stringify(e)},this)'>🛒</button></div>`).join('')}</div></div><h2 style="max-width:1100px;margin:22px auto 6px;padding:0 4px;font-size:18px">כל התיקונים לפי דגם</h2>` : '';
+    $('svc').innerHTML = on ? `<div class="svc-box"><h2>🛠 תיקונים נפוצים</h2><div class="svc-list">${SVC.map(([e,n,p,f,note]) => `<div class="svc"><img class="e" src="${svcImg(n)}" alt="" width="64" height="64"><b>${esc(n.replace(/^העברת נתונים כולל היסטוריית WhatsApp$/, 'העברת נתונים + WhatsApp').replace(/ \(ללא היסטוריית WhatsApp\)$/, '').replace(/^החלפת /, ''))}</b><small>${esc(note)}</small><span class="p">${f}${money(p)}</span><button title="הוסף לסל" onclick='addItem(${JSON.stringify('svc-' + n)},${JSON.stringify(n)},${p},${JSON.stringify(e)},this)' aria-label="הוסף לסל">${cartIcon}</button></div>`).join('')}</div></div><h2 style="max-width:1100px;margin:22px auto 6px;padding:0 4px;font-size:18px">כל התיקונים לפי דגם</h2>` : '';
   }
   function draw(){
     svc();
@@ -210,7 +232,7 @@ a{text-decoration:none;color:inherit}
       <div class="${i.inStock ? 'stock-in' : 'stock-out'}">${rp ? (i.inStock ? '✓ כולל חלק ועבודה' : 'כולל חלק ועבודה · החלק בהזמנה') : (i.inStock ? '✓ במלאי' : 'אזל מהמלאי')}</div>
       ${adm}
       <div class="card-foot"><div class="card-price">${money(i.price)}<span>כולל מע״מ</span></div>
-      ${i.inStock || rp ? `<button class="btn-add" title="הוסף לסל" onclick='addItem(${JSON.stringify('xp' + i.sku)},${JSON.stringify(i.name + (i.type ? ' (' + i.type + ')' : '') + ' · מק״ט ' + i.sku)},${Number(i.price)},${JSON.stringify(XPList.icon(i.cat))},this)'>🛒</button>` : ''}
+      ${i.inStock || rp ? `<button class="btn-add" title="הוסף לסל" onclick='addItem(${JSON.stringify('xp' + i.sku)},${JSON.stringify(i.name + (i.type ? ' (' + i.type + ')' : '') + ' · מק״ט ' + i.sku)},${Number(i.price)},${JSON.stringify(XPList.icon(i.cat))},this)' aria-label="הוסף לסל">${cartIcon}</button>` : ''}
       </div></div></div>`;
   }
   let t = null;
