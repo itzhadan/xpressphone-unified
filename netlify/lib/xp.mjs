@@ -54,7 +54,7 @@ const listStore = () => getStore({ name: "xp-pricelist" });
 let mem = null, memAt = 0, refreshing = null;
 
 async function pull() {
-  const key = process.env.TP_PARTNER_KEY;
+  const key = process.env.TP_FEED_KEY || process.env.TP_PARTNER_KEY;
   if (!key) return null;
   const r = await fetch(FEED + "?all=1", { headers: { "X-Partner-Key": key }, signal: AbortSignal.timeout(15000) }).catch(() => null);
   if (!r || !r.ok) return null;

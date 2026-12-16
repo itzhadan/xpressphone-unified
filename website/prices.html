@@ -63,7 +63,6 @@ a{text-decoration:none;color:inherit}
 .mainnav{overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mainnav::-webkit-scrollbar{display:none}
 
-<header class="hdr">
 /* PRICE LIST */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0 0}
 .tab{padding:8px 16px;border-radius:999px;border:1px solid var(--border2);background:var(--surf);color:var(--muted2);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -148,7 +147,7 @@ a{text-decoration:none;color:inherit}
 </footer>
 
 <script src="cart-shared.js?v=2"></script>
-<script src="xp-list.js?v=3"></script>
+<script src="xp-list.js?v=4"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
@@ -219,11 +218,12 @@ a{text-decoration:none;color:inherit}
   $('cat').onchange = () => { shown = PAGE; draw(); };
   $('more').onclick = () => { shown += PAGE; draw(); };
   tabs();
+  svc();
   XPList.load().then(d => {
     all = d.items; admin = d.admin;
     $('admin-bar').hidden = !admin;
     cats(); draw();
-  }).catch(() => { $('count').textContent = 'המחירון לא נטען כרגע. נסו לרענן בעוד דקה.'; });
+  }).catch(() => { $('grid').innerHTML = '<div class="empty">המחירון לפי דגם אינו זמין כרגע. נסו שוב בעוד דקה.</div>'; });
 })();
 </script>
 </body>

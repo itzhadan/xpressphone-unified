@@ -52,9 +52,19 @@
   function token(){ try { return localStorage.getItem('xp_site_token') || ''; } catch(e){ return ''; } }
   async function load(){
     const t = token();
-    const r = await fetch('/api/xp-list', {headers: t ? {'X-Site-Token': t} : {}, cache: t ? 'no-store' : 'default'});
-    if (!r.ok) throw new Error('list');
-    const d = await r.json();
+    const read = async (url, options) => {
+      const response = await fetch(url, options);
+      if (!response.ok) throw new Error('list');
+      return response.json();
+    };
+    let d = await read('/api/xp-list', {
+      headers: t ? {'X-Site-Token': t} : {},
+      cache: t ? 'no-store' : 'default',
+    }).catch(() => null);
+    if (!d?.items?.length && location.hostname !== 'xpressphone-xp.netlify.app') {
+      d = await read('https://xpressphone-xp.netlify.app/api/xp-list');
+    }
+    if (!d?.items?.length) throw new Error('list');
     const items = (d.items || []).filter(i => i && i.sku && Number(i.price) > 0);
     items.sort((a, b) => (b.inStock - a.inStock) || a.cat.localeCompare(b.cat, 'he') || a.name.localeCompare(b.name, 'he'));
     return {items, admin: !!d.admin, at: d.at};
