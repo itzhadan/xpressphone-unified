@@ -104,5 +104,5 @@ html[data-xp-theme=light] :is(.hdr .logo-link,.top .brand,.hdr-in .logo) > img[s
   background:transparent!important;
   padding:0!important;
   border-radius:0!important;
-  filter:brightness(.56) saturate(1.12)!important;
+  filter:saturate(1.65) brightness(.72) contrast(1.2) drop-shadow(0 0 .45px #131321)!important;
 }
