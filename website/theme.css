@@ -11,11 +11,11 @@ html[data-xp-theme=light] {
   color-scheme:light;
   --bg:#f4f7fc; --bg2:#ecf2fa; --surface:#fff; --surf:#fff; --surf2:#eaf1fa;
   --border:#d7e1ee; --border2:#b2c7de; --accent:#006788;
-  --text:#080808; --muted:#181818; --muted2:#252525;
+  --text:#000; --muted:#111; --muted2:#171717;
   --k:#f4f7fc; --k2:#ecf2fa; --w:var(--text); --m:var(--muted); --m2:var(--muted2); --g:#fff; --gb:#d7e1ee;
   background:var(--bg);
 }
-html[data-xp-theme=light] body { background:var(--bg); color:var(--text); }
+html[data-xp-theme=light] body { background:var(--bg); color:var(--text); font-weight:500; }
 html[data-xp-theme=light] body .hdr,
 html[data-xp-theme=light] body .top,
 html[data-xp-theme=light] body .footer,
@@ -24,8 +24,8 @@ html[data-xp-theme=light] body #xp-bottom-nav {
   border-color:var(--border)!important;
 }
 html[data-xp-theme=light] .xp-theme-toggle { background:#eaf1fa; color:#215376; border-color:#c4d5e7; }
-html[data-xp-theme=light] :is(h1,h2) { font-weight:750!important; }
-html[data-xp-theme=light] :is(.lx-p,.lx-how p,.lx-m,.lx-trust span,.lx-st small,.lx-st em) { font-weight:600; }
+html[data-xp-theme=light] :is(h1,h2,h3) { font-weight:800!important; }
+html[data-xp-theme=light] :is(.lx-p,.lx-note,.lx-how p,.lx-feat,.lx-m,.lx-trust span,.lx-st small,.lx-st em) { font-weight:650; }
 html[data-xp-theme=light] :is(h1,h2) em { color:var(--muted)!important; -webkit-text-fill-color:currentColor!important; }
 html[data-xp-theme=light] .lx-chat-hd small { color:#11623e; }
 html[data-xp-theme=light] .lx-m.me { background:#e6eef7; }
@@ -73,7 +73,7 @@ html[data-xp-theme=light] .svc .url { color:#15526f; overflow-wrap:anywhere; }
   --xp-tab-edge:#777;
 }
 html[data-xp-theme=light] {
-  --xp-tab-label:#292929;
+  --xp-tab-label:#111;
   --xp-tab-idle:#f0f0f0;
   --xp-tab-selected:#4b4b4b;
   --xp-tab-edge:#686868;
@@ -104,5 +104,5 @@ html[data-xp-theme=light] :is(.hdr .logo-link,.top .brand,.hdr-in .logo) > img[s
   background:transparent!important;
   padding:0!important;
   border-radius:0!important;
-  filter:saturate(1.65) brightness(.72) contrast(1.2) drop-shadow(0 0 .45px #131321)!important;
+  filter:saturate(1.8) brightness(.8) contrast(1.2) drop-shadow(0 0 .5px #131321)!important;
 }
