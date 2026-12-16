@@ -11,7 +11,7 @@ html[data-xp-theme=light] {
   color-scheme:light;
   --bg:#f4f7fc; --bg2:#ecf2fa; --surface:#fff; --surf:#fff; --surf2:#eaf1fa;
   --border:#d7e1ee; --border2:#b2c7de; --accent:#006788;
-  --text:#101318; --muted:#252d38; --muted2:#343e4c;
+  --text:#080808; --muted:#181818; --muted2:#252525;
   --k:#f4f7fc; --k2:#ecf2fa; --w:var(--text); --m:var(--muted); --m2:var(--muted2); --g:#fff; --gb:#d7e1ee;
   background:var(--bg);
 }
@@ -24,8 +24,8 @@ html[data-xp-theme=light] body #xp-bottom-nav {
   border-color:var(--border)!important;
 }
 html[data-xp-theme=light] .xp-theme-toggle { background:#eaf1fa; color:#215376; border-color:#c4d5e7; }
-html[data-xp-theme=light] :is(h1,h2) { font-weight:600!important; }
-html[data-xp-theme=light] :is(.lx-p,.lx-how p,.lx-m) { font-weight:500; }
+html[data-xp-theme=light] :is(h1,h2) { font-weight:750!important; }
+html[data-xp-theme=light] :is(.lx-p,.lx-how p,.lx-m,.lx-trust span,.lx-st small,.lx-st em) { font-weight:600; }
 html[data-xp-theme=light] :is(h1,h2) em { color:var(--muted)!important; -webkit-text-fill-color:currentColor!important; }
 html[data-xp-theme=light] .lx-chat-hd small { color:#11623e; }
 html[data-xp-theme=light] .lx-m.me { background:#e6eef7; }
@@ -46,6 +46,7 @@ html[data-xp-theme=light] :is(.hF .lx-p,.lx-h .dim,.lx-how i) { color:var(--mute
 html[data-xp-theme=light] :is(.lx-st,.lx-st a,.lx-more) { border-color:var(--border2); }
 html[data-xp-theme=light] .lx-st a:hover h3 { color:var(--accent); }
 html[data-xp-theme=light] .lx-card { color:#fff; }
+html[data-xp-theme=light] .lx-card p { color:#f5f5f5; font-weight:600; }
 @media (max-width:480px) {
   .xp-theme-toggle { width:38px; height:38px; flex-basis:38px; }
 }
@@ -97,3 +98,11 @@ html body #xp-bottom-nav .xp-nav-item:is(.active,:hover,:active,:focus-visible) 
   filter:drop-shadow(0 0 8px rgba(0,180,222,.38))!important;
 }
 .lx-av { background:linear-gradient(135deg,#0089c9,#00d4ff); }
+
+html[data-xp-theme=light] :is(.hdr .logo-link,.top .brand,.hdr-in .logo) > img[src$="logo-glow.png"] {
+  display:block;
+  background:#111820!important;
+  padding:4px 9px!important;
+  border-radius:9px!important;
+  filter:none!important;
+}
