@@ -252,10 +252,16 @@
     else cart.push({id:sid,name:String(name).trim(),p:price,emoji:emoji || '📱',q:1});
     save();
     if(btn){
-      const old = btn.textContent;
-      btn.textContent = '✓';
+      if (!btn._cartTimer) {
+        btn._cartContent = Array.from(btn.childNodes);
+        btn.textContent = '✓';
+      }
       clearTimeout(btn._cartTimer);
-      btn._cartTimer = setTimeout(() => { btn.textContent = old; }, 900);
+      btn._cartTimer = setTimeout(() => {
+        btn.replaceChildren(...btn._cartContent);
+        delete btn._cartContent;
+        delete btn._cartTimer;
+      }, 900);
     }
     toast('נוסף לעגלה: ' + name);
     if(isShopPage){
