@@ -174,8 +174,9 @@ html,body{overflow-x:hidden;max-width:100%}
 .lx-p{font-size:19px;font-weight:300;color:var(--m);line-height:1.7;max-width:46ch}
 .lx-center{text-align:center}.lx-center .lx-p{margin-left:auto;margin-right:auto}
 .lx-btns{display:flex;flex-wrap:wrap;gap:12px}
-.cx-icons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}
-.cx-i{color:var(--w);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.footer .cx-icons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 20px}
+.footer .cx-i{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--text);font-weight:750}
+.footer .cx-i:is(:hover,:focus-visible){border-color:var(--accent);outline-offset:3px}
 .lx-center .lx-btns{justify-content:center}
 .lx-b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:999px;font:600 16.5px 'Assistant',sans-serif;cursor:pointer;border:0;transition:background .2s,transform .2s}
 .lx-b:hover{transform:translateY(-1px)}
@@ -402,7 +403,6 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
 </div></section><section class="lx-sec" style="padding-top:0"><div class="lx"><h2 class="lx-h2">סיפורים מהמעבדה</h2><div class="lx-st"><a href="2025-11-01-cable.html"><small>01/11/2025</small><h3>נשיפת הכבל השרוף — כשמים שורפים מתכת</h3><em>לקריאה</em></a><a href="2025-12-26-apple-samsung-biometric-pnp.html"><small>26/12/2025</small><h3>DNA, טביעת אצבע — ומה הקשר ל‑P מול NP</h3><em>לקריאה</em></a><a href="2025-12-26-cloud-forms-system.html"><small>26/12/2025</small><h3>הקמת מערכת מלאה בענן שעובדת מכל מקום</h3><em>לקריאה</em></a><a href="iphone-recovery-lab-notes.html"><small>מעבדה</small><h3>אנשים פשוטים, טכנולוגיה מורכבת — פריצת דרך בשחזור iPhone</h3><em>לקריאה</em></a></div><a class="lx-more" href="stories.html">לכל הסיפורים</a></div></section><section class="lx-sec lx-end lx-center"><div class="lx">
  <h2 class="lx-h lx-h2">מכשיר מחכה לתיקון?</h2>
  <p class="lx-p" style="margin-bottom:16px">עונים בדרך כלל תוך כמה שעות.</p>
- <div class="cx-icons"><a class="cx-i cx-tel" href="tel:0547474646" aria-label="שיחה רגילה">שיחה</a><a class="cx-i cx-wa" href="https://wa.me/call/97239784646" target="_blank" rel="noopener" aria-label="שיחת וואטסאפ">שיחת וואטסאפ</a><a class="cx-i cx-bot" href="https://wa.me/972555722878" target="_blank" rel="noopener" aria-label="הודעה לבוט בוואטסאפ">הודעה לבוט</a></div>
  <div class="lx-btns" style="margin-top:22px;justify-content:center"><a class="lx-b lx-glass" href="https://t.me/expresphon_inc_bot" target="_blank" rel="noopener">טלגרם</a></div>
 </div></section>
 <style>
@@ -469,6 +469,7 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
 
 
 <footer class="footer">
+ <nav class="cx-icons" aria-label="יצירת קשר"><a class="cx-i cx-tel" href="tel:0547474646" aria-label="שיחה רגילה">שיחה</a><a class="cx-i cx-wa" href="https://wa.me/call/97239784646" target="_blank" rel="noopener" aria-label="שיחת וואטסאפ">שיחת וואטסאפ</a><a class="cx-i cx-bot" href="https://wa.me/972555722878" target="_blank" rel="noopener" aria-label="הודעה לבוט בוואטסאפ">הודעה לבוט</a></nav>
   © 2025 Xpressphone INC · <a href="tel:0547474646" style="color:var(--accent)">054-747-4646</a><br><span dir="ltr" style="opacity:.6;font-size:12px">Powered by Xpressphone INC</span>
   <br><a href="admin.html" style="color:rgba(255,255,255,.35);font-size:12px;font-weight:600;margin-top:10px;display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.12);border-radius:8px">⚙ ניהול מלאי</a>
   <br><a href="https://expresphone-crm.nice-hero-0811.chatgpt.site/" target="_blank" rel="noopener">מרכז שירות לעובדים</a>
