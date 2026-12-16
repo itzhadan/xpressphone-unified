@@ -174,9 +174,15 @@ html,body{overflow-x:hidden;max-width:100%}
 .lx-p{font-size:19px;font-weight:300;color:var(--m);line-height:1.7;max-width:46ch}
 .lx-center{text-align:center}.lx-center .lx-p{margin-left:auto;margin-right:auto}
 .lx-btns{display:flex;flex-wrap:wrap;gap:12px}
-.footer .cx-icons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 20px}
-.footer .cx-i{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--text);font-weight:750}
-.footer .cx-i:is(:hover,:focus-visible){border-color:var(--accent);outline-offset:3px}
+.footer .cx-icons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;margin:0 auto 20px}
+.footer .cx-i{display:inline-flex;flex-direction:column;align-items:center;gap:5px;min-width:64px;color:var(--text);font-weight:750;border-radius:8px}
+.footer .cx-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--contact-color);color:#fff}
+.footer .cx-icon svg{width:22px;height:22px;fill:currentColor}
+.footer .cx-tel{--contact-color:#1768c4}
+.footer .cx-wa{--contact-color:#167546}
+.footer .cx-bot{--contact-color:#087267}
+.footer .cx-i:hover .cx-icon{filter:brightness(1.12)}
+.footer .cx-i:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .lx-center .lx-btns{justify-content:center}
 .lx-b{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:999px;font:600 16.5px 'Assistant',sans-serif;cursor:pointer;border:0;transition:background .2s,transform .2s}
 .lx-b:hover{transform:translateY(-1px)}
@@ -469,7 +475,7 @@ function xpOpenAI(q){var w=document.getElementById('xp-ai-widget'),l=document.ge
 
 
 <footer class="footer">
- <nav class="cx-icons" aria-label="יצירת קשר"><a class="cx-i cx-tel" href="tel:0547474646" aria-label="שיחה רגילה">שיחה</a><a class="cx-i cx-wa" href="https://wa.me/call/97239784646" target="_blank" rel="noopener" aria-label="שיחת וואטסאפ">שיחת וואטסאפ</a><a class="cx-i cx-bot" href="https://wa.me/972555722878" target="_blank" rel="noopener" aria-label="הודעה לבוט בוואטסאפ">הודעה לבוט</a></nav>
+ <nav class="cx-icons" aria-label="יצירת קשר"><a class="cx-i cx-tel" href="tel:0547474646" aria-label="שיחה רגילה"><span class="cx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>שיחה</a><a class="cx-i cx-wa" href="https://wa.me/call/97239784646" target="_blank" rel="noopener" aria-label="שיחת וואטסאפ"><span class="cx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.9-11.9a11.82 11.82 0 0 0-3.49-8.41"/></svg></span>שיחת וואטסאפ</a><a class="cx-i cx-bot" href="https://wa.me/972555722878" target="_blank" rel="noopener" aria-label="הודעה לבוט בוואטסאפ"><span class="cx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a1.5 1.5 0 0 1 .75 2.8V6H17a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h4.25V4.8A1.5 1.5 0 0 1 12 2zM9 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM9 16h6v1.2H9zM1 11h2v5H1zm20 0h2v5h-2z"/></svg></span>הודעה לבוט</a></nav>
   © 2025 Xpressphone INC · <a href="tel:0547474646" style="color:var(--accent)">054-747-4646</a><br><span dir="ltr" style="opacity:.6;font-size:12px">Powered by Xpressphone INC</span>
   <br><a href="admin.html" style="color:rgba(255,255,255,.35);font-size:12px;font-weight:600;margin-top:10px;display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.12);border-radius:8px">⚙ ניהול מלאי</a>
   <br><a href="https://expresphone-crm.nice-hero-0811.chatgpt.site/" target="_blank" rel="noopener">מרכז שירות לעובדים</a>
