@@ -80,6 +80,20 @@ a{text-decoration:none;color:inherit}
 <link rel="stylesheet" href="lux.css?v=5">
 <link rel="stylesheet" href="/theme.css?v=5">
 <script src="/theme.js?v=2"></script>
+<style>
+  html[data-xp-theme=light] .amal-box {
+    background:#fffdf6;
+    border-color:#d8bd76;
+  }
+  html[data-xp-theme=light] .amal-box :is(.amal-title,.amal-brand.gold .name,.amal-x,.cert-info .ttl) {
+    color:#755009!important;
+  }
+  html[data-xp-theme=light] .amal-box .amal-x { opacity:1; }
+  html[data-xp-theme=light] .cert-badge {
+    background:#f6df9d;
+    color:#4b3100;
+  }
+</style>
 </head>
 <body>
 
@@ -122,7 +136,7 @@ a{text-decoration:none;color:inherit}
           <div class="sub">INC</div>
         </div>
         <div class="amal-x">×</div>
-        <div class="amal-brand">
+        <div class="amal-brand gold">
           <div class="name" style="color:var(--yellow)">עמל הישגים</div>
           <div class="sub">AMAL COLLEGES</div>
         </div>
@@ -138,7 +152,8 @@ a{text-decoration:none;color:inherit}
       <div class="amal-card"><div class="ico">🛠️</div><div class="ttl">למידה מהשטח</div><div class="desc">תרגול על תקלות אמיתיות</div></div>
       <div class="amal-card"><div class="ico">💼</div><div class="ttl">שוק העבודה</div><div class="desc">חשיפה ישירה להזדמנויות</div></div>
     </div>
-<div class="cert-info">
+    <div class="cert-bar">
+      <div class="cert-info">
         <div class="ttl">תעודת סיום קורס · XP-2025-001</div>
         <div class="sub">קורס טכנאי סלולר מקצועי · 25/05/2025 · בשיתוף עמל הישגים</div>
       </div>
@@ -150,8 +165,8 @@ a{text-decoration:none;color:inherit}
 <!-- CERTIFICATES GALLERY -->
 <div style="max-width:960px;margin:48px auto 0;padding:0 16px 70px">
   <div style="text-align:center;margin-bottom:28px">
-    <h2 style="font-size:clamp(22px,4vw,34px);font-weight:900;color:#eef2ff;margin-bottom:8px">פרויקטים, תיקונים והסמכות</h2>
-    <p style="color:#9aadcc;font-size:14px">בונים גם בוטים חכמים ל-WhatsApp ול-Telegram עם אוטומציה מלאה</p>
+    <h2 style="font-size:clamp(22px,4vw,34px);font-weight:900;color:var(--text);margin-bottom:8px">פרויקטים, תיקונים והסמכות</h2>
+    <p style="color:var(--muted2);font-size:14px">בונים גם בוטים חכמים ל-WhatsApp ול-Telegram עם אוטומציה מלאה</p>
   </div>
 
   <div style="position:relative;overflow:hidden;border-radius:20px;background:#090d1a;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.5)">
@@ -451,7 +466,7 @@ a{text-decoration:none;color:inherit}
   <div onclick="var s=document.getElementById('priv-body');var a=document.getElementById('priv-arrow');s.style.display=s.style.display==='none'?'block':'none';a.style.transform=s.style.display==='none'?'rotate(0deg)':'rotate(180deg)'" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:22px 24px;user-select:none">
     <div style="display:flex;align-items:center;gap:10px">
       <span style="font-size:20px">🔒</span>
-      <span style="font-size:16px;font-weight:800;color:#eef2ff">מדיניות פרטיות</span>
+      <span style="font-size:16px;font-weight:800;color:var(--text)">מדיניות פרטיות</span>
       <span style="font-size:12px;color:#6b7fa8;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:3px 10px;border-radius:999px">יוני 2025</span>
     </div>
     <span id="priv-arrow" style="font-size:20px;color:#6b7fa8;transition:transform .3s">⌄</span>
