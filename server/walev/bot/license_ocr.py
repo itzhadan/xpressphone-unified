@@ -8,6 +8,46 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import logging
+
+CORE_FIELDS = ('license_number', 'chassis_number', 'policy_holder_name', 'id_number')
+
+def _spatial_recovery(image, directory, data, form):
+    """Retry sampled text at different resolutions, retaining verified fields."""
+    from license_sparse import read_sparse
+    deadline = time.monotonic() + 60
+    rejected = set()
+    for scale in (1, .85, .75):
+        if all(form.get(key) for key in CORE_FIELDS):
+            break
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        view = image if scale == 1 else image.resize(
+            (round(image.width * scale), round(image.height * scale)))
+        try:
+            sparse = read_sparse(view, directory, data, first=form,
+                                 seconds=min(25, remaining))
+        except (OSError, subprocess.SubprocessError, ValueError) as exc:
+            logging.warning('LICENSE_LOCAL_STAGE stage=spatial scale=%s error=%s',
+                            scale, type(exc).__name__)
+            continue
+        logging.warning('LICENSE_LOCAL_STAGE stage=spatial scale=%s fields=%s',
+                        scale, ','.join(sorted(k for k in sparse if k in LABELS)))
+        if not sparse.get('license_number'):
+            continue
+        if any(form.get(k) and sparse.get(k) and form[k] != sparse[k]
+               for k in ('license_number', 'chassis_number', 'id_number')):
+            continue
+        for key, value in sparse.items():
+            if key in rejected:
+                continue
+            if key in form and form[key] != value:
+                form.pop(key, None)
+                rejected.add(key)
+            else:
+                form[key] = value
+    return form
 
 LABELS = {
  'license_number': ['מספר רישוי', 'מספר הרכב', 'מספר רכב'],
@@ -67,58 +107,118 @@ def read_license(encoded):
         raise ValueError('Image too large')
     try:
         local = _read_local_license(encoded)
-    except Exception:
-        from license_vision import configuration
-        from license_backup import settings
-        if not configuration() and not settings():
-            raise
+    except Exception as exc:
+        logging.warning('LICENSE_LOCAL_FAILURE type=%s', type(exc).__name__)
         local = {}
+    trusted={k:local[k] for k in local.get('_verified_local_fields',[]) if k in ('policy_holder_address','manufacturer_model') and local.get(k)}
+    identity={k:local.get(k) for k in CORE_FIELDS if k!='policy_holder_name'}
+    if len(trusted)==2 and all(local.get(k) for k in LABELS if k!='vehicle_weight'):
+        local.pop('_verified_local_fields',None)
+        return local
     try:
         from license_vision import augment
         local = augment(encoded, local)
     except Exception as exc:
         # Never expose provider bodies, keys or extracted data in diagnostics.
-        import logging
         logging.warning('LICENSE_VISION_FAILURE type=%s', type(exc).__name__)
     try:
         from license_backup import augment as backup
-        return backup(encoded, local)
+        local = backup(encoded, local)
     except Exception as exc:
-        import logging
         logging.warning('LICENSE_BACKUP_FAILURE type=%s', type(exc).__name__)
-        return local
+    try:
+        from license_google import augment as google
+        local = google(encoded, local)
+    except Exception as exc:
+        logging.warning('LICENSE_GOOGLE_FAILURE type=%s', type(exc).__name__)
+    if identity.get('license_number') and local.get('license_number')==identity['license_number'] and not any(identity.get(k) and local.get(k) and identity[k]!=local[k] for k in identity):
+        retained=[k for k,v in trusted.items() if local.get(k)!=v]
+        local.update(trusted)
+        if retained:logging.warning('LICENSE_VERIFIED_RETAINED fields=%s',','.join(sorted(retained)))
+    local.pop('_verified_local_fields',None)
+    return local
+
+
+def _merge_pdf_fields(digital, scanned):
+    """Embedded validated text survives raster failure and is never mixed across vehicles."""
+    if not digital:
+        return scanned
+    if not scanned.get('license_number') or any(digital.get(k) and scanned.get(k) and digital[k]!=scanned[k]
+            for k in ('license_number','chassis_number','id_number')):
+        return dict(digital)
+    result={**scanned,**digital}
+    trusted={k for k in scanned.get('_verified_local_fields',[]) if k in ('policy_holder_address','manufacturer_model')}
+    trusted.update(k for k in ('policy_holder_address','manufacturer_model') if digital.get(k))
+    if trusted:result['_verified_local_fields']=sorted(trusted)
+    return result
 
 
 def _read_local_license(encoded):
-    from PIL import Image, ImageOps
     raw = base64.b64decode(encoded, validate=True)
     if len(raw) > 5*1024*1024: raise ValueError('Image too large')
+    digital={}
     if raw.startswith(b'%PDF-'):
         from license_pdf import read_pdf_license
-        digital = read_pdf_license(raw)
-        if digital:
+        digital=read_pdf_license(raw)
+        if digital and all(digital.get(k) for k in LABELS if k!='vehicle_weight'):
+            return {**digital,'_verified_local_fields':['policy_holder_address','manufacturer_model']}
+        try:
+            with tempfile.TemporaryDirectory(prefix='vehicle-pdf-',ignore_cleanup_errors=True) as directory:
+                pdf=Path(directory)/'license.pdf';pdf.write_bytes(raw)
+                output=Path(directory)/'page'
+                subprocess.run(['pdftoppm','-f','1','-singlefile','-scale-to','2800','-png',str(pdf),str(output)],
+                               capture_output=True,check=True,timeout=30)
+                raw=output.with_suffix('.png').read_bytes()
+        except (OSError,subprocess.SubprocessError,ValueError) as exc:
+            if not digital:raise
+            logging.warning('LICENSE_PDF_RASTER_FAILURE type=%s retained=%s',type(exc).__name__,','.join(sorted(digital)))
             return digital
-        with tempfile.TemporaryDirectory(prefix='vehicle-pdf-', ignore_cleanup_errors=True) as directory:
-            pdf=Path(directory)/'license.pdf'
-            pdf.write_bytes(raw)
-            output=Path(directory)/'page'
-            subprocess.run(['pdftoppm','-f','1','-singlefile','-scale-to','2800','-png',str(pdf),str(output)],
-                           capture_output=True,check=True,timeout=30)
-            raw=output.with_suffix('.png').read_bytes()
+    try:
+        scanned=_read_raster_license(raw)
+    except (OSError,subprocess.SubprocessError,ValueError) as exc:
+        if not digital:raise
+        logging.warning('LICENSE_PDF_RASTER_FAILURE type=%s retained=%s',type(exc).__name__,','.join(sorted(digital)))
+        return digital
+    return _merge_pdf_fields(digital,scanned)
+
+
+def _read_raster_license(raw):
+    from PIL import Image, ImageOps
     Image.MAX_IMAGE_PIXELS = 20_000_000
     with Image.open(io.BytesIO(raw)) as original:
         if original.width*original.height > 20_000_000: raise ValueError('Image too large')
-        image = ImageOps.exif_transpose(original).convert('RGB')
+        source_image = ImageOps.exif_transpose(original).convert('RGB')
+        image = source_image.copy()
         image.thumbnail((2800, 2800))
         if max(image.size) < 1200:
             ratio = min(2, 1600/max(image.size))
             image = image.resize((int(image.width*ratio),int(image.height*ratio)))
         with tempfile.TemporaryDirectory(prefix='vehicle-license-', ignore_cleanup_errors=True) as directory:
             from israeli_license import read_form
-            form = read_form(image,directory,Path(__file__).with_name('tessdata'))
+            data = Path(__file__).with_name('tessdata')
+            logging.warning('LICENSE_LOCAL_INPUT bytes=%s width=%s height=%s',
+                            len(raw), image.width, image.height)
+            try:
+                form = read_form(image,directory,data)
+            except (OSError, subprocess.SubprocessError, ValueError) as exc:
+                # A failed primary engine must not prevent the independent
+                # spatial engine from trying the same validated image.
+                logging.warning('LICENSE_LOCAL_STAGE stage=primary error=%s',type(exc).__name__)
+                form = {}
+            if not all(form.get(k) for k in ('license_number','chassis_number','policy_holder_name','id_number')):
+                # Spatial word detection handles rotated/faded photos without
+                # depending on a single fixed table crop. It remains local.
+                form = _spatial_recovery(image,directory,data,form)
+            from license_details import FIELDS as DETAIL_FIELDS
+            if not all(form.get(k) for k in CORE_FIELDS+DETAIL_FIELDS):
+                from license_neural import read_neural
+                form = read_neural(source_image,directory,data,form)
             if not all(form.get(k) for k in ('license_number','chassis_number','policy_holder_name')):
                 from license_preprocess import recover_form
-                form = recover_form(image,directory,Path(__file__).with_name('tessdata'),form,read_form)
+                try:
+                    form = recover_form(image,directory,data,form,read_form)
+                except (OSError, subprocess.SubprocessError, ValueError) as exc:
+                    logging.warning('LICENSE_LOCAL_STAGE stage=photo error=%s',type(exc).__name__)
             if form.get('license_number'):
                 return form
             file = Path(directory)/'input.png'

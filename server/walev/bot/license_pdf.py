@@ -3,13 +3,16 @@ import re
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+import copy
+import logging
 from pathlib import Path
+from license_pdf_layout import chassis, parse_page
 
 NS = {'x': 'http://www.w3.org/1999/xhtml'}
 HEBREW = re.compile(r'[\u05d0-\u05ea]')
 
 
-def parse_license_words(xml):
+def _parse_fixed_words(xml):
     root = ET.fromstring(xml)
     page = root.find('.//x:page', NS)
     if page is None:
@@ -33,8 +36,8 @@ def parse_license_words(xml):
     # Recognize this layout before reading owner data. A single free-standing
     # number in an unrelated PDF is not a vehicle-license identity.
     plate = cell((475,60,550,74))
-    vin = cell((145,120,285,136))
-    if not re.fullmatch(r'\d{7,8}', plate) or not re.fullmatch(r'[A-HJ-NPR-Z0-9]{17}', vin):
+    vin = chassis(cell((145,120,285,136)))
+    if not re.fullmatch(r'\d{7,8}', plate) or not vin:
         return {}
     coupons = [w[4] for w in words if 640 < w[1] < 700 and re.fullmatch(r'\d{7,8}-\d{2}-\d', w[4])]
     if not coupons or any(value.rsplit('-',2)[0] != plate for value in coupons):
@@ -83,13 +86,65 @@ def parse_license_words(xml):
     return result
 
 
+def parse_license_words(xml):
+    """Use printed captions, with the established grid as a checked fallback."""
+    root = ET.fromstring(xml)
+    pages = root.findall('.//x:page', NS)
+    if len(pages) > 3:
+        return {}
+    results = []
+    for page in pages:
+        semantic = parse_page(page, NS)
+        width, height = float(page.get('width')), float(page.get('height'))
+        fixed = {}
+        if width > 0 and height > 0 and .69 <= width / height <= .72:
+            normal = copy.deepcopy(page)
+            normal.set('width', '595')
+            normal.set('height', '842')
+            for node in normal.findall('.//x:word', NS):
+                for attr in ('xMin', 'xMax'):
+                    node.set(attr, str(float(node.get(attr)) * 595 / width))
+                for attr in ('yMin', 'yMax'):
+                    node.set(attr, str(float(node.get(attr)) * 842 / height))
+            wrapper = ET.Element('{%s}html' % NS['x'])
+            wrapper.append(normal)
+            fixed = _parse_fixed_words(ET.tostring(wrapper))
+        if semantic and fixed:
+            if any(semantic.get(k) != fixed.get(k) for k in ('license_number', 'chassis_number', 'id_number') if semantic.get(k) and fixed.get(k)):
+                return {}
+            combined = dict(fixed)
+            for key, value in semantic.items():
+                if combined.get(key) and combined[key] != value:
+                    combined.pop(key, None)
+                else:
+                    combined[key] = value
+            results.append(combined)
+        elif semantic or fixed:
+            results.append(semantic or fixed)
+    if not results:
+        return {}
+    if len({r['license_number'] for r in results}) != 1:
+        return {}
+    # Repeated pages must agree. Conflicting values remain for manual review.
+    keys = set().union(*(r.keys() for r in results))
+    fields = {}
+    for key in keys:
+        values = {r[key] for r in results if r.get(key)}
+        if len(values) == 1:
+            fields[key] = values.pop()
+        elif key in ('chassis_number', 'id_number'):
+            return {}
+    logging.warning('LICENSE_PDF_TEXT fields=%s', ','.join(sorted(fields)))
+    return fields
+
+
 def read_pdf_license(raw):
     """Return supported embedded-text fields, or {} to use the existing OCR."""
     try:
         with tempfile.TemporaryDirectory(prefix='vehicle-text-',ignore_cleanup_errors=True) as directory:
             path = Path(directory)/'input.pdf'
             path.write_bytes(raw)
-            response = subprocess.run(['pdftotext','-f','1','-l','1','-bbox-layout',str(path),'-'],
+            response = subprocess.run(['pdftotext','-f','1','-l','3','-bbox-layout',str(path),'-'],
                                       capture_output=True,check=True,timeout=20)
             if len(response.stdout)>2_000_000:
                 return {}
