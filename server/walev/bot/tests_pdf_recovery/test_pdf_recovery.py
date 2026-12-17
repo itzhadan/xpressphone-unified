@@ -85,4 +85,3 @@ class SemanticLayoutTests(unittest.TestCase):
             root,p=self.page()
             next(n for n in p.findall('.//x:word',NS) if n.text==target).text='invalid'
             self.assertEqual(parse_page(p,NS),{})
-
