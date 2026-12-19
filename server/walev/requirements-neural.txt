@@ -1,0 +1,2 @@
+paddleocr-hebrew==0.1.2
+huggingface_hub==2.5.0
