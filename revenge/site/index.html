@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="הנקמות שלי">
 <meta name="theme-color" content="#ff2e88">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="favicon-v2.png">
+<link rel="apple-touch-icon" href="icon-v2.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -111,7 +111,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset
 .item{box-shadow:0 1px 0 var(--line)!important}
 .tabs button,.chips button{background:light-dark(var(--card),#1d181b)}
 </style>
-<div class="top"><div class="topin"><button class="burger" id="burger" aria-label="תפריט"><i></i><i></i><i></i></button><div class="brand"><img src="favicon.png" width="30" height="30" alt="" style="border-radius:8px">הנקמות שלי</div><button class="avatar" id="avatar" aria-label="החשבון שלי"></button></div></div>
+<div class="top"><div class="topin"><button class="burger" id="burger" aria-label="תפריט"><i></i><i></i><i></i></button><div class="brand"><img src="favicon-v2.png" width="30" height="30" alt="" style="border-radius:8px">הנקמות שלי</div><button class="avatar" id="avatar" aria-label="החשבון שלי"></button></div></div>
 <div class="app">
 <header class="hero">
 <p>משלוחי נקמה קטנים, מתוקים ומרושעים בדיוק במידה</p>
@@ -485,7 +485,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset
 <form class="bform" id="bForm"><input id="bIn" placeholder="ספרי לי מה קרה..." maxlength="200" autocomplete="off"><button aria-label="שליחה"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12l18-9-6 18-3-7z" transform="scale(-1,1) translate(-24,0)"/></svg></button></form>
 </div>
 <div class="auth" id="auth"><form class="abox" id="aForm" autocomplete="off">
-<div style="width:84px;margin:0 auto"><img src="icon.png" width="84" height="84" alt="" style="display:block;border-radius:20px"></div>
+<div style="width:84px;margin:0 auto"><img src="icon-v2.png" width="84" height="84" alt="" style="display:block;border-radius:20px"></div>
 <h2>הנקמות שלי</h2>
 <p id="aSub">כניסה עם שם משתמש וקוד של 4 ספרות</p>
 <div class="atabs"><button type="button" id="aIn" aria-pressed="true">כניסה</button><button type="button" id="aNew" aria-pressed="false">משתמשת חדשה</button></div>
@@ -694,7 +694,7 @@ $('rBtn').onclick=()=>watch===null?startR():stopR();
 $('aYes').onclick=()=>{$('aDlg').classList.remove('show');const i=st.p.findIndex(r=>r.at===askId);if(i>-1)complete(i)};
 $('aNo').onclick=()=>{$('aDlg').classList.remove('show');toast('בסדר, הרדאר ימשיך לחכות')};
 
-const HEART='<img src="icon.png" width="96" height="96" alt="" style="border-radius:24px">',HSM='<svg viewBox="0 0 24 24" width="30" height="30"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.4C1 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.8 3.8 4.4 7.1C19.5 16.4 12 21 12 21z"/><path fill="#ff2e88" d="M13 7l-3 5h2.5L11 17l4-6h-2.5L14 7z"/></svg>';
+const HEART='<img src="icon-v2.png" width="96" height="96" alt="" style="border-radius:24px">',HSM='<svg viewBox="0 0 24 24" width="30" height="30"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.4C1 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.8 3.8 4.4 7.1C19.5 16.4 12 21 12 21z"/><path fill="#ff2e88" d="M13 7l-3 5h2.5L11 17l4-6h-2.5L14 7z"/></svg>';
 const TOUR=[
  {h:'ברוכה הבאה ל"הנקמות שלי"',p:'האפליקציה לנקמות קטנות, מתוקות ומרושעות בדיוק במידה. בואי נראה הכל בדקה.',t:5,
   s:`<div class="sc" style="justify-content:center;align-items:center"><div class="pop" style="width:96px">${HEART}</div><div class="mh pop d1">הנקמות שלי</div><div class="pop d2" style="text-align:center">משלוחי נקמה עד הבית</div></div>`},
