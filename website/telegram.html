@@ -248,9 +248,14 @@ html[data-xp-theme=light] .side input::placeholder { color:#526074; opacity:1; }
 #lock .pk:active{background:color-mix(in srgb,var(--fg) 38%,transparent)}
 #lock .pk.ghost{background:transparent;font-size:1rem}
 #lock .lk-back{color:var(--fg);text-decoration:none;font-size:1rem;direction:rtl}
+#lock .lk-home{position:absolute;top:max(16px,env(safe-area-inset-top));inset-inline-start:16px;display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg);text-decoration:none;font-size:1.05rem;font-weight:700}
+.home-btn{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);text-decoration:none;font-weight:700;font-size:1rem;white-space:nowrap}
+.home-btn:hover{border-color:var(--cyan)}
+.crumbs a{color:inherit}
 @media (prefers-reduced-motion:reduce){#lock .dots.shake{animation:none}}
 </style>
 <div id="lock" role="dialog" aria-label="קוד גישה">
+  <a class="lk-home" href="index.html">→ חזרה לאתר</a>
   <svg class="lk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
   <div class="lk-t">הקישו קוד גישה</div>
   <div class="dots" id="lkDots"><i></i><i></i><i></i><i></i></div>
@@ -292,11 +297,12 @@ html[data-xp-theme=light] .side input::placeholder { color:#526074; opacity:1; }
       <a href="#prices">מחירון</a>
       <a href="#faq">שאלות נפוצות</a>
     </nav>
+    <a class="home-btn" href="index.html">→ חזרה לאתר</a>
   </div>
 </header>
 
 <main class="wrap" id="top">
-  <div class="crumbs">בית<span>/</span>קידום ברשתות<span>/</span>טלגרם</div>
+  <div class="crumbs"><a href="index.html">בית</a><span>/</span>קידום ברשתות<span>/</span>טלגרם</div>
 
   <div class="hero">
     <h1>קידום <span class="grad">טלגרם</span> בלי סיסמה ובלי הרשאות</h1>
